@@ -60,4 +60,5 @@ Branch: `feat/f0-git-js-spike` · Delivery: `ask-on-risk` · Runner: `node --tes
   | 3 | FS port and adapters, config, repository, attributes, EOL | `55d366c` |
   | 4 | object store, freeze, oracle tests | `3700820` |
   | 5 | benchmark and feature log | the `docs: add F0 latency benchmark and feature log` commit |
-- **Next step:** push `feat/f0-git-js-spike` and open the slice PRs (the user's call), then F1. Carry to F1: the random-access pack reader, resolving global and system config, and the write-back batch requirement for Q30.
+- **L9** (2026-12-05, user): "haz push y abre las PRs". Feature branch chain on GitHub: tracker `feat/f0-git-js-spike` (one empty tracker commit on top of `main`) → #1 (draft, do not merge, into `main`). Children, each based on the previous one: #2 `f0/01-toolchain` (`49fa1a9`, 46 lines plus a ~780-line generated lockfile), #3 `f0/02-index-identity` (`6093ac7`, 575), #4 `f0/03-fs-attributes-eol` (`55d366c`, 653), #5 `f0/04-freeze` (`3700820`, 962), #6 `f0/05-bench-docs` (`516e402` + this log, 175). #3, #4 and #5 exceed 400 lines after one honest slicing pass; each PR asks for `size:exception`.
+- **Next step:** review and merge #2 → #6 in order into the tracker, then merge #1 into `main`. Then F1. Carry to F1: the random-access pack reader, resolving global and system config, and the write-back batch requirement for Q30.

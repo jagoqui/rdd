@@ -1,0 +1,24 @@
+{
+  "name": "rdd-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Receipt-driven review MCP server",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "bench:f0": "node spikes/f0/bench.ts"
+  },
+  "dependencies": {
+    "isomorphic-git": "^1.45.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

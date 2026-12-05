@@ -1,2 +1,4 @@
 .github/instructions/_sinergia-plugin
 /assets/
+node_modules/
+dist/

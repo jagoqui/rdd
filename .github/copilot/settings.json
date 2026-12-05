@@ -1,0 +1,16 @@
+{
+    "ignoredSkillsLocations": [
+        "*"
+    ],
+    "disabledMcpServers": [
+        "*"
+    ],
+    "enabledPlugins": {
+        "sinergia@sura-marketplace": true
+    },
+    "includeCoAuthoredBy": false,
+    "companyAnnouncements": [
+        "SinergIA 🛡️ , tu asistente de IA Sura Colombia",
+        "Sura, asegúrate de vivir"
+    ]
+}

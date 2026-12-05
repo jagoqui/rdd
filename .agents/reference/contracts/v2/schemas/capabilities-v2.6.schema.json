@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/contracts/review-integration/v2/schemas/capabilities-v2.6.schema.json",
+  "title": "RDD review integration capabilities protocol 2.6",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "contract",
+    "protocol",
+    "package",
+    "build",
+    "executable",
+    "operations",
+    "gates",
+    "projections",
+    "schemas",
+    "features",
+    "compatibility"
+  ],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-integration.capabilities/v2.6"
+    },
+    "contract": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/contract"
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "major",
+        "minor"
+      ],
+      "properties": {
+        "major": {
+          "const": 2
+        },
+        "minor": {
+          "const": 6
+        }
+      }
+    },
+    "package": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/package"
+    },
+    "build": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/build"
+    },
+    "executable": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/executable"
+    },
+    "operations": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/operations"
+    },
+    "gates": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/gates"
+    },
+    "projections": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/projections"
+    },
+    "schemas": {
+      "type": "array",
+      "minItems": 23,
+      "maxItems": 23,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "rdd.review-admitted-result/v2",
+          "rdd.review-artifact-subject/v2",
+          "rdd.review-authority-repair-assessment/v1",
+          "rdd.review-authority-status/v1",
+          "rdd.review-gate-request/v1",
+          "rdd.review-integration.capabilities/v2.6",
+          "rdd.review-integration.consent/v3",
+          "rdd.review-integration.failure/v2",
+          "rdd.review-integration.operation/v2",
+          "rdd.review-integration.projection/v1",
+          "rdd.review-integration.repair/v2",
+          "rdd.review-integration.start/v4",
+          "rdd.review-integration.status/v5",
+          "rdd.review-integration.status/v6",
+          "rdd.review-integration.status/v7",
+          "rdd.review-integration.status/v8",
+          "rdd.review-intended-untracked-selection/v1",
+          "rdd.review-receipt/v1",
+          "rdd.review-result-artifact/v2",
+          "rdd.review-targeted-validation-request/v1",
+          "https://rdd.local/schema/review/refuter/v1",
+          "https://rdd.local/schema/review/reviewer/v1",
+          "https://rdd.local/schema/review/validator/v1"
+        ]
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mandatory",
+        "optional"
+      ],
+      "properties": {
+        "mandatory": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "capabilities-v2.3.schema.json#/$defs/feature"
+          }
+        },
+        "optional": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 19,
+          "items": {
+            "$ref": "capabilities-v2.3.schema.json#/$defs/feature"
+          }
+        }
+      }
+    },
+    "bootstrap": {
+      "$ref": "capabilities-v2.3.schema.json#/properties/bootstrap"
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_protocol_major",
+        "maximum_protocol_major",
+        "additive_minor_policy",
+        "unknown_mandatory",
+        "unknown_optional",
+        "modes"
+      ],
+      "properties": {
+        "minimum_protocol_major": {
+          "const": 2
+        },
+        "maximum_protocol_major": {
+          "const": 2
+        },
+        "additive_minor_policy": {
+          "const": "optional-fields-only"
+        },
+        "unknown_mandatory": {
+          "const": "reject"
+        },
+        "unknown_optional": {
+          "const": "ignore"
+        },
+        "modes": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "compact-v2"
+            }
+          ],
+          "minItems": 1,
+          "items": false
+        }
+      }
+    }
+  }
+}

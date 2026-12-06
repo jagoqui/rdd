@@ -1,0 +1,19 @@
+import { REVIEW_CONTRACT_ID } from '#review-start/domain/start-arguments/start-arguments.constants.ts';
+import type { StartArgument, StartArgumentsInput } from '#review-start/domain/start-arguments/start-arguments.model.ts';
+
+const entry = (name: string, value: string | undefined): ReadonlyArray<StartArgument> =>
+  value === undefined ? [] : [{ name, value }];
+
+export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<StartArgument> => [
+  { name: 'contract', value: REVIEW_CONTRACT_ID },
+  ...entry('agent', input.agent),
+  { name: 'target-evidence', value: input.targetEvidence },
+  ...entry('base-ref', input.baseRef),
+  ...entry('committed-only', input.committedOnly === true ? 'true' : undefined),
+  ...entry('focus', input.focus),
+  ...entry('lenses', input.lenses === undefined || input.lenses.length === 0 ? undefined : input.lenses.join(',')),
+  ...entry('lenses-reason', input.lensesReason),
+  ...entry('escalate-item', input.escalateItem === undefined ? undefined : String(input.escalateItem)),
+  ...entry('escalate-reason', input.escalateReason),
+  ...entry('locale', input.locale),
+];

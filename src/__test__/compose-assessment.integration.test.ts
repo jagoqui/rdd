@@ -136,6 +136,27 @@ describe('assess against real git repositories: refusals and ranges', () => {
   });
 });
 
+describe('candidate source path digest', () => {
+  const PATHS_DIGEST = /^sha256:[0-9a-f]{64}$/u;
+
+  it('resolves a path digest for the current changes and for a committed range', async () => {
+    const worktree = newRepository();
+    write(worktree, 'src/a.ts', 'export const a = 2;\n');
+    const ports = await createAssessmentPorts(createNodeRepositoryFs(), worktree);
+    const baseRef = sandbox.git(worktree, ['rev-parse', 'HEAD']).trim();
+
+    await expect(ports.candidates.resolve({ committedOnly: false })).resolves.toMatchObject({
+      kind: 'resolved',
+      candidate: { pathsDigest: expect.stringMatching(PATHS_DIGEST) },
+    });
+    sandbox.commitAll(worktree, 'second');
+    await expect(ports.candidates.resolve({ baseRef, committedOnly: true })).resolves.toMatchObject({
+      kind: 'resolved',
+      candidate: { kind: 'base-diff', pathsDigest: expect.stringMatching(PATHS_DIGEST) },
+    });
+  });
+});
+
 describe('assess with a terminal consumption fact', () => {
   it('reports already_reviewed once the burn left its fact and removed the lineage', async () => {
     const worktree = newRepository();

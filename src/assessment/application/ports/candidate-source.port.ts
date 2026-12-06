@@ -6,6 +6,7 @@ export interface ResolvedCandidate {
   readonly baseTree: string;
   readonly candidateTree: string;
   readonly identity: string;
+  readonly pathsDigest: string;
 }
 
 export type CandidateRefusal = 'base_ref_unresolvable' | 'worktree_dirty_without_committed_only';

@@ -51,11 +51,12 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
     }
     const baseTree = await readCommitTree(objects, baseCommit);
     const changed = await listChangedEntries(reader, baseTree, candidateTree, '');
+    const changedPathsDigest = pathsDigest(changed.map(({ path }) => path));
     const identity = snapshotIdentity({
       kind: BASE_DIFF_KIND,
       baseTree,
       candidateTree,
-      pathsDigest: pathsDigest(changed.map(({ path }) => path)),
+      pathsDigest: changedPathsDigest,
     });
     return {
       kind: 'resolved',
@@ -65,6 +66,7 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
         baseTree,
         candidateTree,
         identity,
+        pathsDigest: changedPathsDigest,
       },
     };
   };
@@ -83,6 +85,7 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
             baseTree: frozen.baseTree,
             candidateTree: frozen.candidateTree,
             identity: frozen.identity,
+            pathsDigest: frozen.pathsDigest,
           },
         };
       },

@@ -428,12 +428,12 @@ RDD se puede activar o desactivar a nivel global y por workspace, con las variab
 | sin valor | sin valor | sin valor | ON | `default` |
 | ON | sin valor u ON | sin valor | ON | `global` si el workspace no tiene valor; si no, `workspace` |
 | OFF | cualquiera | cualquiera | **OFF** | `global` |
-| sin valor u ON | OFF | cualquiera | **OFF** | `workspace` |
-| sin valor u ON | sin valor u ON | OFF | **OFF** | `clone` |
+| sin valor u ON | cualquiera | OFF | **OFF** | `clone` |
+| sin valor u ON | OFF | sin valor | **OFF** | `workspace` |
 | sin valor | ON | sin valor | ON | `workspace` |
 
 - **RF-M1 (P0)** `mode status|enable|disable` con `--scope global|clone` y `--expected-revision`. Devuelve `rdd.rdd-mode-status/v1` con el valor de cada nivel, la fuente que decide y el modo efectivo.
-- **RF-M2 (P0)** Resolución según las tablas: activo por defecto y cualquier OFF gana. Un nivel sin valor no decide. Un valor inválido o una lectura fallida cuenta como OFF, salvo que el global ya esté en OFF: en ese caso no se leen los demás niveles.
+- **RF-M2 (P0)** Resolución según las tablas: activo por defecto y cualquier OFF gana. Un nivel sin valor no decide. Un valor inválido o una lectura fallida cuenta como OFF, salvo que el global ya esté en OFF: en ese caso no se leen los demás niveles. `RDD_ENABLED` acepta `on`, `true` o `1` y `off`, `false` o `0`, sin distinguir mayúsculas; vacía o ausente es "sin valor" (se lee `~/.<ns>/state.json`) y cualquier otro valor es inválido. Mientras `RDD_ENABLED` tenga un valor, `mode enable|disable --scope global` no escribe nada y se rechaza con `global_mode_set_by_environment`.
 - **RF-M4 (P0)** El nivel workspace es de solo lectura para el MCP: `mode` nunca escribe el archivo versionado. La carpeta (`.platform-agentic` por defecto) es configurable; en el gateway la define el dashboard ([Q40](discovery/questions-log.md#q40)).
 - **RF-M5 (P0)** En el gateway, `mode enable|disable --scope global` se rechaza con un motivo tipado que remite al dashboard; `--scope clone` sigue disponible. El global es del usuario; el control de la organización se hace con la ACL. El gateway entrega el valor de cada nivel por separado (`global`, `workspace`) y RDD aplica `global-off-wins` y reporta la fuente que decide ([Q16](discovery/questions-log.md#q16)).
 - **RF-M6 (P0)** El modo se vuelve a comprobar en cada verbo que muta. Apagar RDD con una revisión en curso no borra la autoridad: se puede retomar al activarlo. Cuándo aplica cada nivel ([Q38](discovery/questions-log.md#q38)): el workspace se relee antes de cada verbo que muta (en el gateway, del espejo fresco) y aplica de inmediato; el clon aplica de inmediato en ambos modos; el global aplica de inmediato en local y en la siguiente sesión en el gateway. RDD solo lee `capabilities.rdd.enabled` y cualquier valor no booleano cuenta como OFF.

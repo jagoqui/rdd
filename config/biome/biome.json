@@ -176,6 +176,7 @@
     {
       "includes": [
         "src/assessment/domain/assessment-wire/**",
+        "src/consent/domain/consent-envelope/**",
         "src/assessment/application/assess-candidate/__test__/assess-candidate.use-case.test.ts",
         "src/__test__/compose-assessment.integration.test.ts"
       ],

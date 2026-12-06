@@ -23,7 +23,7 @@ Branch: `feat/f1-engineering-foundation` (T1), later one branch per slice · Del
 | T2 | S1–S9 | delegated | done, commits `e821fc0`, `2ddae14`, `7a8b087`, `52b923a`; recheck PASS (see L9–L18) | Mode (RF-M): `src/mode/` (domain/application/infrastructure, 53 source files plus the schema, 37 test files); `RepositoryFs`, `FileStat`, the Node FS adapter and git-dir discovery extracted to `src/shared/`; derived `rdd.rdd-mode-status/v1` schema validated with `ajv` 8.20.0 (dev); 668 tests, coverage 100/100/100/100; lint, typecheck, build green; verifier blocker B1 fixed (L12), clone-first precedence (L13), global write refused under `RDD_ENABLED` (L14) |
 | T3 | S9 | writers W1-W4 plus inline | done, commits `cfe0602`, `524fca1`, `cd1ee4d`, `eec2aa1`, `ed8d673` and `1d5189d` (L19-L22); RF-A4 boundary advance moves to T4/T7, Q36 additive catalog is v1.1 | `assess` with commit ranges (RF-A): `src/assessment/`, `rdd.review-assessment/v1`; 1661 tests, coverage met |
 | T4 | S9 | writers U1-U3 plus inline | done, commits `e75bab4`, `6397977`, `ef586f4`, `805c4e6`, `8057988`, `d552998`; independent verifier blockers B1-B3 fixed and rechecked (L24) | STATUS/START and consent (RF-S, RF-C): `src/review-state/`, `src/consent/`, `src/review-start/`, `src/compose-review.ts`; 2200 tests, coverage met; placeholders `reviewer_capture_unavailable_until_t6` and `unsupported_state_until_t7` |
-| T5 | S9 | tbd | pending | Reviewer backend `llm-api` (§12) |
+| T5 | S9 | writers W1 (domain) and W2 (HTTP client, credential) plus inline | in progress (L25) | Reviewer backend `llm-api` (§12, Q09, Q10, Q25): `src/reviewer-backend/`, START gate and frozen backend |
 | T6 | S9 | tbd | pending | Capture, admission, refuter, correction, validator (RF-R) |
 | T7 | S9 | tbd | pending | Burn, `validate`, `invalidate`, `abandon` (RF-K, RF-G, RF-X) |
 | T8 | S9 | tbd | pending | MCP surface over stdio: `review` tool, typed tools, resources, prompt, instructions (§8, RF-H, RF-T) |
@@ -177,6 +177,16 @@ Branch: `feat/f1-engineering-foundation` (T1), later one branch per slice · Del
   - Decisions awaiting user confirmation: stale `targetEvidence` is a typed refusal (`stale_target_identity`); START wire field names follow the neutral reference (`lineage_id`, `selected_lenses`).
 
 > ⚠️ **Risk: item 4** (file lock, stale-lock break and CAS; independent verifier ran, blockers fixed and rechecked)
+
+- **L25** (2026-12-06, T5 start, user: "Sigue con T5"; mapped inline from PRD §12.2, RF-R1, Anexo B, Q09, Q10, Q25 and the T4 code; assumptions taken as defaults, none confirmed by the user yet).
+  - Scope: one backend `llm-api`, the OpenAI-compatible `/chat/completions` protocol (PRD §12.2). A role request is one stateless call: a single user message with the prompt, no `tools`, no history, `temperature` frozen. The reply is raw bytes (the assistant message text). Capture, admission and prompt materialization are T6.
+  - Units: W1 `src/reviewer-backend/domain/` (settings parse, endpoint check, allowlist, frozen backend, request body, response read); W2 `src/reviewer-backend/infrastructure/` (HTTP client with timeout and size cap, environment credential); inline: application (port, resolve, run role, describe), settings readers, START gate and the frozen backend in the START record, composition.
+  - A1: settings sources are environment variables (`RDD_REVIEWER_BASE_URL`, `RDD_REVIEWER_API_KEY`, `RDD_REVIEWER_MODEL`, `RDD_REVIEWER_REASONING_EFFORT`) and a global file `~/.rdd/reviewer.json` (`base_url`, `models`, `allowlist`). The workspace `settings.json` may only carry `reviewer.models` (model and effort per role, Q25), never `base_url`, allowlist or credential: a repository must not be able to redirect the candidate to an endpoint of its choice (PRD §14, `global-off-wins` logic).
+  - A2: the credential comes only from the environment in T5. The OS keychain (D8) and the URL *elicitation* flow need the MCP client and the host, so they move to T8; until then a missing credential is the typed stop `reviewer_backend_unavailable` with a reason detail, before any authority is created and before the consent envelope is composed.
+  - A3: `base_url` must be `https`, except `http` on a loopback host (Ollama, vLLM); no userinfo, query or fragment; redirects are refused. Provider choice by `base_url` only. The F1 row names an OpenAI-compatible and an Anthropic provider: Anthropic is reached through its OpenAI-compatible endpoint, with no second protocol (Q09); a live call to it is not part of the automated tests.
+  - A4: the frozen backend (`base_url` without secrets, per-role model and effort, temperature) is written into the START record (I4) and read back by T6. Only START with at least one lens needs a backend; a passive START closes without one.
+  - A5: timeouts follow PRD §12.2 (600 s per role capture); a response over 1 MiB is refused; the candidate bytes and the prompt are never logged.
+  - Risk: items 2 (credential handling) and 1 (the START record gains a persisted field); an independent verifier runs at the close of T5.
 
 - **Layout added by T2** (src, `__test__/` folders omitted):
 

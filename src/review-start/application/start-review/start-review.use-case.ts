@@ -1,0 +1,90 @@
+import type { RecordClosure } from '#review-start/application/build-record-request/build-record-request.model.ts';
+import { buildRecordRequest } from '#review-start/application/build-record-request/build-record-request.ts';
+import type { ReviewStartPorts } from '#review-start/application/ports/review-start-ports.port.ts';
+import type { ReadyCandidate } from '#review-start/application/prepare-candidate/prepare-candidate.model.ts';
+import { prepareCandidate } from '#review-start/application/prepare-candidate/prepare-candidate.ts';
+import type {
+  StartReviewRequest,
+  StartReviewResult,
+} from '#review-start/application/start-review/start-review.model.ts';
+import { buildStartArguments } from '#review-start/domain/start-arguments/build-start-arguments/build-start-arguments.ts';
+import {
+  toDeclinedWire,
+  toStartedWire,
+  toStartRefusedWire,
+  toStartStopWire,
+} from '#review-start/domain/start-result/to-start-wire/to-start-wire.ts';
+import { formatTargetEvidence } from '#review-start/domain/target-evidence/format-target-evidence/format-target-evidence.ts';
+
+const persistStart = async (
+  ports: ReviewStartPorts,
+  request: StartReviewRequest,
+  { assessment, choice }: ReadyCandidate,
+  closure: RecordClosure,
+): Promise<StartReviewResult> => {
+  const lineage = ports.records.lineageFor({ worktree: ports.worktree, targetIdentity: assessment.candidate.identity });
+  const outcome = await ports.records.createOrReplayStart(
+    buildRecordRequest({
+      worktree: ports.worktree,
+      lineage,
+      assessment,
+      choice,
+      closure,
+      ...(request.agent === undefined ? {} : { agent: request.agent }),
+    }),
+  );
+  if (outcome.kind === 'occupied') {
+    return toStartStopWire('transaction_already_bound', { lineage: outcome.lineage, target: assessment.candidate });
+  }
+  return toStartedWire({
+    action: outcome.record.state.status === 'approved' ? 'closed' : outcome.kind,
+    record: outcome.record,
+    changedPaths: assessment.changedPaths,
+    reasons: assessment.reasons,
+  });
+};
+
+const startWithConsent = async (
+  ports: ReviewStartPorts,
+  request: StartReviewRequest,
+  ready: ReadyCandidate,
+  risk: 'medium' | 'high',
+): Promise<StartReviewResult> => {
+  const { assessment } = ready;
+  if (request.consent === 'declined') {
+    return toDeclinedWire({ risk, changedPaths: assessment.changedPaths, changedLines: assessment.changedLines });
+  }
+  if (request.consent === 'granted') {
+    return persistStart(ports, request, ready, { status: 'reviewing', consentChannel: 'relay' });
+  }
+  return ports.consent.compose({
+    risk,
+    reasons: assessment.reasons,
+    changedPaths: assessment.changedPaths,
+    changedLines: assessment.changedLines,
+    ...(request.locale === undefined ? {} : { locale: request.locale }),
+    startArguments: buildStartArguments({ ...request, targetEvidence: formatTargetEvidence(assessment.candidate) }),
+  });
+};
+
+export const startReview = async (ports: ReviewStartPorts, request: StartReviewRequest): Promise<StartReviewResult> => {
+  const gate = await ports.mode.authorize('mutate');
+  if (!gate.allowed) {
+    return toStartStopWire('rdd_disabled', { source: gate.source, continuation: gate.continuation });
+  }
+  const prepared = await prepareCandidate(ports, request);
+  if (prepared.kind === 'refused') {
+    return toStartRefusedWire(prepared.reason);
+  }
+  if (prepared.kind === 'consumed') {
+    return toStartStopWire('target_already_acknowledged', { target: prepared.target });
+  }
+  const { risk } = prepared.assessment;
+  return risk === 'passive'
+    ? persistStart(ports, request, prepared, {
+        status: 'approved',
+        consentChannel: 'none',
+        acknowledgementToken: ports.tokens.next(),
+      })
+    : startWithConsent(ports, request, prepared, risk);
+};

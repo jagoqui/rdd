@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { createGitSandbox } from '#testing/fixtures/git-sandbox/create-git-sandbox.fixture.ts';
@@ -36,4 +36,18 @@ export const overlapProbe = () => {
     },
     overlaps: (): number => overlaps,
   };
+};
+
+export const steppingClock = (start: number) => {
+  const state = { time: start };
+  return {
+    now: (): number => state.time,
+    sleep: async (ms: number): Promise<void> => {
+      state.time += ms;
+    },
+  };
+};
+
+export const setModifiedAt = (path: string, epochMs: number): void => {
+  utimesSync(path, epochMs / 1000, epochMs / 1000);
 };

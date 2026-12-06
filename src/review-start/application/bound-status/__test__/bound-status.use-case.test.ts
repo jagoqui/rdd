@@ -44,18 +44,6 @@ describe('boundStatus', () => {
     ).resolves.toBe(routed);
   });
 
-  it('stops on an unknown lineage', async () => {
-    const ports = createReviewStartPortsMock();
-    ports.records.read.mockResolvedValue(undefined);
-
-    await expect(boundStatus(ports, { lineage: 'review-unknown' })).resolves.toMatchObject({
-      action: 'stop',
-      reason_code: 'lineage_unknown',
-      lineage_id: 'review-unknown',
-    });
-    expect(routeBoundState).not.toHaveBeenCalled();
-  });
-
   it('stops on a stale revision and reports the current one', async () => {
     await expect(
       boundStatus(createReviewStartPortsMock(), { lineage: LINEAGE, revision: `sha256:${'0'.repeat(64)}` }),
@@ -102,5 +90,29 @@ describe('boundStatus', () => {
       stop: { source: 'clone' },
     });
     expect(ports.records.read).not.toHaveBeenCalled();
+  });
+});
+
+describe('boundStatus with a lineage that has no record', () => {
+  it('stops on an unknown lineage', async () => {
+    const ports = createReviewStartPortsMock();
+    ports.records.read.mockResolvedValue(undefined);
+
+    await expect(boundStatus(ports, { lineage: 'review-unknown' })).resolves.toMatchObject({
+      action: 'stop',
+      reason_code: 'lineage_unknown',
+      lineage_id: 'review-unknown',
+    });
+    expect(routeBoundState).not.toHaveBeenCalled();
+  });
+
+  it('stops on a malformed lineage without echoing it', async () => {
+    const ports = createReviewStartPortsMock();
+    ports.records.read.mockResolvedValue(undefined);
+
+    const wire = await boundStatus(ports, { lineage: '../../etc/passwd' });
+
+    expect(wire).toMatchObject({ action: 'stop', reason_code: 'lineage_unknown' });
+    expect(wire).not.toHaveProperty('lineage_id');
   });
 });

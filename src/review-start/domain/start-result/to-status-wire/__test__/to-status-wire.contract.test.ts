@@ -68,6 +68,25 @@ describe('rdd.review-status/v1 contract: accepted answers', () => {
   });
 });
 
+describe('rdd.review-status/v1 contract: an unknown lineage the caller named', () => {
+  it.each([
+    ['a path traversal', '../../etc/passwd'],
+    ['upper case letters', 'Review-1'],
+    ['a doubled separator', 'review--1'],
+    ['an empty text', ''],
+    ['a text beyond the lineage length', 'a'.repeat(129)],
+  ])('answers a valid envelope without echoing %s', (_label, lineage) => {
+    const wire = toStatusStopWire('lineage_unknown', { lineage });
+
+    expect(check(wire), JSON.stringify(validate.errors)).toBe(true);
+    expect(wire).not.toHaveProperty('lineage_id');
+  });
+
+  it('keeps the schema strict about a lineage id that does not match its pattern', () => {
+    expect(check({ ...toStatusStopWire('lineage_unknown', {}), lineage_id: '../../etc/passwd' })).toBe(false);
+  });
+});
+
 describe('rdd.review-status/v1 contract: rejected answers', () => {
   it.each([
     ['an unknown field', { ...fresh, extra: true }],

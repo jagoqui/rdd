@@ -149,6 +149,10 @@ describe('the other START answers', () => {
     });
   });
 
+  it('never echoes a lineage id that the schema would reject', () => {
+    expect(toStartStopWire('lineage_unknown', { lineage: '../../etc/passwd' })).not.toHaveProperty('lineage_id');
+  });
+
   it('echoes the target and the revision of a stop that has them', () => {
     expect(
       toStartStopWire('target_already_acknowledged', { target: record().state.target, revision: REVISION }),

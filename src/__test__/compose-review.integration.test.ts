@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { existsSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
 
 import {
   argumentValue,
@@ -138,5 +139,41 @@ describe('START over a real repository: binding and escalation', () => {
       selected_lenses: ['review-risk', 'review-resilience', 'review-readability', 'review-reliability'],
       escalation: { item: 2, id: 'security' },
     });
+  });
+});
+
+describe('START over a real repository: the worktree path', () => {
+  const linkTo = (worktree: string): string => {
+    const link = join(sandbox.makeTempDir('rdd-link-'), 'link');
+    symlinkSync(worktree, link);
+    return link;
+  };
+
+  it('binds a checkout reached through a symlink to the same transaction', async () => {
+    const worktree = newRepository();
+    changeSource(worktree);
+    const created = await start(worktree, { consent: 'granted' });
+
+    await expect(start(linkTo(worktree), { consent: 'granted' })).resolves.toMatchObject({
+      action: 'replayed',
+      lineage_id: stringField(created, 'lineage_id'),
+    });
+  });
+
+  it('starts through a symlink first and replays through the real path', async () => {
+    const worktree = newRepository();
+    changeSource(worktree);
+    const created = await start(linkTo(worktree), { consent: 'granted' });
+
+    await expect(start(worktree, { consent: 'granted' })).resolves.toMatchObject({
+      action: 'replayed',
+      lineage_id: stringField(created, 'lineage_id'),
+    });
+  });
+
+  it('still fails closed for a path that does not exist', async () => {
+    const missing = join(sandbox.makeTempDir('rdd-missing-'), 'nothing-here');
+
+    await expect(start(missing)).rejects.toThrow('is not the root of a git worktree');
   });
 });

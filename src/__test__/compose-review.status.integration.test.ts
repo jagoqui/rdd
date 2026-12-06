@@ -125,6 +125,15 @@ describe('bound STATUS over a real repository', () => {
     });
   });
 
+  it('answers a valid envelope for a malformed lineage without echoing it', async () => {
+    const worktree = newRepository();
+
+    const wire = await bound(worktree, { lineage: '../../etc/passwd' });
+
+    expect(wire).toMatchObject({ action: 'stop', reason_code: 'lineage_unknown' });
+    expect(wire).not.toHaveProperty('lineage_id');
+  });
+
   it('reoffers the acknowledgement of an approved passive record', async () => {
     const worktree = newRepository();
     write(worktree, 'docs/readme.md', '# readme\nmore\n');

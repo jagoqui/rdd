@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { AssessPorts } from '#assessment/application/assess-candidate/assess-candidate.model.ts';
@@ -18,8 +19,11 @@ import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports
 const FULL_OBJECT_ID = /^[0-9a-f]{40}$/u;
 const REF_PREFIXES = ['', 'refs/heads/', 'refs/tags/', 'refs/remotes/'];
 
+export const canonicalWorktreePath = (worktree: string): Promise<string> => realpath(worktree).catch(() => worktree);
+
 // Composition root for `assess`: it is the only place that joins the assessment and snapshot capabilities.
-export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string): Promise<AssessPorts> => {
+export const createAssessmentPorts = async (fs: RepositoryFs, requestedWorktree: string): Promise<AssessPorts> => {
+  const worktree = await canonicalWorktreePath(requestedWorktree);
   const repository = createRepositoryPorts({ fs });
   const layout = await repository.layoutReader.discover(worktree, []);
   const objects = repository.openObjectDatabase(layout.commonDir, DEFAULT_NAMESPACE);

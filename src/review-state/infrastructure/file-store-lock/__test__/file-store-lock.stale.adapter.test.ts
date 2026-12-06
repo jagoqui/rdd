@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 
@@ -13,6 +12,7 @@ import {
   sandbox,
 } from '#review-state/infrastructure/file-store-lock/__test__/file-store-lock.harness.ts';
 import { createFileStoreLock } from '#review-state/infrastructure/file-store-lock/file-store-lock.adapter.ts';
+import { breakMarkerPath } from '#review-state/infrastructure/lock-break/break-marker-path/break-marker-path.ts';
 
 afterAll(() => sandbox.cleanup());
 
@@ -29,17 +29,31 @@ describe('createFileStoreLock stale locks', () => {
     expect(readdirSync(join(lockPath, '..'))).toEqual([]);
   });
 
-  it('does not break a stale lock whose break another waiter already claimed', async () => {
+  it('does not break a stale lock while a live waiter holds the break rights', async () => {
     const lockPath = lockPathIn();
     await createFileStoreLock({ lockPath }).withLock(async () => undefined);
     const text = plantLock(lockPath, { pid: deadPid(), host: hostname(), token: 'ghost' });
-    const digest = createHash('sha256').update(text).digest('hex').slice(0, 16);
-    writeFileSync(`${lockPath}.break-${digest}`, '');
+    plantLock(breakMarkerPath(lockPath, text, 0), { pid: process.pid, host: hostname(), token: 'breaker' });
 
     await expect(createFileStoreLock({ lockPath, ...quick }).withLock(async () => 'x')).rejects.toBeInstanceOf(
       ReviewStoreLockTimeout,
     );
     expect(existsSync(lockPath)).toBe(true);
+    expect(existsSync(breakMarkerPath(lockPath, text, 0))).toBe(true);
+  });
+
+  it('takes over break rights abandoned by a breaker that died and cleans every marker', async () => {
+    const lockPath = lockPathIn();
+    await createFileStoreLock({ lockPath }).withLock(async () => undefined);
+    const text = plantLock(lockPath, { pid: deadPid(), host: hostname(), token: 'ghost' });
+    plantLock(breakMarkerPath(lockPath, text, 0), { pid: deadPid(), host: hostname(), token: 'crashed-a' });
+    plantLock(breakMarkerPath(lockPath, text, 1), { pid: deadPid(), host: hostname(), token: 'crashed-b' });
+
+    await expect(createFileStoreLock({ lockPath, ...quick }).withLock(async () => 'recovered')).resolves.toBe(
+      'recovered',
+    );
+
+    expect(readdirSync(join(lockPath, '..'))).toEqual([]);
   });
 
   it('lets exactly one of many waiters recover a stale lock at a time', async () => {
@@ -53,7 +67,9 @@ describe('createFileStoreLock stale locks', () => {
 
     expect(probe.overlaps()).toBe(0);
   });
+});
 
+describe('createFileStoreLock locks that stay held', () => {
   it.each([
     ['a live owner on this host', () => ({ pid: process.pid, host: hostname(), token: 't' })],
     ['an owner on another host', () => ({ pid: deadPid(), host: 'elsewhere.invalid', token: 't' })],

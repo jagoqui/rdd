@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-
+import { writeConsumptionFact } from '#__test__/compose-review.harness.ts';
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
 import { createAssessmentPorts } from '#compose-assessment.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
@@ -158,35 +157,31 @@ describe('candidate source path digest', () => {
 });
 
 describe('assess with a terminal consumption fact', () => {
-  it('reports already_reviewed once the burn left its fact and removed the lineage', async () => {
+  const consumedWorktree = async (): Promise<{ worktree: string; identity: string }> => {
     const worktree = newRepository();
     write(worktree, 'src/auth/login.ts', 'export const login = 1;\n');
     sandbox.git(worktree, ['add', '-N', '.']);
     const ports = await createAssessmentPorts(createNodeRepositoryFs(), worktree);
     const resolution = await ports.candidates.resolve({ committedOnly: false });
-    const root = sandbox.git(worktree, ['rev-parse', '--show-toplevel']).trim();
-    const repository = `sha256:${createHash('sha256').update(root).digest('hex')}`;
     const identity = resolution.kind === 'resolved' ? resolution.candidate.identity : '';
-    const key = createHash('sha256').update(`${repository}\n${identity}`).digest('hex');
-    const factDir = join(sandbox.gitCommonDir(worktree), 'rdd', 'review-transactions', 'terminal-consumption', 'v1');
-    write(
-      factDir,
-      `${key}.json`,
-      JSON.stringify({
-        schema: 'rdd.review-terminal-consumption/v1',
-        repository,
-        target: identity,
-        lineage: 'burned-one',
-      }),
-    );
+    writeConsumptionFact(worktree, identity);
+    return { worktree, identity };
+  };
+  const consumed = {
+    assessment: { reviewDue: false, reviewDueReason: 'already_reviewed', candidate: { consumed: true } },
+  };
 
-    await expect(assessCandidate(ports, {})).resolves.toMatchObject({
-      assessment: {
-        risk: 'high',
-        reviewDue: false,
-        reviewDueReason: 'already_reviewed',
-        candidate: { consumed: true },
-      },
-    });
+  it('reports already_reviewed once the burn left its fact and removed the lineage', async () => {
+    const { worktree } = await consumedWorktree();
+
+    await expect(assess(worktree)).resolves.toMatchObject({ assessment: { risk: 'high', ...consumed.assessment } });
+  });
+
+  it('finds the same fact when the checkout is reached through a symlink', async () => {
+    const { worktree } = await consumedWorktree();
+    const link = join(sandbox.makeTempDir('rdd-assess-link-'), 'link');
+    symlinkSync(worktree, link);
+
+    await expect(assess(link)).resolves.toMatchObject(consumed);
   });
 });

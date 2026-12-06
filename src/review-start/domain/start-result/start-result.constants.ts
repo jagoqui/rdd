@@ -45,3 +45,6 @@ export const REFUSAL_REASON_CODES = [
 ] as const;
 
 export const REVIEW_LENS_PREFIX = 'review-';
+
+export const LINEAGE_WIRE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+export const MAX_LINEAGE_WIRE_LENGTH = 128;

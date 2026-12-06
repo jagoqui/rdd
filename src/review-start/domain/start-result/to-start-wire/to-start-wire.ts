@@ -19,6 +19,7 @@ import type {
   StopContext,
   StopReasonCode,
 } from '#review-start/domain/start-result/start-result.model.ts';
+import { toLineageField } from '#review-start/domain/start-result/to-lineage-field/to-lineage-field.ts';
 import type {
   DeclinedWireInput,
   StartedWireInput,
@@ -88,7 +89,7 @@ export const toStartStopWire = (code: StopReasonCode, context: StopContext): Sta
   action: 'stop',
   reason_code: code,
   ...(context.target === undefined ? {} : { target: toTargetWire(context.target) }),
-  ...(context.lineage === undefined ? {} : { lineage_id: context.lineage }),
+  ...toLineageField(context.lineage),
   ...(context.revision === undefined ? {} : { revision: context.revision }),
   stop: toStopDetail(code, context),
 });

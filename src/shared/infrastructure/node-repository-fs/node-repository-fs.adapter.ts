@@ -2,9 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { type BigIntStats, promises as fsp } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
-import type { FileKind, FileStat } from '#snapshot/domain/file-stat/file-stat.model.ts';
-import { hasErrorCode } from '#snapshot/infrastructure/has-error-code/has-error-code.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import type { FileKind, FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
+import { hasErrorCode } from '#shared/infrastructure/has-error-code/has-error-code.ts';
 
 const U32 = 0xffffffffn;
 const NS_PER_SEC = 1_000_000_000n;

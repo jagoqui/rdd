@@ -1,4 +1,4 @@
-import type { FileStat } from '#snapshot/domain/file-stat/file-stat.model.ts';
+import type { FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
 
 export interface InMemoryFsContent {
   readonly files?: Readonly<Record<string, string | Uint8Array>>;

@@ -1,11 +1,10 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
-
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import type { FreezeResult } from '#snapshot/application/freeze-current-changes/freeze-current-changes.model.ts';
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
 import { pathsDigest } from '#snapshot/domain/identity/paths-digest/paths-digest.ts';
 import { snapshotIdentity } from '#snapshot/domain/identity/snapshot-identity/snapshot-identity.ts';
-import { createNodeRepositoryFs } from '#snapshot/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { assertObjectsComplete } from '#testing/fixtures/git-oracle/assert-objects-complete.fixture.ts';
 import { fingerprintGitDirs } from '#testing/fixtures/git-oracle/fingerprint-git-dirs.fixture.ts';
 import { freezeWorktree } from '#testing/fixtures/git-oracle/freeze-worktree.fixture.ts';

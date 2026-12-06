@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
 
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import { frameObject } from '#snapshot/domain/git-object/frame-object/frame-object.ts';
 import { parseFramedObject } from '#snapshot/domain/git-object/parse-framed-object/parse-framed-object.ts';
 import type { LooseObjectStore } from '#snapshot/infrastructure/loose-object-store/loose-object-store.model.ts';

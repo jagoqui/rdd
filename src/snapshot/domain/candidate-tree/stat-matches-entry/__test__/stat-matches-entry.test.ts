@@ -1,5 +1,5 @@
+import type { FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
 import { statMatchesEntry } from '#snapshot/domain/candidate-tree/stat-matches-entry/stat-matches-entry.ts';
-import type { FileStat } from '#snapshot/domain/file-stat/file-stat.model.ts';
 import type { IndexEntry } from '#snapshot/domain/git-index/git-index.model.ts';
 import { createCheckinSettings } from '#testing/mocks/checkin-settings.mock.ts';
 import { createFileStat } from '#testing/mocks/file-stat.mock.ts';

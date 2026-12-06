@@ -1,12 +1,11 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import type { FreezeResult } from '#snapshot/application/freeze-current-changes/freeze-current-changes.model.ts';
 import { freezeCurrentChanges } from '#snapshot/application/freeze-current-changes/freeze-current-changes.use-case.ts';
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
 import { createLatencyRepositoryFs } from '#snapshot/infrastructure/latency-repository-fs/latency-repository-fs.adapter.ts';
-import { createNodeRepositoryFs } from '#snapshot/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
 import { oracleFreeze } from '#testing/fixtures/git-oracle/oracle-freeze.fixture.ts';
 import { createGitSandbox } from '#testing/fixtures/git-sandbox/create-git-sandbox.fixture.ts';

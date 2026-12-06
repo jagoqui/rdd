@@ -1,7 +1,7 @@
 import { readObject, resolveRef } from 'isomorphic-git';
 
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
-import { hasErrorCode } from '#snapshot/infrastructure/has-error-code/has-error-code.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import { hasErrorCode } from '#shared/infrastructure/has-error-code/has-error-code.ts';
 import { toIsomorphicGitFs } from '#snapshot/infrastructure/isomorphic-git-fs/isomorphic-git-fs.adapter.ts';
 import type { RepositoryObjectReader } from '#snapshot/infrastructure/isomorphic-git-object-reader/repository-object-reader.model.ts';
 

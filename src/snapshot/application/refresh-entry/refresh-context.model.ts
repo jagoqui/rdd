@@ -1,9 +1,9 @@
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import type { FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
 import type { AttributesReader } from '#snapshot/application/ports/attributes-reader.port.ts';
 import type { ObjectDatabase } from '#snapshot/application/ports/object-database.port.ts';
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
 import type { RepositoryLayoutReader } from '#snapshot/application/ports/repository-layout-reader.port.ts';
 import type { PendingObject } from '#snapshot/domain/candidate-tree/candidate-tree.model.ts';
-import type { FileStat } from '#snapshot/domain/file-stat/file-stat.model.ts';
 import type { CheckinSettings } from '#snapshot/domain/git-config/git-config.model.ts';
 import type { IndexEntry } from '#snapshot/domain/git-index/git-index.model.ts';
 import type { RefusalCollector } from '#snapshot/domain/refusal/unsupported-feature.model.ts';

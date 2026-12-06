@@ -1,11 +1,18 @@
+import { join } from 'node:path';
+
 import type { AssessPorts } from '#assessment/application/assess-candidate/assess-candidate.model.ts';
 import type { CandidateRequest, CandidateResolution } from '#assessment/application/ports/candidate-source.port.ts';
+import { listChangedEntries } from '#assessment/application/read-candidate-changes/list-changed-entries/list-changed-entries.ts';
+import { createTerminalConsumptionStore } from '#assessment/infrastructure/terminal-consumption-store/terminal-consumption-store.adapter.ts';
 import { createTreeObjectReader } from '#assessment/infrastructure/tree-object-reader/tree-object-reader.adapter.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import { DEFAULT_NAMESPACE } from '#snapshot/application/freeze-current-changes/freeze-current-changes.constants.ts';
 import { freezeCurrentChanges } from '#snapshot/application/freeze-current-changes/freeze-current-changes.use-case.ts';
 import { readCommitTree } from '#snapshot/application/read-commit-tree/read-commit-tree.ts';
 import { resolveHeadCommit } from '#snapshot/application/resolve-head-commit/resolve-head-commit.ts';
+import { BASE_DIFF_KIND } from '#snapshot/domain/identity/identity.constants.ts';
+import { pathsDigest } from '#snapshot/domain/identity/paths-digest/paths-digest.ts';
+import { snapshotIdentity } from '#snapshot/domain/identity/snapshot-identity/snapshot-identity.ts';
 import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
 
 const FULL_OBJECT_ID = /^[0-9a-f]{40}$/u;
@@ -16,6 +23,8 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
   const repository = createRepositoryPorts({ fs });
   const layout = await repository.layoutReader.discover(worktree, []);
   const objects = repository.openObjectDatabase(layout.commonDir, DEFAULT_NAMESPACE);
+
+  const reader = createTreeObjectReader(objects);
 
   const resolveBaseCommit = async (baseRef: string): Promise<string | undefined> => {
     if (FULL_OBJECT_ID.test(baseRef)) {
@@ -41,6 +50,13 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
       return { kind: 'refused', reason: 'worktree_dirty_without_committed_only' };
     }
     const baseTree = await readCommitTree(objects, baseCommit);
+    const changed = await listChangedEntries(reader, baseTree, candidateTree, '');
+    const identity = snapshotIdentity({
+      kind: BASE_DIFF_KIND,
+      baseTree,
+      candidateTree,
+      pathsDigest: pathsDigest(changed.map(({ path }) => path)),
+    });
     return {
       kind: 'resolved',
       candidate: {
@@ -48,7 +64,7 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
         baseRef,
         baseTree,
         candidateTree,
-        identity: `base-diff:${baseTree}:${candidateTree}`,
+        identity,
       },
     };
   };
@@ -71,7 +87,11 @@ export const createAssessmentPorts = async (fs: RepositoryFs, worktree: string):
         };
       },
     },
-    consumption: { isConsumed: async () => false },
-    objects: createTreeObjectReader(objects),
+    consumption: createTerminalConsumptionStore({
+      fs,
+      reviewTransactionsDir: join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions'),
+      repositoryRoot: layout.worktree,
+    }),
+    objects: reader,
   };
 };

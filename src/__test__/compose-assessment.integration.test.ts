@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -131,6 +132,40 @@ describe('assess against real git repositories: refusals and ranges', () => {
     await expect(assess(worktree, { baseRef: 'no-such-ref', committedOnly: true })).resolves.toEqual({
       outcome: 'refused',
       reason: 'base_ref_unresolvable',
+    });
+  });
+});
+
+describe('assess with a terminal consumption fact', () => {
+  it('reports already_reviewed once the burn left its fact and removed the lineage', async () => {
+    const worktree = newRepository();
+    write(worktree, 'src/auth/login.ts', 'export const login = 1;\n');
+    sandbox.git(worktree, ['add', '-N', '.']);
+    const ports = await createAssessmentPorts(createNodeRepositoryFs(), worktree);
+    const resolution = await ports.candidates.resolve({ committedOnly: false });
+    const root = sandbox.git(worktree, ['rev-parse', '--show-toplevel']).trim();
+    const repository = `sha256:${createHash('sha256').update(root).digest('hex')}`;
+    const identity = resolution.kind === 'resolved' ? resolution.candidate.identity : '';
+    const key = createHash('sha256').update(`${repository}\n${identity}`).digest('hex');
+    const factDir = join(sandbox.gitCommonDir(worktree), 'rdd', 'review-transactions', 'terminal-consumption', 'v1');
+    write(
+      factDir,
+      `${key}.json`,
+      JSON.stringify({
+        schema: 'rdd.review-terminal-consumption/v1',
+        repository,
+        target: identity,
+        lineage: 'burned-one',
+      }),
+    );
+
+    await expect(assessCandidate(ports, {})).resolves.toMatchObject({
+      assessment: {
+        risk: 'high',
+        reviewDue: false,
+        reviewDueReason: 'already_reviewed',
+        candidate: { consumed: true },
+      },
     });
   });
 });

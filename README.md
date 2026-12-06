@@ -1,0 +1,85 @@
+# rdd-mcp
+
+Receipt-driven review (RDD) as an MCP server. It freezes the candidate change of a git worktree, gives it a
+content-addressed identity, and runs the review lifecycle over that identity. The product definition lives in
+[docs/PRD.md](docs/PRD.md); the work log of each phase lives in [odd/tasks/](odd/tasks/).
+
+Status: phase F1 in progress. The F0 freeze (pure-JS git, no `git` binary at runtime) is migrated to the
+engineering foundation of [PRD §7.1](docs/PRD.md#71-estándares-de-ingeniería). The CLI only answers
+`--version` and `--help` for now; the MCP server over `stdio` arrives later in F1.
+
+## Requirements
+
+- Node.js 24 or newer.
+- pnpm through corepack (`corepack enable`). The exact version is pinned in `packageManager`.
+
+## Run without installing
+
+The package ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd-mcp` binary. It is not
+published yet (`"private": true`) until the registry decision of PRD RF-T3 is applied. Once it is, it runs with:
+
+```sh
+npx rdd-mcp --version
+pnpm dlx rdd-mcp --help
+```
+
+Until then, try the packed tarball:
+
+```sh
+pnpm build && pnpm pack
+pnpm dlx ./rdd-mcp-0.0.0.tgz --help
+```
+
+## Develop
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm test
+```
+
+| Script | What it does |
+|---|---|
+| `pnpm lint` | Biome (format and lint), ESLint (naming, limits, layer boundaries) and markdownlint |
+| `pnpm lint:fix` | Applies the automatic fixes of the three linters |
+| `pnpm typecheck` | Type-checks production code alone, then everything including tests |
+| `pnpm test` | Vitest with v8 coverage; 100 % thresholds on `domain`, `application` and `infrastructure` |
+| `pnpm test:related <files>` | Runs only the tests related to the given files |
+| `pnpm test:mutation` | Stryker mutation testing over the `domain` layers |
+| `pnpm build` | Bundles `src/main.ts` into `dist/rdd-mcp.js` with tsdown |
+| `pnpm bench:freeze -- --runs 1` | Measures the freeze on a copy of a reference repository and checks it against git |
+
+## Project layout
+
+```text
+config/            tool configuration; root files only point here
+  biome/           formatter, lint rules and the GritQL deep-import plugin
+  eslint/          flat config and the TypeScript parser options
+  tools/           local ESLint plugin that enforces hexagonal boundaries
+  tsconfig/        strict base config and the production-only config
+  vitest/ tsdown/ stryker/ commitlint/
+scripts/           benchmark and git hook installer
+src/
+  main.ts          composition root of the CLI
+  <capability>/    screaming architecture: snapshot, server, ...
+    domain/        pure rules, no I/O
+    application/   use cases and ports
+    infrastructure/ adapters for the ports
+    presentation/  inbound adapters (CLI, MCP surface)
+  shared/          kernel shared by capabilities
+  testing/         fixtures and mocks, imported only by tests
+```
+
+Each unit lives in its own folder with its tests next to it in `__test__/`. Imports use Node subpath imports
+(`#snapshot/domain/...`), which Node, TypeScript, Vitest and tsdown resolve natively.
+
+## Quality gates
+
+- `pre-commit`: lint-staged (Biome, ESLint, markdownlint), typecheck and the tests related to the staged files.
+- `commit-msg`: commitlint with Conventional Commits.
+- `pre-push`: the full suite with coverage and `pnpm audit --prod`.
+- CI repeats install, lint, typecheck, tests, build and audit on Node 24.
+- release-please turns Conventional Commits into `vX.Y.Z` tags and [CHANGELOG.md](CHANGELOG.md).
+
+Supply chain: `pnpm-workspace.yaml` enforces engine checks, exact versions, a one-day minimum release age,
+no git or tarball subdependencies, a no-downgrade trust policy and blocked dependency build scripts.

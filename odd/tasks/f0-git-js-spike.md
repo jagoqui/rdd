@@ -7,7 +7,7 @@ Branch: `feat/f0-git-js-spike` · Delivery: `ask-on-risk` · Runner: `node --tes
 
 - **S1** (PRD §16, F0 row, verbatim): "Git en JS: congelar un candidato con índice temporal y calcular la identidad, local y sobre un FS remoto simulado con latencia". Exit: "Árbol idéntico al de `git write-tree` en 5 repositorios de prueba; medición de latencia".
 - **S2** (Q05): "Git en JS en ambos modos". One code path over an injectable FS, never the `git` binary at runtime (tests may use it as oracle only).
-- **S3** (Q06): "Almacén privado bajo <ns>/". New objects go to `<git-common-dir>/rdd/objects`; repository objects are read-only; no file outside `<ns>/` is modified (PRD I1: the real index is never written).
+- **S3** (Q06): "Almacén privado bajo `<ns>/`". New objects go to `<git-common-dir>/rdd/objects`; repository objects are read-only; no file outside `<ns>/` is modified (PRD I1: the real index is never written).
 - **S4** (Q08 adjusted proposal): own index reader for v2, v3 and v4; uppercase extensions are optional and ignored, lowercase ones are mandatory and rejected (`link`, `sdir`); supported: linked worktrees (`gitdir:` + `commondir`), submodules as gitlinks, `core.autocrlf` and attributes `text`, `eol`, `-text`, `binary`; `repository_feature_unsupported` naming the feature for skip-worktree entries, mandatory extensions and attributes `filter=`, `ident`, `working-tree-encoding`, applied only to paths that change; never run external programs.
 - **S5** (PRD I2 + reference `snapshot.go`): identity = `sha256:` over domain tag `rdd.review-snapshot/v3\0` then length-prefixed `kind`, `base_tree`, `candidate_tree`, `paths_digest`; `paths_digest` = `sha256:` over `rdd.paths/v1\0` then length-prefixed sorted changed paths (`diff-tree -r --no-renames --ignore-submodules=none` semantics). Base tree = `HEAD^{tree}`, or the empty tree on an unborn branch.
 - **S6** (Q11, measurement only, not a gate in F0): latency figures for the reference-size repository (`assets/gentle-ai` copied to scratch, 30 synthetic changes) in three FS configurations: all local, reads local + `<ns>` writes remote (gateway mirror model), all remote.
@@ -53,6 +53,7 @@ Branch: `feat/f0-git-js-spike` · Delivery: `ask-on-risk` · Runner: `node --tes
   4. Non-blocking, carried to F1: global and system git config are read only when the caller passes them (`globalConfigPaths`). F1 must resolve them, or the tree differs when `core.autocrlf` lives in the global config.
   Probes P1, P4, P5 and P7 already matched and were added as regression tests.
 - **L8** (2026-12-05, user): delivery strategy for the chain: "feature-branch-chain". Slices are committed on `feat/f0-git-js-spike`; pushing and opening PRs are still the user's call.
+
   | Slice | Content | Commit |
   |---|---|---|
   | 1 | toolchain and dependencies | `49fa1a9` |
@@ -60,5 +61,6 @@ Branch: `feat/f0-git-js-spike` · Delivery: `ask-on-risk` · Runner: `node --tes
   | 3 | FS port and adapters, config, repository, attributes, EOL | `55d366c` |
   | 4 | object store, freeze, oracle tests | `3700820` |
   | 5 | benchmark and feature log | the `docs: add F0 latency benchmark and feature log` commit |
+
 - **L9** (2026-12-05, user): "haz push y abre las PRs". Feature branch chain on GitHub: tracker `feat/f0-git-js-spike` (one empty tracker commit on top of `main`) → #1 (draft, do not merge, into `main`). Children, each based on the previous one: #2 `f0/01-toolchain` (`49fa1a9`, 46 lines plus a ~780-line generated lockfile), #3 `f0/02-index-identity` (`6093ac7`, 575), #4 `f0/03-fs-attributes-eol` (`55d366c`, 653), #5 `f0/04-freeze` (`3700820`, 962), #6 `f0/05-bench-docs` (`516e402` + this log, 175). #3, #4 and #5 exceed 400 lines after one honest slicing pass; each PR asks for `size:exception`.
 - **Next step:** review and merge #2 → #6 in order into the tracker, then merge #1 into `main`. Then F1. Carry to F1: the random-access pack reader, resolving global and system config, and the write-back batch requirement for Q30.

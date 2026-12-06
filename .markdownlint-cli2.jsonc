@@ -1,0 +1,22 @@
+{
+  "config": {
+    "MD013": false,
+    "MD060": false,
+    "MD033": { "allowed_elements": ["a"] }
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "reports/**",
+    ".stryker-tmp/**",
+    "assets/**",
+    ".agents/**",
+    ".claude/**",
+    ".codegraph/**",
+    ".github/instructions/**",
+    ".github/copilot/**",
+    "CHANGELOG.md"
+  ]
+}

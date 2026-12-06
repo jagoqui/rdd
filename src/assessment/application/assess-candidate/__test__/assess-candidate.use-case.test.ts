@@ -8,7 +8,25 @@ vi.mock('#assessment/application/read-candidate-changes/read-candidate-changes.t
 
 const resolved = {
   kind: 'resolved',
-  candidate: { kind: 'current-changes', baseTree: 'base', candidateTree: 'cand', identity: 'id-1' },
+  candidate: {
+    kind: 'current-changes',
+    baseTree: 'base',
+    candidateTree: 'cand',
+    identity: 'id-1',
+    pathsDigest: 'sha256:p1',
+  },
+} as const;
+
+const rangeResolved = {
+  kind: 'resolved',
+  candidate: {
+    kind: 'base-diff',
+    baseRef: 'main',
+    baseTree: 'b',
+    candidateTree: 'c',
+    identity: 'id-2',
+    pathsDigest: 'p2',
+  },
 } as const;
 
 const setUp = (consumed = false) => {
@@ -83,10 +101,7 @@ describe('assessCandidate', () => {
   it('echoes the base ref of a base-diff candidate into the candidate and the transition', async () => {
     withChanges(createCandidateChange({ path: 'src/auth/login.ts', newText: 'x\n' }));
     const ports = setUp();
-    ports.candidates.resolve.mockResolvedValue({
-      kind: 'resolved',
-      candidate: { kind: 'base-diff', baseRef: 'main', baseTree: 'b', candidateTree: 'c', identity: 'id-2' },
-    });
+    ports.candidates.resolve.mockResolvedValue(rangeResolved);
 
     const result = await assessCandidate(ports, { baseRef: 'main', committedOnly: true });
 

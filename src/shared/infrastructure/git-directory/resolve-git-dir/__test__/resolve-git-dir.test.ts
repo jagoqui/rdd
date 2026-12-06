@@ -22,8 +22,34 @@ describe('resolveGitDir', () => {
     await expect(resolveIn(gitFile)).resolves.toBe(resolve(WORKTREE, '../wt-git'));
     await expect(resolveIn(gitFile)).resolves.toBe('/abs/git');
     await expect(resolveIn({})).resolves.toBeUndefined();
-    await expect(resolveIn({ stats: { [DOT_GIT]: createFileStat({ kind: 'symlink' }) } })).resolves.toBeUndefined();
+    await expect(resolveIn({ stats: { [DOT_GIT]: createFileStat({ kind: 'other' }) } })).resolves.toBeUndefined();
     expect(parseGitdirFile).toHaveBeenCalledWith('gitdir: x');
+  });
+
+  it('follows a symbolic link .git to the directory or the gitdir file it points at, like git does', async () => {
+    vi.mocked(parseGitdirFile).mockReturnValueOnce('../wt-git');
+    const symlink = createFileStat({ kind: 'symlink' });
+
+    await expect(
+      resolveIn({
+        stats: { [DOT_GIT]: symlink, '/real/.git': createFileStat({ kind: 'directory' }) },
+        links: { [DOT_GIT]: '/real/.git' },
+      }),
+    ).resolves.toBe('/real/.git');
+    await expect(
+      resolveIn({
+        stats: { [DOT_GIT]: symlink, '/real/gitfile': file },
+        links: { [DOT_GIT]: '/real/gitfile' },
+        files: { '/real/gitfile': 'gitdir: x' },
+      }),
+    ).resolves.toBe(resolve(WORKTREE, '../wt-git'));
+    expect(parseGitdirFile).toHaveBeenCalledWith('gitdir: x');
+  });
+
+  it('rejects a dangling symbolic link .git instead of treating the directory as no repository', async () => {
+    await expect(
+      resolveIn({ stats: { [DOT_GIT]: createFileStat({ kind: 'symlink' }) }, links: { [DOT_GIT]: '/nowhere' } }),
+    ).rejects.toThrow(expect.objectContaining({ code: 'repository_layout_invalid' }));
   });
 
   it('rejects a .git file that is not a gitdir file', async () => {

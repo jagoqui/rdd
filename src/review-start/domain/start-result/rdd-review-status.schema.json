@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-status/v1.json",
+  "title": "RDD review STATUS answer: one START invocation, or a typed stop or refusal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "action", "reason_code"],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-status/v1"
+    },
+    "action": {
+      "enum": ["execute", "stop", "refused"]
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lineage_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "revision": {
+      "$ref": "#/$defs/sha256"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "next_transition": {
+      "$ref": "#/$defs/execute_transition"
+    },
+    "stop": {
+      "$ref": "#/$defs/stop_detail"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "execute"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": ["fresh_target_ready", "approved_acknowledgement_required"]
+          },
+          "description": false,
+          "stop": false,
+          "target": {},
+          "next_transition": {}
+        },
+        "required": ["target", "next_transition"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "stop"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "rdd_disabled",
+              "target_already_acknowledged",
+              "transaction_already_bound",
+              "lineage_unknown",
+              "revision_stale",
+              "target_mismatch",
+              "reviewer_capture_unavailable_until_t6",
+              "unsupported_state_until_t7"
+            ]
+          },
+          "description": false,
+          "next_transition": false,
+          "stop": {}
+        },
+        "required": ["stop"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "refused"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "escalation_unpaired",
+              "escalation_item_invalid",
+              "escalation_reason_invalid",
+              "base_ref_unresolvable",
+              "worktree_dirty_without_committed_only",
+              "no_pending_changes",
+              "lens_selection_unpaired",
+              "lens_focus_conflict",
+              "lens_unknown",
+              "lens_repeated",
+              "lens_reason_invalid",
+              "lenses_on_passive",
+              "focus_unknown",
+              "stale_target_identity",
+              "target_evidence_invalid"
+            ]
+          },
+          "description": {},
+          "target": false,
+          "lineage_id": false,
+          "revision": false,
+          "next_transition": false,
+          "stop": false
+        },
+        "required": ["description"]
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "identity"],
+      "properties": {
+        "kind": {
+          "enum": ["current-changes", "base-diff"]
+        },
+        "identity": {
+          "$ref": "#/$defs/sha256"
+        },
+        "base_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "token"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "execute_transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reason_code", "operation", "command", "arguments"],
+      "properties": {
+        "kind": {
+          "const": "execute"
+        },
+        "reason_code": {
+          "enum": ["fresh_target_ready", "approved_acknowledgement_required"]
+        },
+        "operation": {
+          "enum": ["review.start", "review.acknowledge-approved"]
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/argument"
+          }
+        }
+      }
+    },
+    "stop_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": ["global", "workspace", "clone"]
+        },
+        "continuation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "command"],
+              "properties": {
+                "kind": {
+                  "const": "command"
+                },
+                "command": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "key", "value"],
+              "properties": {
+                "kind": {
+                  "const": "setting"
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

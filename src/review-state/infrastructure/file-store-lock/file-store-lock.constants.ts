@@ -1,0 +1,2 @@
+export const DEFAULT_LOCK_TIMEOUT_MS = 2000;
+export const DEFAULT_LOCK_POLL_MS = 25;

@@ -1,0 +1,47 @@
+import { canonicalJson } from '#review-state/domain/review-state/canonical-json/canonical-json.ts';
+import { createReviewState } from '#review-state/domain/review-state/review-state.mock.ts';
+import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
+
+vi.mock('#review-state/domain/review-state/canonical-json/canonical-json.ts');
+
+describe('sameBinding', () => {
+  beforeEach(() => {
+    vi.mocked(canonicalJson).mockImplementation((value) => JSON.stringify(value));
+  });
+
+  it('is true for equal immutable binding', () => {
+    expect(sameBinding(createReviewState(), createReviewState())).toBe(true);
+  });
+
+  it('ignores the lifecycle fields status and acknowledgement token and the creation time', () => {
+    const next = createReviewState({
+      status: 'approved',
+      acknowledgementToken: 'tok',
+      createdAt: '2027-01-01T00:00:00.000Z',
+    });
+
+    expect(sameBinding(createReviewState(), next)).toBe(true);
+  });
+
+  it('strips the lifecycle fields before canonicalising', () => {
+    sameBinding(createReviewState({ status: 'approved', acknowledgementToken: 'tok' }), createReviewState());
+
+    for (const [argument] of vi.mocked(canonicalJson).mock.calls) {
+      expect(argument).not.toHaveProperty('status');
+      expect(argument).not.toHaveProperty('acknowledgementToken');
+      expect(argument).not.toHaveProperty('createdAt');
+    }
+  });
+
+  it.each([
+    ['lineage', { lineage: 'review-other' }],
+    ['worktree', { worktree: '/other' }],
+    ['tier', { tier: 'high' as const }],
+    ['lenses', { lenses: ['risk' as const] }],
+    ['budget', { correctionBudget: 3 }],
+    ['target', { target: { ...createReviewState().target, identity: 'sha256:other' } }],
+    ['agent', { agent: 'claude' }],
+  ])('is false when the %s differs', (_label, overrides) => {
+    expect(sameBinding(createReviewState(), createReviewState(overrides))).toBe(false);
+  });
+});

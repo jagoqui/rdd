@@ -1,6 +1,6 @@
+import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { EMPTY_TREE } from '#snapshot/domain/git-object/git-object.constants.ts';
 import { createLatencyRepositoryFs } from '#snapshot/infrastructure/latency-repository-fs/latency-repository-fs.adapter.ts';
-import { createNodeRepositoryFs } from '#snapshot/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { expectFreezeMatchesOracle } from '#testing/fixtures/git-oracle/expect-freeze-matches-oracle.fixture.ts';
 import { createGitSandbox } from '#testing/fixtures/git-sandbox/create-git-sandbox.fixture.ts';
 import { removeWorktreePath } from '#testing/fixtures/worktree-files/remove-worktree-path.fixture.ts';

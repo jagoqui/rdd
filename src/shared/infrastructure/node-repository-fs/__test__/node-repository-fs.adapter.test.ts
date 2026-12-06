@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, wr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createNodeRepositoryFs } from '#snapshot/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
+import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'rdd-node-fs-'));
 const fs = createNodeRepositoryFs();

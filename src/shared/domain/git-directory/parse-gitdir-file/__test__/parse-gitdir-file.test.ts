@@ -1,4 +1,4 @@
-import { parseGitdirFile } from '#snapshot/domain/repository-layout/parse-gitdir-file/parse-gitdir-file.ts';
+import { parseGitdirFile } from '#shared/domain/git-directory/parse-gitdir-file/parse-gitdir-file.ts';
 
 describe('parseGitdirFile', () => {
   it('reads the gitdir target and trims it', () => {

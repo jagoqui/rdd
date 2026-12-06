@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 
 // git symlinks.c has_symlink_leading_path: a path under a symlinked or missing directory counts as
 // deleted and is never read through the link.

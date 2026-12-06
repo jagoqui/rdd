@@ -1,4 +1,4 @@
-import type { FileStat, StatData } from '#snapshot/domain/file-stat/file-stat.model.ts';
+import type { FileStat, StatData } from '#shared/domain/file-stat/file-stat.model.ts';
 
 // git read-cache.c is_racy_timestamp: an entry not older than the index file must be rehashed.
 export const isRacyEntry = (indexStat: FileStat | undefined, entry: StatData): boolean =>

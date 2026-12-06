@@ -1,7 +1,6 @@
 import { join } from 'node:path';
-
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import type { AttributesReader } from '#snapshot/application/ports/attributes-reader.port.ts';
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
 import { attributeBases } from '#snapshot/domain/git-attributes/attribute-bases/attribute-bases.ts';
 import type { AttributeRule, AttributeSource } from '#snapshot/domain/git-attributes/git-attributes.model.ts';
 import { parseAttributes } from '#snapshot/domain/git-attributes/parse-attributes/parse-attributes.ts';

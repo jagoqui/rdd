@@ -1,4 +1,4 @@
-import type { FileStat } from '#snapshot/domain/file-stat/file-stat.model.ts';
+import type { FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
 import type { CheckinSettings } from '#snapshot/domain/git-config/git-config.model.ts';
 import type { IndexEntry } from '#snapshot/domain/git-index/git-index.model.ts';
 import {

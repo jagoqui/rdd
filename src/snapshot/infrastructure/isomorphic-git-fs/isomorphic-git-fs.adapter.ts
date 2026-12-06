@@ -1,8 +1,8 @@
 import type { PromiseFsClient } from 'isomorphic-git';
 
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
-import type { FileStat } from '#snapshot/domain/file-stat/file-stat.model.ts';
-import { hasErrorCode } from '#snapshot/infrastructure/has-error-code/has-error-code.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import type { FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
+import { hasErrorCode } from '#shared/infrastructure/has-error-code/has-error-code.ts';
 
 type ReadFileOptions = string | { readonly encoding?: string } | undefined;
 

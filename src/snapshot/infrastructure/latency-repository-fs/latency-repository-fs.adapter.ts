@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import type {
   LatencyOptions,
   LatencyRepositoryFs,

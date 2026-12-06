@@ -1,4 +1,4 @@
-import { hasErrorCode } from '#snapshot/infrastructure/has-error-code/has-error-code.ts';
+import { hasErrorCode } from '#shared/infrastructure/has-error-code/has-error-code.ts';
 
 describe('hasErrorCode', () => {
   it('matches errors whose string code is in the list', () => {

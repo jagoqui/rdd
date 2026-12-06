@@ -1,4 +1,4 @@
-import { RepositoryLayoutError } from '#snapshot/domain/refusal/repository-layout-error/repository-layout.error.ts';
+import { RepositoryLayoutError } from '#shared/domain/git-directory/repository-layout-error/repository-layout.error.ts';
 
 describe('RepositoryLayoutError', () => {
   it('carries a stable code', () => {

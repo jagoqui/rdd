@@ -1,4 +1,4 @@
-import type { RepositoryFs } from '#snapshot/application/ports/repository-fs.port.ts';
+import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import type { InMemoryFsContent } from '#testing/mocks/in-memory-fs-content.model.ts';
 
 const encoder = new TextEncoder();

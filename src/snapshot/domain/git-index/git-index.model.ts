@@ -1,4 +1,4 @@
-import type { StatData } from '#snapshot/domain/file-stat/file-stat.model.ts';
+import type { StatData } from '#shared/domain/file-stat/file-stat.model.ts';
 
 export type IndexVersion = 2 | 3 | 4;
 

@@ -1,0 +1,3 @@
+export const SNAPSHOT_DOMAIN = 'rdd.review-snapshot/v3';
+export const PATHS_DOMAIN = 'rdd.paths/v1';
+export const CURRENT_CHANGES_KIND = 'current-changes';

@@ -1,0 +1,11 @@
+engineStrict: true
+saveExact: true
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+strictDepBuilds: true
+dangerouslyAllowAllBuilds: false
+allowBuilds: {}
+permissions:
+  tsdown:
+    skills: false

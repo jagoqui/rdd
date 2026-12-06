@@ -167,7 +167,7 @@ flowchart LR
 
 **Decisión (2026-12-05):** todo el código, desde F1, cumple estos estándares, y el código de F0 se migra a ellos. La referencia de organización es el proyecto `app-builder`, adaptado a un servidor Node sin interfaz. Los criterios son los mismos que aplican las cuatro lentes de RDD (riesgo, resiliencia, legibilidad y confiabilidad), así que el código se escribe para pasar su propia revisión.
 
-**Arquitectura**
+#### Arquitectura
 
 - *Screaming architecture*: la primera carpeta de `src/` nombra capacidades del dominio, no tecnologías. Por ejemplo: `review/` (ciclo de vida), `assessment/`, `mode/`, `snapshot/` (congelado del candidato) y `reviewer/` (ejecución de roles), más `shared/` para lo transversal.
 - Hexagonal (puertos y adaptadores) con capas de *clean architecture* dentro de cada capacidad. Las capas son `domain`, `application` (casos de uso y puertos), `infrastructure` (adaptadores salientes) y `presentation` (la superficie MCP, el adaptador entrante).
@@ -175,7 +175,7 @@ flowchart LR
 - *Feature slicing* dentro de cada capa: una carpeta por unidad, con su prueba al lado (`snapshot/domain/identity/identity.ts` y `snapshot/domain/identity/__test__/identity.test.ts`).
 - Patrones de diseño solo donde resuelven un problema real: *ports and adapters* para FS, LLM, bloqueos y ajustes; *state machine* explícita para el ciclo de vida; *strategy* para los backends de revisor; *factory* para componer adaptadores en el arranque (raíz de composición única); *result types* tipados en lugar de excepciones en el dominio.
 
-**Código**
+#### Código
 
 - TypeScript estricto: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedSideEffectImports`, `erasableSyntaxOnly`, `verbatimModuleSyntax` e `isolatedModules`. No se usan aserciones `as` (salvo `as const`); se estrecha el tipo o se usa `satisfies`.
 - Nombres: archivos y carpetas en *kebab-case* con sufijo semántico (`.use-case.ts`, `.port.ts`, `.adapter.ts`, `.model.ts`, `.schema.ts`, `.constants.ts`, `.mock.ts`). Tipos e interfaces en *PascalCase*, variables y funciones en *camelCase* y constantes exportadas en *CONSTANT_CASE*. Funciones como *arrow functions*. Sin archivos `index` ni *barrels*.
@@ -183,7 +183,9 @@ flowchart LR
 - Comentarios al mínimo: el código se explica con nombres y funciones cortas. Solo se admite un comentario cuando documenta una restricción externa que el código no puede expresar (por ejemplo, el comportamiento de git que se replica) o una supresión de lint con su motivo.
 - Alias de imports: *subpath imports* nativos de Node (`"imports": { "#*": "./src/*" }` en `package.json`), que funcionan igual en Node, TypeScript, Vitest y el paquete publicado sin plugins de alias. Los imports relativos profundos (`../../`) están prohibidos.
 
-**Calidad automatizada** (configuración en `config/<herramienta>/`; los archivos de la raíz solo la referencian)
+#### Calidad automatizada
+
+Configuración en `config/<herramienta>/`; los archivos de la raíz solo la referencian.
 
 - Biome: formato (2 espacios, `lf`, 120 columnas, comillas simples) y lint (recomendadas más convención de nombres, complejidad, largo de archivo, `useImportType`, `noConsole`, `useThrowOnlyError` e imports profundos).
 - ESLint: lo que Biome no cubre. Nombres de archivos y carpetas (`eslint-plugin-check-file`, sin `index`, pruebas en `__test__/`), límites de función y profundidad, sintaxis prohibida (`as`) y una regla propia de fronteras hexagonales entre capas y capacidades.
@@ -194,19 +196,21 @@ flowchart LR
   - `pre-push`: la suite completa con cobertura y `pnpm audit`.
 - La CI repite las mismas comprobaciones que los hooks.
 
-**Pruebas** (pirámide; detalle en [§17](#17-estrategia-de-pruebas))
+#### Pruebas
+
+Pirámide; detalle en [§17](#17-estrategia-de-pruebas).
 
 - Vitest para todo. Cada prueba unitaria va en `__test__/` junto a la unidad que prueba, así se ve qué está probado y qué no. Cada prueba cubre solo su unidad y reemplaza a sus colaboradores con dobles.
 - Los dobles, *fixtures* y fábricas van en `src/testing/` (`mocks/`, `fixtures/`) y solo se importan desde pruebas.
 - Cobertura con v8 y umbrales del 100 % en sentencias, ramas, funciones y líneas para `domain`, `application` e `infrastructure`. Se excluyen solo tipos, puertos y constantes.
 - Integración contra git real en directorios temporales (el oráculo de F0), contrato contra los JSON Schemas, e2e con un cliente MCP del SDK oficial por `stdio` y HTTP, pruebas basadas en propiedades (`fast-check`) para los parsers, y pruebas de mutación (Stryker) sobre `domain`. Testing Library aplica solo cuando exista interfaz (F4).
 
-**Entrega**
+#### Entrega
 
 - Versionado semántico con tags `vX.Y.Z` y `CHANGELOG.md` generados desde Conventional Commits (release-please en CI).
 - El paquete se puede ejecutar con `npx` o `pnpm dlx` sin instalarlo: tiene `bin` con *shebang*, un `dist/` empaquetado, la lista `files` explícita y publicación con *provenance* desde CI.
 
-**Seguridad de la cadena de suministro (pnpm)**
+#### Seguridad de la cadena de suministro (pnpm)
 
 - Solo pnpm, fijado con `packageManager` vía corepack, `engines` estricto y `pnpm install --frozen-lockfile` en CI.
 - Scripts de instalación bloqueados salvo una lista explícita; edad mínima de versión antes de instalarla; sin dependencias por git ni URL; dependencias con versión exacta.

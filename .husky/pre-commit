@@ -1,0 +1,12 @@
+pnpm_cmd() {
+  if command -v pnpm >/dev/null 2>&1; then pnpm "$@"; else corepack pnpm "$@"; fi
+}
+
+pnpm_cmd exec lint-staged
+pnpm_cmd run typecheck
+
+staged_sources=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.mjs')
+if [ -n "$staged_sources" ]; then
+  # shellcheck disable=SC2086 # word splitting passes each staged path as its own argument
+  pnpm_cmd exec vitest related --run --passWithNoTests $staged_sources
+fi

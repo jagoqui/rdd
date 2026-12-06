@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-mode-status/v1.json",
+  "title": "RDD mode status",
+  "description": "Value of each mode level, the deciding source and the effective mode. An empty string means the level has no value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "global", "workspace", "clone", "effective", "source"],
+  "properties": {
+    "schema": { "const": "rdd.rdd-mode-status/v1" },
+    "global": { "enum": ["", "on", "off"] },
+    "workspace": { "enum": ["", "on", "off"] },
+    "clone": { "enum": ["", "off"] },
+    "effective": { "enum": ["on", "off"] },
+    "source": { "enum": ["default", "global", "workspace", "clone"] },
+    "revision": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "effective": { "const": "off" } } },
+      "then": { "properties": { "source": { "not": { "const": "default" } } } }
+    },
+    {
+      "if": { "properties": { "source": { "const": "default" } } },
+      "then": { "properties": { "global": { "const": "" }, "workspace": { "const": "" }, "clone": { "const": "" } } }
+    },
+    {
+      "if": { "properties": { "source": { "const": "global" } } },
+      "then": { "properties": { "global": { "not": { "const": "" } } } }
+    },
+    {
+      "if": { "properties": { "source": { "const": "workspace" } } },
+      "then": { "properties": { "workspace": { "not": { "const": "" } } } }
+    },
+    {
+      "if": { "properties": { "source": { "const": "clone" } } },
+      "then": { "properties": { "clone": { "const": "off" } } }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import { createAdded } from '#review-capture/domain/patch/patch.mock.ts';
 vi.mock('#review-capture/application/context/load-file-changes/load-file-changes.ts');
 vi.mock('#review-capture/domain/candidate-context/build-candidate-context/build-candidate-context.ts');
 
-const ports = { trees: { readTree: vi.fn(), readBlob: vi.fn() } };
+const ports = { trees: { readChangedEntries: vi.fn(), readBlob: vi.fn() } };
 const limits = { promptBudgetBytes: 10, diffCapBytes: 20 };
 
 describe('readCandidateContext', () => {

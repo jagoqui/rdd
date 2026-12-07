@@ -13,6 +13,7 @@ import { encodeRecord } from '#review-state/domain/review-state/encode-record/en
 import { ACTIVE_STATUSES, REVIEW_STATE_SCHEMA } from '#review-state/domain/review-state/review-state.constants.ts';
 import type { ReviewRecord, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
+import { sameFrozenReviewer } from '#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts';
 import { ReviewStateCorrupt } from '#review-state/domain/review-state-corrupt/review-state-corrupt.error.ts';
 import { ReviewStateImmutable } from '#review-state/domain/review-state-immutable/review-state-immutable.error.ts';
 import type { LocalReviewStateStoreOptions } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.model.ts';
@@ -95,7 +96,11 @@ export const createLocalReviewStateStore = ({
     if (current.revision !== expectedRevision) {
       return { kind: 'stale', revision: current.revision };
     }
-    if (!sameBinding(current.state, next) || current.state.createdAt !== next.createdAt) {
+    const isImmutable =
+      sameBinding(current.state, next) &&
+      sameFrozenReviewer(current.state, next) &&
+      current.state.createdAt === next.createdAt;
+    if (!isImmutable) {
       throw new ReviewStateImmutable(lineage);
     }
     return { kind: 'replaced', record: await persistRecord(fs, versionDir, next) };

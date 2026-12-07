@@ -40,6 +40,29 @@ describe('review state store on the real filesystem: compare-and-set', () => {
     ).rejects.toMatchObject({ code: 'review_state_immutable' });
   });
 
+  it('refuses to change or drop the frozen reviewer backend of a record', async () => {
+    const { store } = newStore();
+    const reviewer = {
+      baseUrl: 'https://api.example.com/v1',
+      temperature: 0,
+      roles: { lens: { model: 'a' }, refuter: { model: 'a' }, validator: { model: 'a' } },
+    };
+    const request = { ...requestFor(), reviewer };
+    const created = await startOnce(store, request);
+    const { reviewer: _dropped, ...withoutReviewer } = created.state;
+
+    await expect(
+      store.replace(request.lineage, created.revision, {
+        ...created.state,
+        reviewer: { ...reviewer, baseUrl: 'https://other.example/v1' },
+      }),
+    ).rejects.toMatchObject({ code: 'review_state_immutable' });
+    await expect(store.replace(request.lineage, created.revision, withoutReviewer)).rejects.toMatchObject({
+      code: 'review_state_immutable',
+    });
+    await expect(store.read(request.lineage)).resolves.toMatchObject({ state: { reviewer } });
+  });
+
   it('lets exactly one of many concurrent replaces with the same expected revision win', async () => {
     const { dir, store } = newStore();
     const request = requestFor();

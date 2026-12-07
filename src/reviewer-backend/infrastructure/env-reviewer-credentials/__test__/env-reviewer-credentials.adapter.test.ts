@@ -11,6 +11,13 @@ describe('createEnvReviewerCredentials', () => {
     expect(createEnvReviewerCredentials({ RDD_REVIEWER_API_KEY: value }).apiKey()).toBeUndefined();
   });
 
+  it.each(['sk\nX', 'sk-\u2603', 'sk with space', 'sk\tX'])(
+    'has no key when %j cannot be sent as an Authorization header value',
+    (value) => {
+      expect(createEnvReviewerCredentials({ RDD_REVIEWER_API_KEY: value }).apiKey()).toBeUndefined();
+    },
+  );
+
   it('ignores every other variable', () => {
     expect(createEnvReviewerCredentials({ OPENAI_API_KEY: 'sk-other' }).apiKey()).toBeUndefined();
   });

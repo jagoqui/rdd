@@ -8,6 +8,7 @@ import { encodeRecord } from '#review-state/domain/review-state/encode-record/en
 import { createReviewState } from '#review-state/domain/review-state/review-state.mock.ts';
 import type { ReviewRecord, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
+import { sameFrozenReviewer } from '#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts';
 import { createLocalReviewStateStore } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.adapter.ts';
 import { createFileStat } from '#testing/mocks/file-stat.mock.ts';
 import type { InMemoryFsContent } from '#testing/mocks/in-memory-fs-content.model.ts';
@@ -53,6 +54,7 @@ export const mockSiblings = (): void => {
   vi.mocked(decodeRecord).mockImplementation((bytes) => stored.get(new TextDecoder().decode(bytes)));
   vi.mocked(createRecord).mockImplementation((value) => record(value, 'sha256:created'));
   vi.mocked(encodeRecord).mockReturnValue(new TextEncoder().encode('encoded'));
+  vi.mocked(sameFrozenReviewer).mockReturnValue(true);
   vi.mocked(sameBinding).mockImplementation(
     (left, right) => left.worktree === right.worktree && left.tier === right.tier,
   );

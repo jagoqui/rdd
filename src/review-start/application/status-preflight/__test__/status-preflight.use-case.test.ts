@@ -82,6 +82,20 @@ describe('statusPreflight: stops and refusals', () => {
     });
   });
 
+  it.each(['acknowledged_predecessor_passive_delta', 'acknowledged_boundary_reaches_head'] as const)(
+    'stops on the %s boundary stop with the target',
+    async (code) => {
+      const target = createAssessment().candidate;
+      vi.mocked(prepareCandidate).mockResolvedValue({ kind: 'boundary_stop', code, target });
+
+      await expect(statusPreflight(createReviewStartPortsMock(), {})).resolves.toMatchObject({
+        action: 'stop',
+        reason_code: code,
+        target: { identity: IDENTITY },
+      });
+    },
+  );
+
   it('answers a typed refusal when the candidate cannot be assessed', async () => {
     vi.mocked(prepareCandidate).mockResolvedValue({ kind: 'refused', reason: 'no_pending_changes' });
 

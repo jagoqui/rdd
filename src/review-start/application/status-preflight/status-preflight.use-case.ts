@@ -26,6 +26,9 @@ export const statusPreflight = async (
   if (prepared.kind === 'consumed') {
     return toStatusStopWire('target_already_acknowledged', { target: prepared.target });
   }
+  if (prepared.kind === 'boundary_stop') {
+    return toStatusStopWire(prepared.code, { target: prepared.target });
+  }
   const { candidate } = prepared.assessment;
   const startArguments = buildStartArguments({ ...request, targetEvidence: formatTargetEvidence(candidate) });
   return toStatusExecuteWire(candidate, freshStartTransition(startArguments));

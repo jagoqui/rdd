@@ -1,9 +1,11 @@
 import type { AssessPorts } from '#assessment/application/assess-candidate/assess-candidate.model.ts';
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
+import { judgeAcknowledgedBoundary } from '#assessment/application/judge-acknowledged-boundary/judge-acknowledged-boundary.ts';
 import type { CandidateSource } from '#assessment/application/ports/candidate-source.port.ts';
 import { readCandidateChanges } from '#assessment/application/read-candidate-changes/read-candidate-changes.ts';
 import { createCandidateChange } from '#testing/mocks/candidate-change.mock.ts';
 
+vi.mock('#assessment/application/judge-acknowledged-boundary/judge-acknowledged-boundary.ts');
 vi.mock('#assessment/application/read-candidate-changes/read-candidate-changes.ts');
 
 const resolved = {
@@ -33,6 +35,7 @@ const setUp = (consumed = false) => {
   const ports = {
     candidates: { resolve: vi.fn<CandidateSource['resolve']>(async () => resolved) },
     consumption: { isConsumed: vi.fn(async () => consumed) },
+    history: { ancestorTrees: vi.fn(), isRangeConsumed: vi.fn() },
     objects: { readTree: vi.fn(), readBlob: vi.fn() },
   } satisfies AssessPorts;
   return ports;
@@ -112,6 +115,53 @@ describe('assessCandidate', () => {
         next_transition: { command: expect.stringContaining('--base-ref=main') },
       },
     });
+  });
+});
+
+describe('assessCandidate: acknowledged boundary', () => {
+  const highRisk = () => withChanges(createCandidateChange({ path: 'src/auth/login.ts', newText: 'x\n' }));
+
+  it('folds a passive delta into already_reviewed and keeps the candidate exact', async () => {
+    highRisk();
+    vi.mocked(judgeAcknowledgedBoundary).mockResolvedValue('passive_delta');
+    const ports = setUp();
+    ports.candidates.resolve.mockResolvedValue(rangeResolved);
+
+    const result = await assessCandidate(ports, { baseRef: 'main', committedOnly: true });
+
+    expect(judgeAcknowledgedBoundary).toHaveBeenCalledWith(ports, {
+      candidate: rangeResolved.candidate,
+      committedOnly: true,
+    });
+    expect(result).toMatchObject({
+      assessment: { reviewDue: false, reviewDueReason: 'already_reviewed', candidate: { consumed: false } },
+      suppression: 'passive_delta',
+    });
+  });
+
+  it('reports a boundary that reaches HEAD without folding it into already_reviewed', async () => {
+    highRisk();
+    vi.mocked(judgeAcknowledgedBoundary).mockResolvedValue('boundary_reaches_head');
+
+    await expect(assessCandidate(setUp(), {})).resolves.toMatchObject({
+      assessment: { reviewDue: true, reviewDueReason: 'high_risk' },
+      suppression: 'boundary_reaches_head',
+    });
+  });
+
+  it('does not judge the boundary of an exactly consumed candidate nor report a suppression without one', async () => {
+    highRisk();
+    vi.mocked(judgeAcknowledgedBoundary).mockResolvedValue(undefined);
+
+    await assessCandidate(setUp(true), {});
+    const result = await assessCandidate(setUp(), {});
+
+    expect(judgeAcknowledgedBoundary).toHaveBeenCalledTimes(1);
+    expect(judgeAcknowledgedBoundary).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ committedOnly: false }),
+    );
+    expect(result).not.toHaveProperty('suppression');
   });
 });
 

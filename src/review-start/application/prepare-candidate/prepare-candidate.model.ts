@@ -26,7 +26,10 @@ export interface ReadyCandidate {
   readonly choice: LensChoice;
 }
 
+export type BoundaryStopCode = 'acknowledged_predecessor_passive_delta' | 'acknowledged_boundary_reaches_head';
+
 export type PreparedCandidate =
   | { readonly kind: 'refused'; readonly reason: RefusalReasonCode }
   | { readonly kind: 'consumed'; readonly target: ReviewedTarget }
+  | { readonly kind: 'boundary_stop'; readonly code: BoundaryStopCode; readonly target: ReviewedTarget }
   | ReadyCandidate;

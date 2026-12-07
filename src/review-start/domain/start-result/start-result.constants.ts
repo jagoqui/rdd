@@ -25,6 +25,13 @@ export const STOP_REASON_CODES = [
   'reviewer_backend_unavailable',
   'reviewer_capture_unavailable_until_t6',
   'unsupported_state_until_t7',
+  'lens_context_budget_exceeded',
+  'correction_context_budget_exceeded',
+  'correction_request_unavailable',
+  'corrected_candidate_unavailable',
+  'unachievable_lens_slot',
+  'captured_artifacts_unverifiable',
+  'native_stop_required',
 ] as const;
 
 export const REFUSAL_REASON_CODES = [

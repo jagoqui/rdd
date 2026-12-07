@@ -1,5 +1,10 @@
 import type {
+  COLLECT_REASON_CODES,
+  COLLECT_ROLES,
+} from '#review-start/domain/start-result/collect-transition/collect-transition.constants.ts';
+import type {
   ReviewedTarget,
+  ReviewLens,
   RiskReasonView,
   TargetKind,
 } from '#review-start/domain/start-result/start-record.model.ts';
@@ -13,6 +18,8 @@ import type {
 } from '#review-start/domain/start-result/start-result.constants.ts';
 import type { TransitionArgument } from '#shared/domain/transition/transition.model.ts';
 
+export type CollectReasonCode = (typeof COLLECT_REASON_CODES)[number];
+export type CollectRole = (typeof COLLECT_ROLES)[number];
 export type ExecuteReasonCode = (typeof EXECUTE_REASON_CODES)[number];
 export type StopReasonCode = (typeof STOP_REASON_CODES)[number];
 export type RefusalReasonCode = (typeof REFUSAL_REASON_CODES)[number];
@@ -35,6 +42,15 @@ export interface StopContext {
 export interface ExecuteTransitionWire {
   readonly kind: 'execute';
   readonly reason_code: ExecuteReasonCode;
+  readonly operation: string;
+  readonly command: string;
+  readonly arguments: ReadonlyArray<TransitionArgument>;
+}
+
+export interface CollectInputWire {
+  readonly role: CollectRole;
+  readonly lens?: ReviewLens;
+  readonly order?: number;
   readonly operation: string;
   readonly command: string;
   readonly arguments: ReadonlyArray<TransitionArgument>;
@@ -97,7 +113,17 @@ export interface StatusRefusedWire {
   readonly description: string;
 }
 
-export type StatusWire = StatusExecuteWire | StatusStopWire | StatusRefusedWire;
+export interface StatusCollectWire {
+  readonly schema: typeof STATUS_SCHEMA_ID;
+  readonly action: 'collect';
+  readonly reason_code: CollectReasonCode;
+  readonly lineage_id: string;
+  readonly revision: string;
+  readonly target: TargetWire;
+  readonly inputs: ReadonlyArray<CollectInputWire>;
+}
+
+export type StatusWire = StatusExecuteWire | StatusCollectWire | StatusStopWire | StatusRefusedWire;
 
 interface StartEnvelopeWire {
   readonly schema: typeof START_SCHEMA_ID;

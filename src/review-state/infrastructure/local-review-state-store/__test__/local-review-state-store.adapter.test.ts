@@ -23,6 +23,7 @@ vi.mock('#review-state/domain/lineage-id/is-valid-lineage-id/is-valid-lineage-id
 vi.mock('#review-state/domain/review-state/create-record/create-record.ts');
 vi.mock('#review-state/domain/review-state/decode-record/decode-record.ts');
 vi.mock('#review-state/domain/review-state/encode-record/encode-record.ts');
+vi.mock('#review-state/domain/review-state/legal-transition/legal-transition.ts');
 vi.mock('#review-state/domain/review-state/same-binding/same-binding.ts');
 vi.mock('#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts');
 

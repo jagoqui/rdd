@@ -1,4 +1,5 @@
 import type {
+  CAPTURE_ROLES,
   CONSENT_CHANNELS,
   REVIEW_LENSES,
   REVIEW_RECORD_SCHEMA,
@@ -13,6 +14,7 @@ export type TargetKind = (typeof TARGET_KINDS)[number];
 export type ReviewTier = (typeof REVIEW_TIERS)[number];
 export type ReviewLens = (typeof REVIEW_LENSES)[number];
 export type ConsentChannel = (typeof CONSENT_CHANNELS)[number];
+export type CaptureRole = (typeof CAPTURE_ROLES)[number];
 
 export interface ReviewTarget {
   readonly kind: TargetKind;
@@ -44,6 +46,39 @@ export interface ReviewerBackendState {
   };
 }
 
+export interface AdmittedRole {
+  readonly role: CaptureRole;
+  readonly lens?: ReviewLens;
+  readonly order: number;
+  readonly subjectHash: string;
+  readonly artifactDigest: string;
+  readonly resultHash: string;
+  readonly value: Record<string, unknown>;
+}
+
+export interface ReviewCorrection {
+  readonly proposedLines: number;
+  readonly snapshot?: string;
+  readonly actualLines?: number;
+  readonly fixDeltaHash?: string;
+}
+
+export interface UnachievableLens {
+  readonly lens: ReviewLens;
+  readonly order: number;
+  readonly reason: string;
+  readonly detail?: string;
+}
+
+export interface ReviewCapture {
+  readonly phaseEpoch: number;
+  readonly admittedRoles: ReadonlyArray<AdmittedRole>;
+  readonly fixFindingIds: ReadonlyArray<string>;
+  readonly correction?: ReviewCorrection;
+  readonly validatorAttempts: ReadonlyArray<string>;
+  readonly unachievable: ReadonlyArray<UnachievableLens>;
+}
+
 export interface ReviewState {
   readonly schema: typeof REVIEW_STATE_SCHEMA;
   readonly lineage: string;
@@ -55,6 +90,7 @@ export interface ReviewState {
   readonly lensesReason?: string;
   readonly escalation?: ReviewEscalation;
   readonly reviewer?: ReviewerBackendState;
+  readonly capture?: ReviewCapture;
   readonly correctionBudget: number;
   readonly changedLines: number;
   readonly agent?: string;

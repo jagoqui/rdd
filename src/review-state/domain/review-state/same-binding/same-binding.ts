@@ -7,6 +7,7 @@ const bindingKey = (state: ReviewState): string => {
     acknowledgementToken: _token,
     createdAt: _createdAt,
     reviewer: _reviewer,
+    capture: _capture,
     ...binding
   } = state;
   return canonicalJson(binding);

@@ -1,7 +1,9 @@
+import { legalTransition } from '#review-state/domain/review-state/legal-transition/legal-transition.ts';
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
 import { sameFrozenReviewer } from '#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts';
 import { ReviewStateCorrupt } from '#review-state/domain/review-state-corrupt/review-state-corrupt.error.ts';
 import { ReviewStateImmutable } from '#review-state/domain/review-state-immutable/review-state-immutable.error.ts';
+import { ReviewStateTransitionIllegal } from '#review-state/domain/review-state-transition-illegal/review-state-transition-illegal.error.ts';
 import {
   DIR,
   mockSiblings,
@@ -19,6 +21,7 @@ vi.mock('#review-state/domain/lineage-id/is-valid-lineage-id/is-valid-lineage-id
 vi.mock('#review-state/domain/review-state/create-record/create-record.ts');
 vi.mock('#review-state/domain/review-state/decode-record/decode-record.ts');
 vi.mock('#review-state/domain/review-state/encode-record/encode-record.ts');
+vi.mock('#review-state/domain/review-state/legal-transition/legal-transition.ts');
 vi.mock('#review-state/domain/review-state/same-binding/same-binding.ts');
 vi.mock('#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts');
 
@@ -93,6 +96,7 @@ describe('local review state store: replace', () => {
     expect(lock.withLock).toHaveBeenCalledTimes(1);
     expect(outcome).toEqual({ kind: 'replaced', record: record(next, 'sha256:created') });
     expect(sameBinding).toHaveBeenCalledWith(current.state, next);
+    expect(legalTransition).toHaveBeenCalledWith('reviewing', 'approved');
     expect(fs.writeFileAtomic).toHaveBeenCalledWith(path(current.state.lineage), new TextEncoder().encode('encoded'));
   });
 
@@ -122,6 +126,25 @@ describe('local review state store: replace', () => {
     );
     expect(sameFrozenReviewer).toHaveBeenCalledWith(current.state, next);
     expect(fs.writeFileAtomic).not.toHaveBeenCalled();
+  });
+
+  it('refuses an illegal status transition with a typed error and writes nothing', async () => {
+    const { fs, store: target } = store([current]);
+    vi.mocked(legalTransition).mockReturnValue(false);
+
+    await expect(target.replace(current.state.lineage, 'sha256:current', next)).rejects.toEqual(
+      new ReviewStateTransitionIllegal(current.state.lineage, 'reviewing', 'approved'),
+    );
+    expect(fs.writeFileAtomic).not.toHaveBeenCalled();
+  });
+
+  it('checks the transition only after the immutable fields', async () => {
+    const { store: target } = store([current]);
+    vi.mocked(legalTransition).mockReturnValue(false);
+
+    await expect(
+      target.replace(current.state.lineage, 'sha256:current', state({ worktree: '/other' })),
+    ).rejects.toBeInstanceOf(ReviewStateImmutable);
   });
 
   it.each([

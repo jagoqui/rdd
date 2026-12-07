@@ -1,5 +1,5 @@
 import { canonicalJson } from '#review-state/domain/review-state/canonical-json/canonical-json.ts';
-import { createReviewState } from '#review-state/domain/review-state/review-state.mock.ts';
+import { createReviewCapture, createReviewState } from '#review-state/domain/review-state/review-state.mock.ts';
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
 
 vi.mock('#review-state/domain/review-state/canonical-json/canonical-json.ts');
@@ -33,6 +33,12 @@ describe('sameBinding', () => {
     expect(sameBinding(createReviewState({ reviewer }), createReviewState())).toBe(true);
   });
 
+  it('ignores the capture progress, so a replay and a replace survive admitted results', () => {
+    const progressed = createReviewState({ capture: createReviewCapture({ phaseEpoch: 4, fixFindingIds: ['f'] }) });
+
+    expect(sameBinding(progressed, createReviewState())).toBe(true);
+  });
+
   it('strips the lifecycle fields before canonicalising', () => {
     sameBinding(createReviewState({ status: 'approved', acknowledgementToken: 'tok' }), createReviewState());
 
@@ -40,6 +46,7 @@ describe('sameBinding', () => {
       expect(argument).not.toHaveProperty('status');
       expect(argument).not.toHaveProperty('acknowledgementToken');
       expect(argument).not.toHaveProperty('createdAt');
+      expect(argument).not.toHaveProperty('capture');
     }
   });
 

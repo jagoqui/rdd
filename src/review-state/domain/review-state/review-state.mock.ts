@@ -1,5 +1,5 @@
 import { REVIEW_STATE_SCHEMA } from '#review-state/domain/review-state/review-state.constants.ts';
-import type { ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
+import type { ReviewCapture, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 
 export const createReviewState = (overrides: Partial<ReviewState> = {}): ReviewState => ({
   schema: REVIEW_STATE_SCHEMA,
@@ -19,5 +19,14 @@ export const createReviewState = (overrides: Partial<ReviewState> = {}): ReviewS
   changedLines: 40,
   consentChannel: 'relay',
   createdAt: '2026-12-06T10:00:00.000Z',
+  ...overrides,
+});
+
+export const createReviewCapture = (overrides: Partial<ReviewCapture> = {}): ReviewCapture => ({
+  phaseEpoch: 0,
+  admittedRoles: [],
+  fixFindingIds: [],
+  validatorAttempts: [],
+  unachievable: [],
   ...overrides,
 });

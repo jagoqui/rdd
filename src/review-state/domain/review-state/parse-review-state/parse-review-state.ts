@@ -1,4 +1,7 @@
+import { isCount } from '#review-state/domain/review-state/is-count/is-count.ts';
 import { isRecord } from '#review-state/domain/review-state/is-record/is-record.ts';
+import { oneOf } from '#review-state/domain/review-state/one-of/one-of.ts';
+import { parseCapture } from '#review-state/domain/review-state/parse-capture/parse-capture.ts';
 import { parseEscalation } from '#review-state/domain/review-state/parse-escalation/parse-escalation.ts';
 import { parseReviewerBackend } from '#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts';
 import { parseTarget } from '#review-state/domain/review-state/parse-target/parse-target.ts';
@@ -12,12 +15,10 @@ import {
 import type { ReviewLens, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
 
-type Optional = Pick<ReviewState, 'lensesReason' | 'agent' | 'acknowledgementToken' | 'escalation' | 'reviewer'>;
-
-const oneOf = <T extends string>(options: ReadonlyArray<T>, value: unknown): T | undefined =>
-  options.find((option) => option === value);
-
-const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+type Optional = Pick<
+  ReviewState,
+  'lensesReason' | 'agent' | 'acknowledgementToken' | 'escalation' | 'reviewer' | 'capture'
+>;
 
 const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === 'string';
 
@@ -30,13 +31,15 @@ const parseLenses = (value: unknown): ReadonlyArray<ReviewLens> | undefined => {
 };
 
 const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
-  const { lensesReason, agent, acknowledgementToken, escalation, reviewer } = raw;
+  const { lensesReason, agent, acknowledgementToken, escalation, reviewer, capture } = raw;
   const parsedEscalation = escalation === undefined ? undefined : parseEscalation(escalation);
   const parsedReviewer = reviewer === undefined ? undefined : parseReviewerBackend(reviewer);
+  const parsedCapture = capture === undefined ? undefined : parseCapture(capture);
   const isValid =
     [lensesReason, agent, acknowledgementToken].every(isOptionalText) &&
     (escalation === undefined || parsedEscalation !== undefined) &&
-    (reviewer === undefined || parsedReviewer !== undefined);
+    (reviewer === undefined || parsedReviewer !== undefined) &&
+    (capture === undefined || parsedCapture !== undefined);
   if (!isValid) {
     return undefined;
   }
@@ -44,6 +47,7 @@ const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
     ...(typeof lensesReason === 'string' ? { lensesReason } : {}),
     ...(parsedEscalation === undefined ? {} : { escalation: parsedEscalation }),
     ...(parsedReviewer === undefined ? {} : { reviewer: parsedReviewer }),
+    ...(parsedCapture === undefined ? {} : { capture: parsedCapture }),
     ...(typeof agent === 'string' ? { agent } : {}),
     ...(typeof acknowledgementToken === 'string' ? { acknowledgementToken } : {}),
   };

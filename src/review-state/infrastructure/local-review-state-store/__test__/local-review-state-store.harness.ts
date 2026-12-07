@@ -5,6 +5,7 @@ import { isValidLineageId } from '#review-state/domain/lineage-id/is-valid-linea
 import { createRecord } from '#review-state/domain/review-state/create-record/create-record.ts';
 import { decodeRecord } from '#review-state/domain/review-state/decode-record/decode-record.ts';
 import { encodeRecord } from '#review-state/domain/review-state/encode-record/encode-record.ts';
+import { legalTransition } from '#review-state/domain/review-state/legal-transition/legal-transition.ts';
 import { createReviewState } from '#review-state/domain/review-state/review-state.mock.ts';
 import type { ReviewRecord, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
@@ -55,6 +56,7 @@ export const mockSiblings = (): void => {
   vi.mocked(createRecord).mockImplementation((value) => record(value, 'sha256:created'));
   vi.mocked(encodeRecord).mockReturnValue(new TextEncoder().encode('encoded'));
   vi.mocked(sameFrozenReviewer).mockReturnValue(true);
+  vi.mocked(legalTransition).mockReturnValue(true);
   vi.mocked(sameBinding).mockImplementation(
     (left, right) => left.worktree === right.worktree && left.tier === right.tier,
   );

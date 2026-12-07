@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-capture-rejected/v1.json",
+  "title": "RDD capture verb rejection response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "lineage_id", "outcome", "reason"],
+  "properties": {
+    "schema": { "const": "rdd.review-capture-rejected/v1" },
+    "operation": {
+      "enum": [
+        "review/capture-result",
+        "review/capture-refuter",
+        "review/capture-correction-plan",
+        "review/capture-validation"
+      ]
+    },
+    "lineage_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "outcome": { "const": "rejected" },
+    "reason": {
+      "enum": [
+        "incomplete",
+        "ambiguous",
+        "out_of_scope",
+        "binding_mismatch",
+        "malformed",
+        "coverage",
+        "unknown_field",
+        "oversized",
+        "not_integer",
+        "not_positive"
+      ]
+    }
+  }
+}

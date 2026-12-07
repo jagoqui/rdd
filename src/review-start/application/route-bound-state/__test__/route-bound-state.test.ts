@@ -48,11 +48,11 @@ describe('routeBoundState', () => {
   );
 
   it.each<RecordStatus>(['validating', 'escalated', 'invalidated'])(
-    'stops on the %s record until its steps exist',
+    'stops on the %s record for a maintainer',
     (status) => {
       expect(routeBoundState(createRecord({ status }))).toMatchObject({
         action: 'stop',
-        reason_code: 'unsupported_state_until_t7',
+        reason_code: 'manual_intervention_required',
         lineage_id: LINEAGE,
       });
     },
@@ -61,7 +61,7 @@ describe('routeBoundState', () => {
   it('stops on an approved record that lost its acknowledgement token', () => {
     expect(routeBoundState(createRecord({ status: 'approved' }))).toMatchObject({
       action: 'stop',
-      reason_code: 'unsupported_state_until_t7',
+      reason_code: 'manual_intervention_required',
     });
   });
 });

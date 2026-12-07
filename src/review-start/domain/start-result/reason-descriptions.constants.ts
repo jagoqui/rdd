@@ -4,6 +4,9 @@ export const STOP_DESCRIPTIONS: Readonly<Record<StopReasonCode, string>> = {
   rdd_disabled: 'RDD is turned off for this repository; enable it and ask again.',
   target_already_acknowledged:
     'This exact target was already acknowledged; no further review is required. Changed targets remain eligible.',
+  acknowledged_predecessor_passive_delta:
+    'This committed range only adds passive content to an acknowledged candidate; no review is required.',
+  acknowledged_boundary_reaches_head: 'The reviewed boundary already reaches HEAD; nothing unreviewed remains.',
   transaction_already_bound:
     'An active review already exists for this worktree and target with a different selection; continue it instead.',
   lineage_unknown: 'No review record exists for this lineage.',
@@ -11,8 +14,6 @@ export const STOP_DESCRIPTIONS: Readonly<Record<StopReasonCode, string>> = {
   target_mismatch: 'The target evidence does not match the target frozen by this review.',
   reviewer_backend_unavailable:
     'No reviewer backend is usable; configure the provider endpoint, the models and the credential, then ask again.',
-  reviewer_capture_unavailable_until_t6: 'Capturing reviewer results is not available yet; the review stays open.',
-  unsupported_state_until_t7: 'This review state has no continuation available yet.',
   lens_context_budget_exceeded:
     'The candidate is too large for one reviewer prompt and its context cannot be truncated; review a smaller candidate.',
   correction_context_budget_exceeded:
@@ -26,6 +27,8 @@ export const STOP_DESCRIPTIONS: Readonly<Record<StopReasonCode, string>> = {
   captured_artifacts_unverifiable:
     'A captured reviewer artifact failed verification; ask a maintainer to inspect this review.',
   native_stop_required: 'This review has no continuation inside this lineage; stop and ask a maintainer to inspect it.',
+  manual_intervention_required:
+    'This review state has no automatic continuation; ask a maintainer to inspect or retire the lineage.',
 };
 
 export const REFUSAL_DESCRIPTIONS: Readonly<Record<RefusalReasonCode, string>> = {

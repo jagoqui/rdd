@@ -119,7 +119,7 @@ describe('the correction cycle over a real repository', () => {
     await expect(bound(worktree, { lineage })).resolves.toMatchObject(
       finalStatus === 'approved'
         ? { action: 'execute', [REASON_CODE_KEY]: 'approved_acknowledgement_required' }
-        : { action: 'stop', [REASON_CODE_KEY]: 'unsupported_state_until_t7' },
+        : { action: 'stop', [REASON_CODE_KEY]: 'manual_intervention_required' },
     );
   });
 

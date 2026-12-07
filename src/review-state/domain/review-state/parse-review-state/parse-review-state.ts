@@ -1,5 +1,6 @@
 import { isRecord } from '#review-state/domain/review-state/is-record/is-record.ts';
 import { parseEscalation } from '#review-state/domain/review-state/parse-escalation/parse-escalation.ts';
+import { parseReviewerBackend } from '#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts';
 import { parseTarget } from '#review-state/domain/review-state/parse-target/parse-target.ts';
 import {
   CONSENT_CHANNELS,
@@ -11,7 +12,7 @@ import {
 import type { ReviewLens, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
 
-type Optional = Pick<ReviewState, 'lensesReason' | 'agent' | 'acknowledgementToken' | 'escalation'>;
+type Optional = Pick<ReviewState, 'lensesReason' | 'agent' | 'acknowledgementToken' | 'escalation' | 'reviewer'>;
 
 const oneOf = <T extends string>(options: ReadonlyArray<T>, value: unknown): T | undefined =>
   options.find((option) => option === value);
@@ -29,17 +30,20 @@ const parseLenses = (value: unknown): ReadonlyArray<ReviewLens> | undefined => {
 };
 
 const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
-  const { lensesReason, agent, acknowledgementToken, escalation } = raw;
+  const { lensesReason, agent, acknowledgementToken, escalation, reviewer } = raw;
   const parsedEscalation = escalation === undefined ? undefined : parseEscalation(escalation);
+  const parsedReviewer = reviewer === undefined ? undefined : parseReviewerBackend(reviewer);
   const isValid =
     [lensesReason, agent, acknowledgementToken].every(isOptionalText) &&
-    (escalation === undefined || parsedEscalation !== undefined);
+    (escalation === undefined || parsedEscalation !== undefined) &&
+    (reviewer === undefined || parsedReviewer !== undefined);
   if (!isValid) {
     return undefined;
   }
   return {
     ...(typeof lensesReason === 'string' ? { lensesReason } : {}),
     ...(parsedEscalation === undefined ? {} : { escalation: parsedEscalation }),
+    ...(parsedReviewer === undefined ? {} : { reviewer: parsedReviewer }),
     ...(typeof agent === 'string' ? { agent } : {}),
     ...(typeof acknowledgementToken === 'string' ? { acknowledgementToken } : {}),
   };

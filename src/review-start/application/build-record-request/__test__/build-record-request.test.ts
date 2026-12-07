@@ -1,4 +1,9 @@
-import { createAssessment, LINEAGE, TOKEN } from '#review-start/application/__test__/review-start-ports.harness.ts';
+import {
+  createAssessment,
+  createReviewerBackend,
+  LINEAGE,
+  TOKEN,
+} from '#review-start/application/__test__/review-start-ports.harness.ts';
 import { buildRecordRequest } from '#review-start/application/build-record-request/build-record-request.ts';
 import { correctionBudget } from '#review-start/domain/correction-budget/correction-budget/correction-budget.ts';
 
@@ -61,5 +66,13 @@ describe('buildRecordRequest', () => {
     });
 
     expect(request).toMatchObject({ lensesReason: 'auth path', escalation, agent: 'claude-code' });
+  });
+
+  it('freezes the reviewer backend when one is given and leaves it out otherwise', () => {
+    const reviewer = createReviewerBackend();
+    const closure = { status: 'reviewing', consentChannel: 'relay' } as const;
+
+    expect(buildRecordRequest({ ...base, closure, reviewer })).toMatchObject({ reviewer });
+    expect(buildRecordRequest({ ...base, closure })).not.toHaveProperty('reviewer');
   });
 });

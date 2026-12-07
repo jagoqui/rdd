@@ -17,4 +17,11 @@ describe('toStopDetail', () => {
       continuation,
     });
   });
+
+  it('carries the reason of an unavailable reviewer backend', () => {
+    expect(toStopDetail('reviewer_backend_unavailable', { reason: 'reviewer_credential_missing' })).toEqual({
+      description: STOP_DESCRIPTIONS.reviewer_backend_unavailable,
+      reason: 'reviewer_credential_missing',
+    });
+  });
 });

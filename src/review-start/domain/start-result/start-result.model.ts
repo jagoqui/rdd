@@ -29,6 +29,7 @@ export interface StopContext {
   readonly revision?: string;
   readonly source?: ModeSource;
   readonly continuation?: ContinuationView;
+  readonly reason?: string;
 }
 
 export interface ExecuteTransitionWire {
@@ -60,6 +61,7 @@ export interface StopDetailWire {
   readonly description: string;
   readonly source?: ModeSource;
   readonly continuation?: ContinuationView;
+  readonly reason?: string;
 }
 
 export interface ReasonWire {

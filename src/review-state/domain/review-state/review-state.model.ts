@@ -29,6 +29,21 @@ export interface ReviewEscalation {
   readonly reason: string;
 }
 
+export interface ReviewerRoleModelState {
+  readonly model: string;
+  readonly reasoningEffort?: string;
+}
+
+export interface ReviewerBackendState {
+  readonly baseUrl: string;
+  readonly temperature: number;
+  readonly roles: {
+    readonly lens: ReviewerRoleModelState;
+    readonly refuter: ReviewerRoleModelState;
+    readonly validator: ReviewerRoleModelState;
+  };
+}
+
 export interface ReviewState {
   readonly schema: typeof REVIEW_STATE_SCHEMA;
   readonly lineage: string;
@@ -39,6 +54,7 @@ export interface ReviewState {
   readonly lenses: ReadonlyArray<ReviewLens>;
   readonly lensesReason?: string;
   readonly escalation?: ReviewEscalation;
+  readonly reviewer?: ReviewerBackendState;
   readonly correctionBudget: number;
   readonly changedLines: number;
   readonly agent?: string;

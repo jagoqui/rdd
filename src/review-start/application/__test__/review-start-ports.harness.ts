@@ -5,17 +5,28 @@ import type {
   StartAssessmentInput,
   StartAssessmentOutcome,
 } from '#review-start/application/ports/start-assessor.port.ts';
+import type { StartBackendDecision } from '#review-start/application/ports/start-backend-gate.port.ts';
 import type { StartModeDecision, StartModeOperation } from '#review-start/application/ports/start-mode-gate.port.ts';
 import type {
   StartRecordOutcome,
   StartRecordRequest,
 } from '#review-start/application/ports/start-record-store.port.ts';
-import type { StartRecord, StartRecordState } from '#review-start/domain/start-result/start-record.model.ts';
+import type {
+  StartRecord,
+  StartRecordState,
+  StartReviewerBackend,
+} from '#review-start/domain/start-result/start-record.model.ts';
 
 export const IDENTITY = `sha256:${'c'.repeat(64)}`;
 export const REVISION = `sha256:${'e'.repeat(64)}`;
 export const LINEAGE = 'review-0123456789abcdef';
 export const TOKEN = 'f'.repeat(64);
+
+export const createReviewerBackend = (): StartReviewerBackend => ({
+  baseUrl: 'https://api.example.com/v1',
+  temperature: 0,
+  roles: { lens: { model: 'a' }, refuter: { model: 'b' }, validator: { model: 'c', reasoningEffort: 'high' } },
+});
 
 export const createAssessment = (overrides: Partial<StartAssessment> = {}): StartAssessment => ({
   risk: 'medium',
@@ -82,6 +93,9 @@ export const createReviewStartPortsMock = () =>
           action: 'consent_required',
         }),
       ),
+    },
+    backend: {
+      resolve: vi.fn(async (): Promise<StartBackendDecision> => ({ kind: 'ready', backend: createReviewerBackend() })),
     },
     tokens: { next: vi.fn((): string => TOKEN) },
   }) satisfies ReviewStartPorts;

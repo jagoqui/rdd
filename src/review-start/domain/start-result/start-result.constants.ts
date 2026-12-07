@@ -22,6 +22,7 @@ export const STOP_REASON_CODES = [
   'lineage_unknown',
   'revision_stale',
   'target_mismatch',
+  'reviewer_backend_unavailable',
   'reviewer_capture_unavailable_until_t6',
   'unsupported_state_until_t7',
 ] as const;

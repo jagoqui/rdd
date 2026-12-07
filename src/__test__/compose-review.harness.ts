@@ -49,18 +49,28 @@ export const check = (wire: { readonly schema: string }): void => {
   expect(validate?.(wire), JSON.stringify(validate?.errors)).toBe(true);
 };
 
-const portsFor = (worktree: string) =>
+export const REVIEWER_ENV = {
+  RDD_REVIEWER_BASE_URL: 'https://api.example.com/v1',
+  RDD_REVIEWER_MODEL: 'review-model',
+  RDD_REVIEWER_API_KEY: 'sk-test-key',
+} as const;
+
+const portsFor = (worktree: string, env: Readonly<Record<string, string | undefined>> = REVIEWER_ENV) =>
   createReviewPorts({
     fs: createNodeRepositoryFs(),
     writer: createNodeExclusiveFileWriter(),
-    env: {},
+    env,
     homeDir: sandbox.makeTempDir('rdd-home-'),
     worktree,
     clock,
   });
 
-export const start = async (worktree: string, request: Parameters<typeof startReview>[1] = {}) => {
-  const wire = await startReview(await portsFor(worktree), request);
+export const start = async (
+  worktree: string,
+  request: Parameters<typeof startReview>[1] = {},
+  env?: Readonly<Record<string, string | undefined>>,
+) => {
+  const wire = await startReview(await portsFor(worktree, env), request);
   check(wire);
   return wire;
 };

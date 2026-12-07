@@ -6,16 +6,24 @@ import { canonicalWorktreePath, createAssessmentPorts } from '#compose-assessmen
 import { buildConsentEnvelope } from '#consent/domain/consent-envelope/build-consent-envelope/build-consent-envelope.ts';
 import { normalizeConsentLocale } from '#consent/domain/consent-locale/normalize-consent-locale/normalize-consent-locale.ts';
 import { authorizeModeOperation } from '#mode/application/authorize-mode-operation/authorize-mode-operation.use-case.ts';
+import {
+  DEFAULT_SETTINGS_DIR,
+  SETTINGS_FILE_NAME,
+} from '#mode/domain/workspace-settings/workspace-settings.constants.ts';
 import { createLocalModePorts } from '#mode/infrastructure/local-mode-ports/create-local-mode-ports.ts';
 import type { ConsentComposer } from '#review-start/application/ports/consent-composer.port.ts';
 import type { ReviewStartPorts } from '#review-start/application/ports/review-start-ports.port.ts';
 import type { StartAssessor } from '#review-start/application/ports/start-assessor.port.ts';
+import type { StartBackendGate } from '#review-start/application/ports/start-backend-gate.port.ts';
 import type { StartModeGate } from '#review-start/application/ports/start-mode-gate.port.ts';
 import type { StartRecordStore } from '#review-start/application/ports/start-record-store.port.ts';
 import type { TokenSource } from '#review-start/application/ports/token-source.port.ts';
 import { lineageIdFor } from '#review-state/domain/lineage-id/lineage-id-for/lineage-id-for.ts';
 import { createFileStoreLock } from '#review-state/infrastructure/file-store-lock/file-store-lock.adapter.ts';
 import { createLocalReviewStateStore } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.adapter.ts';
+import { resolveConfiguredBackend } from '#reviewer-backend/application/resolve-configured-backend/resolve-configured-backend.use-case.ts';
+import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
+import { createLocalReviewerSettingsSource } from '#reviewer-backend/infrastructure/local-reviewer-settings-source/local-reviewer-settings-source.adapter.ts';
 import type { Clock } from '#shared/application/ports/clock.port.ts';
 import type { ExclusiveFileWriter } from '#shared/application/ports/exclusive-file-writer.port.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
@@ -82,6 +90,24 @@ const createStartModeGate = (options: ReviewPortsOptions): StartModeGate => {
   };
 };
 
+const createStartBackendGate = (options: ReviewPortsOptions): StartBackendGate => {
+  const settings = createLocalReviewerSettingsSource({
+    fs: options.fs,
+    env: options.env,
+    homeDir: options.homeDir,
+    workspaceSettingsPath: join(options.worktree, DEFAULT_SETTINGS_DIR, SETTINGS_FILE_NAME),
+  });
+  const credentials = createEnvReviewerCredentials(options.env);
+  return {
+    resolve: async () => {
+      const resolution = await resolveConfiguredBackend({ settings, credentials });
+      return resolution.kind === 'ready'
+        ? { kind: 'ready', backend: resolution.backend }
+        : { kind: 'unavailable', reason: resolution.reason };
+    },
+  };
+};
+
 const createConsentComposer = (): ConsentComposer => ({
   compose: ({ locale, risk, reasons, changedPaths, changedLines, startArguments }) => {
     const normalized = normalizeConsentLocale(locale);
@@ -124,6 +150,7 @@ export const createReviewPorts = async (requested: ReviewPortsOptions): Promise<
     assessor: createStartAssessor(await createAssessmentPorts(options.fs, options.worktree)),
     records: createStartRecordStore(options, join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions')),
     mode: createStartModeGate({ ...options, worktree: layout.worktree }),
+    backend: createStartBackendGate({ ...options, worktree: layout.worktree }),
     consent: createConsentComposer(),
     tokens: createTokenSource(),
   };

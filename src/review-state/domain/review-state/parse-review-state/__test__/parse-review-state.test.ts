@@ -1,15 +1,22 @@
 import { isRecord } from '#review-state/domain/review-state/is-record/is-record.ts';
 import { parseEscalation } from '#review-state/domain/review-state/parse-escalation/parse-escalation.ts';
 import { parseReviewState } from '#review-state/domain/review-state/parse-review-state/parse-review-state.ts';
+import { parseReviewerBackend } from '#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts';
 import { parseTarget } from '#review-state/domain/review-state/parse-target/parse-target.ts';
 import { createReviewState } from '#review-state/domain/review-state/review-state.mock.ts';
 
 vi.mock('#review-state/domain/review-state/is-record/is-record.ts');
 vi.mock('#review-state/domain/review-state/parse-escalation/parse-escalation.ts');
+vi.mock('#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts');
 vi.mock('#review-state/domain/review-state/parse-target/parse-target.ts');
 
 const base = createReviewState();
 const escalation = { item: 1, id: 'sink', reason: 'why' };
+const reviewer = {
+  baseUrl: 'https://api.example.com/v1',
+  temperature: 0,
+  roles: { lens: { model: 'a' }, refuter: { model: 'a' }, validator: { model: 'a' } },
+};
 const raw = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   ...base,
   target: 'raw-target',
@@ -21,6 +28,7 @@ describe('parseReviewState', () => {
     vi.mocked(isRecord).mockImplementation((value) => typeof value === 'object' && value !== null);
     vi.mocked(parseTarget).mockReturnValue(base.target);
     vi.mocked(parseEscalation).mockReturnValue(escalation);
+    vi.mocked(parseReviewerBackend).mockReturnValue(reviewer);
   });
 
   it('parses the required fields and parses the target through its own unit', () => {
@@ -33,6 +41,17 @@ describe('parseReviewState', () => {
 
     expect(parseReviewState(raw(optional))).toEqual({ ...base, ...optional, escalation });
     expect(parseEscalation).toHaveBeenCalledWith({ x: 1 });
+  });
+
+  it('parses the frozen reviewer backend through its own unit', () => {
+    expect(parseReviewState(raw({ reviewer: { x: 1 } }))).toEqual({ ...base, reviewer });
+    expect(parseReviewerBackend).toHaveBeenCalledWith({ x: 1 });
+  });
+
+  it('rejects an invalid frozen reviewer backend', () => {
+    vi.mocked(parseReviewerBackend).mockReturnValue(undefined);
+
+    expect(parseReviewState(raw({ reviewer: {} }))).toBeUndefined();
   });
 
   it('rejects a value that is not a record', () => {

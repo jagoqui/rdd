@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
 import { canonicalWorktreePath, createAssessmentPorts } from '#compose-assessment.ts';
+import { createStartBudgetGate } from '#compose-budget-gate.ts';
 import { buildConsentEnvelope } from '#consent/domain/consent-envelope/build-consent-envelope/build-consent-envelope.ts';
 import { normalizeConsentLocale } from '#consent/domain/consent-locale/normalize-consent-locale/normalize-consent-locale.ts';
 import { authorizeModeOperation } from '#mode/application/authorize-mode-operation/authorize-mode-operation.use-case.ts';
@@ -144,13 +145,15 @@ const createStartRecordStore = (options: ReviewPortsOptions, reviewTransactionsD
 // Composition root for START and STATUS: the only place that joins assessment, snapshot, mode, consent and review-state.
 export const createReviewPorts = async (requested: ReviewPortsOptions): Promise<ReviewStartPorts> => {
   const options = { ...requested, worktree: await canonicalWorktreePath(requested.worktree) };
-  const layout = await createRepositoryPorts({ fs: options.fs }).layoutReader.discover(options.worktree, []);
+  const repository = createRepositoryPorts({ fs: options.fs });
+  const layout = await repository.layoutReader.discover(options.worktree, []);
   return {
     worktree: layout.worktree,
     assessor: createStartAssessor(await createAssessmentPorts(options.fs, options.worktree)),
     records: createStartRecordStore(options, join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions')),
     mode: createStartModeGate({ ...options, worktree: layout.worktree }),
     backend: createStartBackendGate({ ...options, worktree: layout.worktree }),
+    budget: createStartBudgetGate(repository.openObjectDatabase(layout.commonDir, DEFAULT_NAMESPACE)),
     consent: createConsentComposer(),
     tokens: createTokenSource(),
   };

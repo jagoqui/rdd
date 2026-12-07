@@ -48,6 +48,13 @@ export interface FailureRequest {
   readonly lineage?: string;
 }
 
+export interface RefusalFailureRequest {
+  readonly operation: FailureOperation;
+  readonly reason: string;
+  readonly field?: string;
+  readonly lineage?: string;
+}
+
 export interface FailureEnvelope extends FailureEntry {
   readonly schema: 'rdd.review-integration.failure/v2';
   readonly contract: 'rdd.review-integration/v2';

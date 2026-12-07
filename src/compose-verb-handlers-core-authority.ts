@@ -1,0 +1,62 @@
+import { createAbandonPorts } from '#compose-abandon.ts';
+import { createAcknowledgePorts } from '#compose-acknowledge.ts';
+import { createInvalidatePorts } from '#compose-invalidate.ts';
+import { createValidatePorts } from '#compose-validate.ts';
+import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
+import { completed, failed, refused } from '#compose-verb-handlers-core-result.ts';
+import { abandonLineage } from '#review-abandon/application/abandon-lineage/abandon-lineage.use-case.ts';
+import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge-approved/acknowledge-approved.use-case.ts';
+import type { VerbHandler } from '#review-command/application/ports/verb-handlers.port.ts';
+import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
+import { validateGate } from '#review-validate/application/validate-gate/validate-gate.use-case.ts';
+
+export const createAcknowledgeHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { lineage, target, token } = flags;
+    const outcome = await acknowledgeApproved(await createAcknowledgePorts(options), {
+      lineage,
+      target,
+      expectedRevision: flags['expected-revision'],
+      token,
+    });
+    return outcome.kind === 'acknowledged'
+      ? completed(outcome.wire)
+      : refused('review.acknowledge-approved', outcome, lineage);
+  };
+
+export const createValidateHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { gate } = flags;
+    const outcome = await validateGate(await createValidatePorts(options), gate);
+    return outcome.kind === 'reported'
+      ? completed(outcome.wire)
+      : failed({ operation: 'review.validate', reason: outcome.reason, field: 'gate' });
+  };
+
+export const createInvalidateHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { lineage, reason } = flags;
+    const outcome = await invalidatePristine(await createInvalidatePorts(options), {
+      lineage,
+      expectedRevision: flags['expected-revision'],
+      reason,
+    });
+    return outcome.kind === 'invalidated' ? completed(outcome.wire) : refused('review.invalidate', outcome, lineage);
+  };
+
+export const createAbandonHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { lineage, reason, actor } = flags;
+    const outcome = await abandonLineage(await createAbandonPorts(options), {
+      lineage,
+      expectedRevision: flags['expected-revision'],
+      reason,
+      actor,
+      maintainerAuthorization: flags['maintainer-authorization'],
+    });
+    return outcome.kind === 'abandoned' ? completed(outcome.wire) : refused('review.abandon', outcome, lineage);
+  };

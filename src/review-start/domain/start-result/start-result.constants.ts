@@ -18,13 +18,13 @@ export const EXECUTE_REASON_CODES = [
 export const STOP_REASON_CODES = [
   'rdd_disabled',
   'target_already_acknowledged',
+  'acknowledged_predecessor_passive_delta',
+  'acknowledged_boundary_reaches_head',
   'transaction_already_bound',
   'lineage_unknown',
   'revision_stale',
   'target_mismatch',
   'reviewer_backend_unavailable',
-  'reviewer_capture_unavailable_until_t6',
-  'unsupported_state_until_t7',
   'lens_context_budget_exceeded',
   'correction_context_budget_exceeded',
   'correction_request_unavailable',
@@ -32,6 +32,7 @@ export const STOP_REASON_CODES = [
   'unachievable_lens_slot',
   'captured_artifacts_unverifiable',
   'native_stop_required',
+  'manual_intervention_required',
 ] as const;
 
 export const REFUSAL_REASON_CODES = [

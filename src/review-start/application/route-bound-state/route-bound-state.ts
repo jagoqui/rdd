@@ -7,7 +7,7 @@ import {
 } from '#review-start/domain/start-result/to-status-wire/to-status-wire.ts';
 
 const UNPLANNED_CAPTURE_STOP: StopReasonCode = 'native_stop_required';
-const UNSUPPORTED_STATE_PLACEHOLDER: StopReasonCode = 'unsupported_state_until_t7';
+const NO_CONTINUATION_STOP: StopReasonCode = 'manual_intervention_required';
 
 export const routeBoundState = ({ revision, state }: StartRecord): StatusWire => {
   const context = { target: state.target, lineage: state.lineage, revision };
@@ -26,7 +26,7 @@ export const routeBoundState = ({ revision, state }: StartRecord): StatusWire =>
   return toStatusStopWire(
     state.status === 'reviewing' || state.status === 'correction_required'
       ? UNPLANNED_CAPTURE_STOP
-      : UNSUPPORTED_STATE_PLACEHOLDER,
+      : NO_CONTINUATION_STOP,
     context,
   );
 };

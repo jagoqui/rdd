@@ -38,8 +38,8 @@ const setup = (outcome: 'stale' | 'missing' | 'runs-callback', current: Approved
     },
   };
   const consumption: ConsumptionRecorder = {
-    record: async ({ identity }) => {
-      events.push(`record:${identity}`);
+    record: async ({ identity, worktree }) => {
+      events.push(`record:${identity}@${worktree}`);
     },
   };
   return { events, ports: { store, consumption } };
@@ -51,7 +51,7 @@ describe('acknowledgeApproved', () => {
 
     const outcome = await acknowledgeApproved(ports, request);
 
-    expect(events).toEqual(['discard', `record:${state.target.identity}`, 'removed']);
+    expect(events).toEqual(['discard', `record:${state.target.identity}@/repo`, 'removed']);
     expect(outcome).toMatchObject({
       kind: 'acknowledged',
       wire: { action: 'acknowledged', consumed_revision: REVISION, authority: 'burned' },
@@ -67,7 +67,7 @@ describe('acknowledgeApproved', () => {
 
     await acknowledgeApproved(ports, request);
 
-    expect(events).toEqual(['discard', `record:${state.target.identity}`, `record:${SNAPSHOT}`, 'removed']);
+    expect(events).toEqual(['discard', `record:${state.target.identity}@/repo`, `record:${SNAPSHOT}@/repo`, 'removed']);
   });
 
   it('refuses an invalid request before touching the store', async () => {

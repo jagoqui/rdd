@@ -159,6 +159,17 @@ describe('prepareCandidate: acknowledged boundary', () => {
     },
   );
 
+  it('fails open to the offer when the lineage read faults, as the preflight did before the stops', async () => {
+    const { ports, assessment } = setUp('passive_delta', true);
+    ports.records.read.mockRejectedValue(new Error('corrupt lineage'));
+
+    await expect(prepareCandidate(ports, {})).resolves.toEqual({
+      kind: 'ready',
+      assessment,
+      choice: { lenses: ['reliability'] },
+    });
+  });
+
   it('keeps the exact consumed stop ahead of a suppression and never reads the lineage for it', async () => {
     const { ports } = setUp('passive_delta', false);
     const consumed = createAssessment({ consumed: true, suppression: 'passive_delta' });

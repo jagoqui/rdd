@@ -651,6 +651,9 @@ Regla ([Q19](discovery/questions-log.md#q19)): por defecto manda el código, por
 | ID | Brecha | Lado elegido | Motivo |
 |---|---|---|---|
 | C1 | La documentación dice que tras la quema no sobrevive ninguna lápida; el código deja el hecho de deduplicación `terminal-consumption` | Código | Es el comportamiento observable y evita reconocer dos veces el mismo objetivo ([§10](#10-persistencia)) |
+| C2 | `capabilities` de la referencia anuncia `review.repair` en `operations`; este servidor responde `verb_unsupported` a `repair` (P1/P2) | Divergencia intencional | `operations` solo lista lo que el servidor atiende; anunciar un verbo que luego rechaza engaña al cliente |
+| C3 | La referencia ofrece los verbos `inspect-candidate` y `lens-context` para que el agente lea el candidato y el contexto de cada lente | Diferido (divergencia intencional) | Los revisores corren en el servidor con el backend `llm-api`, así que ningún revisor del lado del anfitrión necesita esos verbos; se retoman si aparece uno |
+| C4 | RF-M3 dice que los verbos que mutan se niegan con `rdd_disabled`; el código de referencia no condiciona `acknowledge-approved` al interruptor, y `abandon` funciona con RDD apagado (F2) | Código | Condicionarlo dejaría sin salida una autoridad ya aprobada mientras `abandon` sigue disponible; se mantiene la paridad con la referencia |
 
 ## Fuentes
 

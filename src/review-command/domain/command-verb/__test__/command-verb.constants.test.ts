@@ -47,6 +47,7 @@ describe('verb catalog', () => {
     ['abandon', ['lineage', 'expected-revision', 'reason', 'actor', 'maintainer-authorization']],
     ['capabilities', ['contract', 'agent']],
     ['mode', ['scope', 'expected-revision']],
+    ['schema', ['name']],
   ])('%s accepts every flag the server renders or the agent supplies', (verb, flags) => {
     expect(accepts(verb, flags)).toBe(true);
   });

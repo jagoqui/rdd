@@ -44,6 +44,7 @@ export const VERB_SPECS = {
     value: ['lineage', 'expected-revision', 'reason', 'actor', 'maintainer-authorization'],
     boolean: [],
   },
+  schema: { value: ['name'], boolean: [] },
 } as const satisfies Record<string, VerbSpec>;
 
 export const VERB_NAMES = Object.keys(VERB_SPECS).filter((name): name is keyof typeof VERB_SPECS =>

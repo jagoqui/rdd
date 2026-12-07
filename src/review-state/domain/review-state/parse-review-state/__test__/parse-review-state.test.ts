@@ -42,7 +42,13 @@ describe('parseReviewState: optional fields', () => {
   });
 
   it('parses every optional field when present', () => {
-    const optional = { lensesReason: 'narrow', agent: 'claude', acknowledgementToken: 'tok', escalation: { x: 1 } };
+    const optional = {
+      lensesReason: 'narrow',
+      agent: 'claude',
+      acknowledgementToken: 'tok',
+      invalidationReason: 'why',
+      escalation: { x: 1 },
+    };
 
     expect(parseReviewState(raw(optional))).toEqual({ ...base, ...optional, escalation });
     expect(parseEscalation).toHaveBeenCalledWith({ x: 1 });
@@ -120,6 +126,7 @@ describe('parseReviewState', () => {
     ['a non-text lensesReason', { lensesReason: 1 }],
     ['a non-text agent', { agent: [] }],
     ['a non-text acknowledgementToken', { acknowledgementToken: 5 }],
+    ['a non-text invalidationReason', { invalidationReason: 5 }],
   ])('rejects %s', (_label, overrides) => {
     expect(parseReviewState(raw(overrides))).toBeUndefined();
   });

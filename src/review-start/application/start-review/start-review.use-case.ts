@@ -8,7 +8,7 @@ import type {
   StartReviewResult,
 } from '#review-start/application/start-review/start-review.model.ts';
 import { buildStartArguments } from '#review-start/domain/start-arguments/build-start-arguments/build-start-arguments.ts';
-import type { StartReviewerBackend } from '#review-start/domain/start-result/start-record.model.ts';
+import type { RecordStatus, StartReviewerBackend } from '#review-start/domain/start-result/start-record.model.ts';
 import {
   toDeclinedWire,
   toStartedWire,
@@ -16,6 +16,9 @@ import {
   toStartStopWire,
 } from '#review-start/domain/start-result/to-start-wire/to-start-wire.ts';
 import { formatTargetEvidence } from '#review-start/domain/target-evidence/format-target-evidence/format-target-evidence.ts';
+
+// A deterministic lineage replays its terminal record; only a maintainer can retire it (abandon).
+const TERMINAL_WITHOUT_CONTINUATION: ReadonlyArray<RecordStatus> = ['invalidated', 'escalated'];
 
 const persistStart = async (
   ports: ReviewStartPorts,
@@ -38,6 +41,12 @@ const persistStart = async (
   );
   if (outcome.kind === 'occupied') {
     return toStartStopWire('transaction_already_bound', { lineage: outcome.lineage, target: assessment.candidate });
+  }
+  if (TERMINAL_WITHOUT_CONTINUATION.includes(outcome.record.state.status)) {
+    return toStartStopWire('manual_intervention_required', {
+      lineage: outcome.record.state.lineage,
+      target: assessment.candidate,
+    });
   }
   return toStartedWire({
     action: outcome.record.state.status === 'approved' ? 'closed' : outcome.kind,

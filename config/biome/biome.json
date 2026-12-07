@@ -181,10 +181,13 @@
         "src/__test__/compose-assessment.integration.test.ts",
         "src/review-start/domain/start-result/**",
         "src/review-acknowledge/domain/acknowledged-wire/**",
+        "src/review-invalidate/domain/invalidated-wire/**",
         "src/review-acknowledge/application/**/__test__/*.test.ts",
+        "src/review-invalidate/application/**/__test__/*.test.ts",
         "src/review-start/application/**/__test__/*.test.ts",
         "src/__test__/compose-review*",
-        "src/__test__/compose-acknowledge*"
+        "src/__test__/compose-acknowledge*",
+        "src/__test__/compose-invalidate*"
       ],
       "linter": {
         "rules": {

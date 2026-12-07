@@ -96,6 +96,7 @@ export interface ReviewState {
   readonly agent?: string;
   readonly consentChannel: ConsentChannel;
   readonly acknowledgementToken?: string;
+  readonly invalidationReason?: string;
   readonly createdAt: string;
 }
 

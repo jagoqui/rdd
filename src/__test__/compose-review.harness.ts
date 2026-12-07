@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
 import { createAcknowledgePorts } from '#compose-acknowledge.ts';
+import { createInvalidatePorts } from '#compose-invalidate.ts';
 import { createReviewPorts } from '#compose-review.ts';
 import consentSchema from '#consent/domain/consent-envelope/rdd-review-integration-consent-v3.schema.json' with {
   type: 'json',
@@ -12,6 +13,7 @@ import consentSchema from '#consent/domain/consent-envelope/rdd-review-integrati
 import { runModeCommand } from '#mode/application/run-mode-command/run-mode-command.use-case.ts';
 import { createLocalModePorts } from '#mode/infrastructure/local-mode-ports/create-local-mode-ports.ts';
 import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge-approved/acknowledge-approved.use-case.ts';
+import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
 import { boundStatus } from '#review-start/application/bound-status/bound-status.use-case.ts';
 import { startReview } from '#review-start/application/start-review/start-review.use-case.ts';
 import { statusPreflight } from '#review-start/application/status-preflight/status-preflight.use-case.ts';
@@ -92,6 +94,19 @@ export const bound = async (worktree: string, request: Parameters<typeof boundSt
 export const acknowledge = async (worktree: string, request: Parameters<typeof acknowledgeApproved>[1]) =>
   acknowledgeApproved(
     await createAcknowledgePorts({
+      fs: createNodeRepositoryFs(),
+      writer: createNodeExclusiveFileWriter(),
+      env: {},
+      homeDir: sandbox.makeTempDir('rdd-home-'),
+      worktree,
+      clock,
+    }),
+    request,
+  );
+
+export const invalidate = async (worktree: string, request: Parameters<typeof invalidatePristine>[1]) =>
+  invalidatePristine(
+    await createInvalidatePorts({
       fs: createNodeRepositoryFs(),
       writer: createNodeExclusiveFileWriter(),
       env: {},

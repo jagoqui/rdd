@@ -5,6 +5,7 @@ const bindingKey = (state: ReviewState): string => {
   const {
     status: _status,
     acknowledgementToken: _token,
+    invalidationReason: _invalidationReason,
     createdAt: _createdAt,
     reviewer: _reviewer,
     capture: _capture,

@@ -17,7 +17,7 @@ import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
 
 type Optional = Pick<
   ReviewState,
-  'lensesReason' | 'agent' | 'acknowledgementToken' | 'escalation' | 'reviewer' | 'capture'
+  'lensesReason' | 'agent' | 'acknowledgementToken' | 'invalidationReason' | 'escalation' | 'reviewer' | 'capture'
 >;
 
 const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === 'string';
@@ -31,12 +31,12 @@ const parseLenses = (value: unknown): ReadonlyArray<ReviewLens> | undefined => {
 };
 
 const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
-  const { lensesReason, agent, acknowledgementToken, escalation, reviewer, capture } = raw;
+  const { lensesReason, agent, acknowledgementToken, invalidationReason, escalation, reviewer, capture } = raw;
   const parsedEscalation = escalation === undefined ? undefined : parseEscalation(escalation);
   const parsedReviewer = reviewer === undefined ? undefined : parseReviewerBackend(reviewer);
   const parsedCapture = capture === undefined ? undefined : parseCapture(capture);
   const isValid =
-    [lensesReason, agent, acknowledgementToken].every(isOptionalText) &&
+    [lensesReason, agent, acknowledgementToken, invalidationReason].every(isOptionalText) &&
     (escalation === undefined || parsedEscalation !== undefined) &&
     (reviewer === undefined || parsedReviewer !== undefined) &&
     (capture === undefined || parsedCapture !== undefined);
@@ -50,6 +50,7 @@ const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
     ...(parsedCapture === undefined ? {} : { capture: parsedCapture }),
     ...(typeof agent === 'string' ? { agent } : {}),
     ...(typeof acknowledgementToken === 'string' ? { acknowledgementToken } : {}),
+    ...(typeof invalidationReason === 'string' ? { invalidationReason } : {}),
   };
 };
 

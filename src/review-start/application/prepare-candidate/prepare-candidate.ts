@@ -33,7 +33,7 @@ const lensInput = (risk: ReviewTier, request: CandidateRequest): SelectLensesInp
 const boundaryStopCode = (suppression: StartSuppression): BoundaryStopCode =>
   suppression === 'passive_delta' ? 'acknowledged_predecessor_passive_delta' : 'acknowledged_boundary_reaches_head';
 
-// A lineage already holding this exact START is live authority: the boundary stop only withholds a fresh offer.
+// A lineage already holding this exact START is live authority (an unreadable one too): the stop only withholds a fresh offer.
 const boundaryStop = async (
   ports: Pick<ReviewStartPorts, 'records' | 'worktree'>,
   { suppression, candidate }: StartAssessment,
@@ -42,9 +42,11 @@ const boundaryStop = async (
     return undefined;
   }
   const lineage = ports.records.lineageFor({ worktree: ports.worktree, targetIdentity: candidate.identity });
-  return (await ports.records.read(lineage)) === undefined
-    ? { kind: 'boundary_stop', code: boundaryStopCode(suppression), target: candidate }
-    : undefined;
+  const live = await ports.records.read(lineage).then(
+    (record) => record !== undefined,
+    () => true,
+  );
+  return live ? undefined : { kind: 'boundary_stop', code: boundaryStopCode(suppression), target: candidate };
 };
 
 const checkEvidence = (token: string, candidate: ReviewedTarget): PreparedCandidate | undefined => {

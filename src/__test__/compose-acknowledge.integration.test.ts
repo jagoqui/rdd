@@ -41,6 +41,21 @@ const approvedPassive = async () => {
   };
 };
 
+describe('acknowledge-approved from a sibling worktree', () => {
+  it('records the consumption for the worktree the lineage belongs to', async () => {
+    const { worktree, request } = await approvedPassive();
+    const sibling = join(sandbox.makeTempDir('rdd-sibling-'), 'wt');
+    sandbox.git(worktree, ['worktree', 'add', '--detach', sibling]);
+
+    await expect(acknowledge(sibling, request)).resolves.toMatchObject({ kind: 'acknowledged' });
+
+    await expect(preflight(worktree)).resolves.toMatchObject({
+      action: 'stop',
+      reason_code: 'target_already_acknowledged',
+    });
+  });
+});
+
 describe('acknowledge-approved over a real repository', () => {
   it('burns the approved authority with the exact token and leaves the target consumed', async () => {
     const { worktree, lineage, request } = await approvedPassive();

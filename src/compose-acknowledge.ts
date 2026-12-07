@@ -18,7 +18,6 @@ export const createAcknowledgePorts = async (requested: ReviewPortsOptions): Pro
     consumption: createTerminalConsumptionRecorder({
       fs: requested.fs,
       reviewTransactionsDir,
-      repositoryRoot: layout.worktree,
     }),
   };
 };

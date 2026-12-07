@@ -15,7 +15,11 @@ export interface ApprovedAuthorityStore {
 }
 
 export interface ConsumptionRecorder {
-  readonly record: (consumption: { readonly identity: string; readonly lineage: string }) => Promise<void>;
+  readonly record: (consumption: {
+    readonly identity: string;
+    readonly lineage: string;
+    readonly worktree: string;
+  }) => Promise<void>;
 }
 
 export interface AcknowledgePorts {

@@ -26,7 +26,9 @@ export const acknowledgeApproved = async (
       return refusal;
     }
     await Promise.all(
-      consumedIdentities(state).map((identity) => consumption.record({ identity, lineage: state.lineage })),
+      consumedIdentities(state).map((identity) =>
+        consumption.record({ identity, lineage: state.lineage, worktree: state.worktree }),
+      ),
     );
     return undefined;
   });

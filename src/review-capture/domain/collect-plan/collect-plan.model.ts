@@ -20,7 +20,11 @@ export type CollectPlanReason =
   | 'targeted_validation_required'
   | 'targeted_validation_inconclusive_recapture_required';
 
-export type CollectPlanStop = 'unachievable_lens_slot' | 'native_stop_required';
+export type CollectPlanStop =
+  | 'unachievable_lens_slot'
+  | 'native_stop_required'
+  | 'correction_request_unavailable'
+  | 'captured_artifacts_unverifiable';
 
 export type CollectPlan =
   | {

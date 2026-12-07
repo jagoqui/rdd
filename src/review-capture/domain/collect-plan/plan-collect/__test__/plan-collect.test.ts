@@ -2,8 +2,10 @@ import type { AdmittedRoleValue } from '#review-capture/domain/admission/admissi
 import { createCaptureRecord } from '#review-capture/domain/capture-record/capture-record.mock.ts';
 import type { UnachievableSlot } from '#review-capture/domain/capture-record/capture-record.model.ts';
 import { planCollect } from '#review-capture/domain/collect-plan/plan-collect/plan-collect.ts';
+import { planCorrection } from '#review-capture/domain/collect-plan/plan-correction/plan-correction.ts';
 import { computeSlotSubjectHash } from '#review-capture/domain/role-binding/compute-slot-subject-hash/compute-slot-subject-hash.ts';
 
+vi.mock('#review-capture/domain/collect-plan/plan-correction/plan-correction.ts');
 vi.mock('#review-capture/domain/role-binding/compute-slot-subject-hash/compute-slot-subject-hash.ts');
 
 const role = (overrides: Partial<AdmittedRoleValue>): AdmittedRoleValue => ({
@@ -124,5 +126,16 @@ describe('planCollect when every lens slot is settled', () => {
 
   it('plans nothing for a record that is not reviewing', () => {
     expect(planCollect(createCaptureRecord({ status: 'approved' }))).toBeUndefined();
+  });
+});
+
+describe('planCollect after the lens phase', () => {
+  it('delegates a correction_required record to the correction planner', () => {
+    const record = createCaptureRecord({ status: 'correction_required' });
+    const plan = { kind: 'stop' as const, reason: 'correction_request_unavailable' as const, phaseRevision: 'p' };
+    vi.mocked(planCorrection).mockReturnValue(plan);
+
+    expect(planCollect(record)).toBe(plan);
+    expect(planCorrection).toHaveBeenCalledWith(record);
   });
 });

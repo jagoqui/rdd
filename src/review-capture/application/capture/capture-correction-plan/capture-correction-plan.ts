@@ -7,24 +7,8 @@ import { commitCapture } from '#review-capture/application/capture/commit-captur
 import type { CaptureRecordStore } from '#review-capture/application/ports/capture-record-store.port.ts';
 import type { CaptureRecord } from '#review-capture/domain/capture-record/capture-record.model.ts';
 import { admitCorrectionLines } from '#review-capture/domain/correction-plan/admit-correction-lines/admit-correction-lines.ts';
-import { buildCorrectionPlanRequest } from '#review-capture/domain/correction-plan/build-correction-plan-request/build-correction-plan-request.ts';
-import { readFixFindings } from '#review-capture/domain/reduction/settle-correction-plan/read-fix-findings/read-fix-findings.ts';
+import { planRequestHash } from '#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts';
 import { settleCorrectionPlan } from '#review-capture/domain/reduction/settle-correction-plan/settle-correction-plan.ts';
-
-const hasPlanRequestHash = (record: CaptureRecord, requestHash: string): boolean => {
-  const findings = readFixFindings(record.capture);
-  if (findings === undefined) {
-    return false;
-  }
-  const built = buildCorrectionPlanRequest({
-    lineage: record.lineage,
-    revision: record.phaseRevision,
-    target: record.target,
-    budget: record.correctionBudget,
-    findings,
-  });
-  return built.kind === 'built' && built.request.requestHash === requestHash;
-};
 
 const planRefusal = (record: CaptureRecord, request: CorrectionPlanCaptureRequest): CaptureRefusal | undefined => {
   if (record.status !== 'correction_required' || record.phaseRevision !== request.phaseRevision) {
@@ -33,7 +17,7 @@ const planRefusal = (record: CaptureRecord, request: CorrectionPlanCaptureReques
   if (record.capture.correction !== undefined) {
     return 'slot_unavailable';
   }
-  return hasPlanRequestHash(record, request.requestHash) ? undefined : 'capture_binding_mismatch';
+  return planRequestHash(record) === request.requestHash ? undefined : 'capture_binding_mismatch';
 };
 
 export const captureCorrectionPlan = async (

@@ -2,17 +2,13 @@ import type { CommitStep } from '#review-capture/application/capture/capture.mod
 import { captureCorrectionPlan } from '#review-capture/application/capture/capture-correction-plan/capture-correction-plan.ts';
 import { commitCapture } from '#review-capture/application/capture/commit-capture/commit-capture.ts';
 import { createCaptureRecord } from '#review-capture/domain/capture-record/capture-record.mock.ts';
-import { createFixFinding } from '#review-capture/domain/correction-plan/__test__/correction-plan.fixture.ts';
 import { admitCorrectionLines } from '#review-capture/domain/correction-plan/admit-correction-lines/admit-correction-lines.ts';
-import { buildCorrectionPlanRequest } from '#review-capture/domain/correction-plan/build-correction-plan-request/build-correction-plan-request.ts';
-import type { CorrectionPlanRequest } from '#review-capture/domain/correction-plan/correction-plan.model.ts';
-import { readFixFindings } from '#review-capture/domain/reduction/settle-correction-plan/read-fix-findings/read-fix-findings.ts';
+import { planRequestHash } from '#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts';
 import { settleCorrectionPlan } from '#review-capture/domain/reduction/settle-correction-plan/settle-correction-plan.ts';
 
 vi.mock('#review-capture/application/capture/commit-capture/commit-capture.ts');
 vi.mock('#review-capture/domain/correction-plan/admit-correction-lines/admit-correction-lines.ts');
-vi.mock('#review-capture/domain/correction-plan/build-correction-plan-request/build-correction-plan-request.ts');
-vi.mock('#review-capture/domain/reduction/settle-correction-plan/read-fix-findings/read-fix-findings.ts');
+vi.mock('#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts');
 vi.mock('#review-capture/domain/reduction/settle-correction-plan/settle-correction-plan.ts');
 
 const record = createCaptureRecord({
@@ -27,23 +23,12 @@ const request = {
   requestHash: 'sha256:plan',
   correctionLines: 3,
 };
-const planRequest: CorrectionPlanRequest = {
-  schema: 'rdd.review-correction-plan-request/v1',
-  requestHash: 'sha256:plan',
-  lineage: record.lineage,
-  revision: 'sha256:phase',
-  targetIdentity: record.target.identity,
-  budget: 4,
-  fixFindingIds: ['R3-001'],
-  findings: [createFixFinding()],
-};
 const settled = { status: 'correction_required' as const, capture: { ...record.capture, phaseEpoch: 2 } };
 const ports = { store: { read: vi.fn(), replace: vi.fn() } };
 
 const primeHappyPath = (): void => {
   ports.store.read.mockResolvedValue(record);
-  vi.mocked(readFixFindings).mockReturnValue([createFixFinding()]);
-  vi.mocked(buildCorrectionPlanRequest).mockReturnValue({ kind: 'built', request: planRequest });
+  vi.mocked(planRequestHash).mockReturnValue('sha256:plan');
   vi.mocked(admitCorrectionLines).mockReturnValue({ kind: 'admitted', lines: 3 });
   vi.mocked(settleCorrectionPlan).mockReturnValue(settled);
   vi.mocked(commitCapture).mockResolvedValue({ kind: 'committed', record });
@@ -54,14 +39,7 @@ describe('captureCorrectionPlan', () => {
 
   it('admits the forecast against the frozen budget and commits the plan', async () => {
     await expect(captureCorrectionPlan(ports, request)).resolves.toEqual({ kind: 'planned', record });
-    expect(readFixFindings).toHaveBeenCalledWith(record.capture);
-    expect(buildCorrectionPlanRequest).toHaveBeenCalledWith({
-      lineage: record.lineage,
-      revision: 'sha256:phase',
-      target: record.target,
-      budget: 4,
-      findings: [createFixFinding()],
-    });
+    expect(planRequestHash).toHaveBeenCalledWith(record);
     expect(admitCorrectionLines).toHaveBeenCalledWith({ proposedLines: 3, remaining: 4 });
     expect(commitCapture).toHaveBeenCalledWith(ports.store, record.lineage, expect.any(Function));
   });
@@ -110,18 +88,8 @@ describe('captureCorrectionPlan refusals', () => {
     expect(commitCapture).not.toHaveBeenCalled();
   });
 
-  it('refuses a record whose fix findings can no longer be read', async () => {
-    vi.mocked(readFixFindings).mockReturnValue(undefined);
-
-    await expect(captureCorrectionPlan(ports, request)).resolves.toEqual({
-      kind: 'refused',
-      reason: 'capture_binding_mismatch',
-    });
-    expect(buildCorrectionPlanRequest).not.toHaveBeenCalled();
-  });
-
-  it('refuses a record that cannot produce a correction plan request', async () => {
-    vi.mocked(buildCorrectionPlanRequest).mockReturnValue({ kind: 'rejected', reason: 'no_findings' });
+  it('refuses a record that cannot produce the plan request hash', async () => {
+    vi.mocked(planRequestHash).mockReturnValue(undefined);
 
     await expect(captureCorrectionPlan(ports, request)).resolves.toEqual({
       kind: 'refused',

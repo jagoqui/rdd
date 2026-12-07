@@ -1,0 +1,12 @@
+export interface ApprovedAuthorityState {
+  readonly lineage: string;
+  readonly status: string;
+  readonly target: { readonly identity: string };
+  readonly acknowledgementToken?: string;
+  readonly capture?: { readonly correction?: { readonly snapshot?: string } };
+}
+
+export interface ApprovedAuthority {
+  readonly revision: string;
+  readonly state: ApprovedAuthorityState;
+}

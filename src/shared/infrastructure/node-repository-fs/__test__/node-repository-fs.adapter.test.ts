@@ -29,6 +29,14 @@ describe('createNodeRepositoryFs', () => {
     await expect(fs.lstat(join(root, 'dir', 'file.txt', 'child'))).resolves.toBeUndefined();
   });
 
+  it('removes a directory tree including read-only files and tolerates a missing path', async () => {
+    const tree = join(root, 'tree');
+    await fs.writeFileAtomic(join(tree, 'nested', 'record.json'), Buffer.from('{}'));
+    await fs.removeTree(tree);
+    await expect(fs.lstat(tree)).resolves.toBeUndefined();
+    await expect(fs.removeTree(tree)).resolves.toBeUndefined();
+  });
+
   it('rethrows any other error', async () => {
     await expect(fs.readFileIfExists(join(root, 'dir'))).rejects.toMatchObject({ code: 'EISDIR' });
     await expect(fs.lstat(tooLong)).rejects.toMatchObject({ code: 'ENAMETOOLONG' });

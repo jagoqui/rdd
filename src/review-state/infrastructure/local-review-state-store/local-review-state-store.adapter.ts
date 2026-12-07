@@ -18,6 +18,7 @@ import { sameFrozenReviewer } from '#review-state/domain/review-state/same-froze
 import { ReviewStateCorrupt } from '#review-state/domain/review-state-corrupt/review-state-corrupt.error.ts';
 import { ReviewStateImmutable } from '#review-state/domain/review-state-immutable/review-state-immutable.error.ts';
 import { ReviewStateTransitionIllegal } from '#review-state/domain/review-state-transition-illegal/review-state-transition-illegal.error.ts';
+import { discardLineage } from '#review-state/infrastructure/local-review-state-store/discard-lineage/discard-lineage.ts';
 import type { LocalReviewStateStoreOptions } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.model.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
@@ -117,5 +118,7 @@ export const createLocalReviewStateStore = ({
     findActive,
     replace: (lineage, expectedRevision, next) =>
       lock.withLock(() => replaceUnderLock(lineage, expectedRevision, next)),
+    discard: (lineage, expectedRevision, beforeRemoval) =>
+      lock.withLock(() => discardLineage({ fs, versionDir, load }, lineage, expectedRevision, beforeRemoval)),
   };
 };

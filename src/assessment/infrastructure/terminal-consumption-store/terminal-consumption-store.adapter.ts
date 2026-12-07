@@ -1,8 +1,11 @@
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import type { ConsumptionStore } from '#assessment/application/ports/consumption-store.port.ts';
 import { TerminalConsumptionError } from '#assessment/domain/terminal-consumption-error/terminal-consumption.error.ts';
+import {
+  repositoryKey,
+  terminalFactPath,
+} from '#assessment/infrastructure/terminal-consumption-fact/terminal-consumption-fact.ts';
 import {
   LINEAGE_ID,
   MAX_FACT_BYTES,
@@ -15,8 +18,6 @@ import type {
 } from '#assessment/infrastructure/terminal-consumption-store/terminal-consumption-store.model.ts';
 
 const decoder = new TextDecoder();
-
-const sha256Hex = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 const parseJson = (bytes: Uint8Array): unknown => {
   try {
@@ -51,12 +52,10 @@ export const createTerminalConsumptionStore = ({
   reviewTransactionsDir,
   repositoryRoot,
 }: TerminalConsumptionStoreOptions): ConsumptionStore => {
-  const repository = `sha256:${sha256Hex(repositoryRoot)}`;
-  const factPath = (identity: string): string =>
-    join(reviewTransactionsDir, 'terminal-consumption', 'v1', `${sha256Hex(`${repository}\n${identity}`)}.json`);
+  const repository = repositoryKey(repositoryRoot);
   return {
     isConsumed: async (identity) => {
-      const path = factPath(identity);
+      const path = terminalFactPath(reviewTransactionsDir, repository, identity);
       const stat = await fs.lstat(path);
       if (stat === undefined) {
         return false;

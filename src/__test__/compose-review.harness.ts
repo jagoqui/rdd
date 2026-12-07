@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
+import { createAbandonPorts } from '#compose-abandon.ts';
 import { createAcknowledgePorts } from '#compose-acknowledge.ts';
 import { createInvalidatePorts } from '#compose-invalidate.ts';
 import { createReviewPorts } from '#compose-review.ts';
@@ -12,6 +13,7 @@ import consentSchema from '#consent/domain/consent-envelope/rdd-review-integrati
 };
 import { runModeCommand } from '#mode/application/run-mode-command/run-mode-command.use-case.ts';
 import { createLocalModePorts } from '#mode/infrastructure/local-mode-ports/create-local-mode-ports.ts';
+import { abandonLineage } from '#review-abandon/application/abandon-lineage/abandon-lineage.use-case.ts';
 import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge-approved/acknowledge-approved.use-case.ts';
 import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
 import { boundStatus } from '#review-start/application/bound-status/bound-status.use-case.ts';
@@ -107,6 +109,19 @@ export const acknowledge = async (worktree: string, request: Parameters<typeof a
 export const invalidate = async (worktree: string, request: Parameters<typeof invalidatePristine>[1]) =>
   invalidatePristine(
     await createInvalidatePorts({
+      fs: createNodeRepositoryFs(),
+      writer: createNodeExclusiveFileWriter(),
+      env: {},
+      homeDir: sandbox.makeTempDir('rdd-home-'),
+      worktree,
+      clock,
+    }),
+    request,
+  );
+
+export const abandon = async (worktree: string, request: Parameters<typeof abandonLineage>[1]) =>
+  abandonLineage(
+    await createAbandonPorts({
       fs: createNodeRepositoryFs(),
       writer: createNodeExclusiveFileWriter(),
       env: {},

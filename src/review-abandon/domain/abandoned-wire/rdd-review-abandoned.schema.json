@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-abandoned/v1.json",
+  "title": "RDD abandon response v1",
+  "description": "The terminal answer abandon prints after a maintainer retires one review lineage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "action", "lineage_id", "reason", "authority"],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-abandoned/v1"
+    },
+    "operation": {
+      "const": "review/abandon"
+    },
+    "action": {
+      "const": "abandoned"
+    },
+    "lineage_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "enum": ["operator_disposition", "retired_schema"]
+    },
+    "authority": {
+      "const": "discarded"
+    }
+  }
+}

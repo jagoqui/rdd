@@ -8,6 +8,7 @@ export interface FrozenReviewerBackend {
 }
 
 export type ReviewerBackendUnavailableReason =
+  | 'reviewer_settings_invalid'
   | 'reviewer_backend_not_configured'
   | 'reviewer_endpoint_invalid'
   | 'reviewer_endpoint_not_allowed'

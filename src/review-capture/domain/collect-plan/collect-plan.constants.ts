@@ -19,3 +19,5 @@ export const ORDER_ARGUMENT = 'order';
 export const SUBJECT_HASH_ARGUMENT = 'subject-hash';
 
 export const AGENT_ARGUMENT = 'agent';
+
+export const REQUEST_HASH_ARGUMENT = 'request-hash';

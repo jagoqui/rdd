@@ -1,30 +1,16 @@
 import type { CaptureRecord } from '#review-capture/domain/capture-record/capture-record.model.ts';
+import { agentArguments } from '#review-capture/domain/collect-plan/agent-arguments/agent-arguments.ts';
+import { bindingArguments } from '#review-capture/domain/collect-plan/binding-arguments/binding-arguments.ts';
 import {
-  AGENT_ARGUMENT,
   CAPTURE_LENS_OPERATION,
   CAPTURE_REFUTER_OPERATION,
-  EXPECTED_REVISION_ARGUMENT,
   LENS_ARGUMENT,
-  LINEAGE_ARGUMENT,
   ORDER_ARGUMENT,
   SUBJECT_HASH_ARGUMENT,
-  TARGET_ARGUMENT,
 } from '#review-capture/domain/collect-plan/collect-plan.constants.ts';
-import type {
-  CollectPlan,
-  PlannedArgument,
-  PlannedInput,
-} from '#review-capture/domain/collect-plan/collect-plan.model.ts';
+import type { CollectPlan, PlannedInput } from '#review-capture/domain/collect-plan/collect-plan.model.ts';
+import { planCorrection } from '#review-capture/domain/collect-plan/plan-correction/plan-correction.ts';
 import { computeSlotSubjectHash } from '#review-capture/domain/role-binding/compute-slot-subject-hash/compute-slot-subject-hash.ts';
-
-const bindingArguments = (record: CaptureRecord): ReadonlyArray<PlannedArgument> => [
-  { name: LINEAGE_ARGUMENT, value: record.lineage },
-  { name: TARGET_ARGUMENT, value: record.target.identity },
-  { name: EXPECTED_REVISION_ARGUMENT, value: record.phaseRevision },
-];
-
-const agentArguments = ({ agent }: CaptureRecord): ReadonlyArray<PlannedArgument> =>
-  agent === undefined ? [] : [{ name: AGENT_ARGUMENT, value: agent }];
 
 const isTaken = ({ capture }: CaptureRecord, lens: string, order: number): boolean =>
   capture.admittedRoles.some((role) => role.role === 'lens' && role.lens === lens && role.order === order) ||
@@ -87,5 +73,13 @@ const planReviewing = (record: CaptureRecord): CollectPlan => {
   };
 };
 
-export const planCollect = (record: CaptureRecord): CollectPlan | undefined =>
-  record.status === 'reviewing' ? planReviewing(record) : undefined;
+export const planCollect = (record: CaptureRecord): CollectPlan | undefined => {
+  switch (record.status) {
+    case 'reviewing':
+      return planReviewing(record);
+    case 'correction_required':
+      return planCorrection(record);
+    default:
+      return undefined;
+  }
+};

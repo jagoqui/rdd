@@ -14,3 +14,21 @@ export interface RoleBinding {
 export type LensBindingOutcome =
   | { readonly kind: 'bound'; readonly lens: ReviewLens; readonly order: number }
   | Rejection;
+
+export interface SlotSubject {
+  readonly lineage: string;
+  readonly phaseRevision: string;
+  readonly targetIdentity: string;
+  readonly lens: ReviewLens;
+  readonly order: number;
+}
+
+export interface LensSlotRequest {
+  readonly lineage: string;
+  readonly phaseRevision: string;
+  readonly lens: ReviewLens;
+  readonly order: number;
+  readonly subjectHash: string;
+}
+
+export type LensSlotCheck = 'open' | 'capture_binding_mismatch' | 'slot_unavailable';

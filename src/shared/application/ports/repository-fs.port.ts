@@ -8,4 +8,5 @@ export interface RepositoryFs {
   readonly readdir: (path: string) => Promise<Array<string>>;
   readonly mkdir: (path: string) => Promise<void>;
   readonly writeFileAtomic: (path: string, data: Uint8Array) => Promise<void>;
+  readonly removeTree: (path: string) => Promise<void>;
 }

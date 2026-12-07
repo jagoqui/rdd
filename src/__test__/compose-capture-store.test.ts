@@ -18,6 +18,7 @@ const storeOf = () => ({
   read: vi.fn(),
   findActive: vi.fn(),
   replace: vi.fn(),
+  discard: vi.fn(),
 });
 const asStore = (store: ReturnType<typeof storeOf>): ReviewStateStore => store;
 

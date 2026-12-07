@@ -40,5 +40,6 @@ export const createLatencyRepositoryFs = (inner: RepositoryFs, options: LatencyO
         counters.bytesWritten += data.byteLength;
         await inner.writeFileAtomic(path, data);
       }),
+    removeTree: (path) => roundTrip('removeTree', () => inner.removeTree(path)),
   };
 };

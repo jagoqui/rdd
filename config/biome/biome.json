@@ -180,8 +180,11 @@
         "src/assessment/application/assess-candidate/__test__/assess-candidate.use-case.test.ts",
         "src/__test__/compose-assessment.integration.test.ts",
         "src/review-start/domain/start-result/**",
+        "src/review-acknowledge/domain/acknowledged-wire/**",
+        "src/review-acknowledge/application/**/__test__/*.test.ts",
         "src/review-start/application/**/__test__/*.test.ts",
-        "src/__test__/compose-review*"
+        "src/__test__/compose-review*",
+        "src/__test__/compose-acknowledge*"
       ],
       "linter": {
         "rules": {

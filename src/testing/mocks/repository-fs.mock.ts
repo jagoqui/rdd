@@ -33,5 +33,6 @@ export const createRepositoryFsMock = (content: InMemoryFsContent = {}) => {
     }),
     mkdir: vi.fn(async (_path: string): Promise<void> => undefined),
     writeFileAtomic: vi.fn(async (_path: string, _data: Uint8Array): Promise<void> => undefined),
+    removeTree: vi.fn(async (_path: string): Promise<void> => undefined),
   } satisfies RepositoryFs;
 };

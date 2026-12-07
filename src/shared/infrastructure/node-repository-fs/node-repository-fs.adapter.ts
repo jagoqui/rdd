@@ -71,4 +71,5 @@ export const createNodeRepositoryFs = (): RepositoryFs => ({
     await fsp.mkdir(path, { recursive: true });
   },
   writeFileAtomic,
+  removeTree: (path) => fsp.rm(path, { recursive: true, force: true }),
 });

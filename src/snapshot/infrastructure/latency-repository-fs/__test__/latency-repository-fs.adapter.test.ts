@@ -20,13 +20,15 @@ describe('createLatencyRepositoryFs', () => {
     await expect(fs.readdir('/d')).resolves.toEqual(['x']);
     await fs.mkdir('/new');
     await fs.writeFileAtomic('/new/f', new Uint8Array(5));
+    await fs.removeTree('/new');
 
+    expect(inner.removeTree).toHaveBeenCalledWith('/new');
     expect(inner.writeFileAtomic).toHaveBeenCalledWith('/new/f', new Uint8Array(5));
     expect(fs.stats()).toEqual({
-      calls: 8,
+      calls: 9,
       bytesRead: 6,
       bytesWritten: 5,
-      byOperation: { readFile: 3, lstat: 1, readlink: 1, readdir: 1, mkdir: 1, writeFileAtomic: 1 },
+      byOperation: { readFile: 3, lstat: 1, readlink: 1, readdir: 1, mkdir: 1, writeFileAtomic: 1, removeTree: 1 },
     });
   });
 

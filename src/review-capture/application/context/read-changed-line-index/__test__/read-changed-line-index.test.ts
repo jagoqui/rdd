@@ -8,7 +8,7 @@ import { createAdded } from '#review-capture/domain/patch/patch.mock.ts';
 vi.mock('#review-capture/application/context/load-file-changes/load-file-changes.ts');
 vi.mock('#review-capture/domain/changed-line/build-changed-line-index/build-changed-line-index.ts');
 
-const ports = { trees: { readTree: vi.fn(), readBlob: vi.fn() } };
+const ports = { trees: { readChangedEntries: vi.fn(), readBlob: vi.fn() } };
 
 describe('readChangedLineIndex', () => {
   it('indexes the changes loaded for the target', async () => {

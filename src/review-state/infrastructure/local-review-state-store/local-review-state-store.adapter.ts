@@ -10,12 +10,14 @@ import { isValidLineageId } from '#review-state/domain/lineage-id/is-valid-linea
 import { createRecord } from '#review-state/domain/review-state/create-record/create-record.ts';
 import { decodeRecord } from '#review-state/domain/review-state/decode-record/decode-record.ts';
 import { encodeRecord } from '#review-state/domain/review-state/encode-record/encode-record.ts';
+import { legalTransition } from '#review-state/domain/review-state/legal-transition/legal-transition.ts';
 import { ACTIVE_STATUSES, REVIEW_STATE_SCHEMA } from '#review-state/domain/review-state/review-state.constants.ts';
 import type { ReviewRecord, ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
 import { sameFrozenReviewer } from '#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts';
 import { ReviewStateCorrupt } from '#review-state/domain/review-state-corrupt/review-state-corrupt.error.ts';
 import { ReviewStateImmutable } from '#review-state/domain/review-state-immutable/review-state-immutable.error.ts';
+import { ReviewStateTransitionIllegal } from '#review-state/domain/review-state-transition-illegal/review-state-transition-illegal.error.ts';
 import type { LocalReviewStateStoreOptions } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.model.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
@@ -102,6 +104,9 @@ export const createLocalReviewStateStore = ({
       current.state.createdAt === next.createdAt;
     if (!isImmutable) {
       throw new ReviewStateImmutable(lineage);
+    }
+    if (!legalTransition(current.state.status, next.status)) {
+      throw new ReviewStateTransitionIllegal(lineage, current.state.status, next.status);
     }
     return { kind: 'replaced', record: await persistRecord(fs, versionDir, next) };
   };

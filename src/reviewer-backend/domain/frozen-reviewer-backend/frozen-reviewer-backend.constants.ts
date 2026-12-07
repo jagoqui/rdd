@@ -1,0 +1,1 @@
+export const REVIEWER_TEMPERATURE = 0;

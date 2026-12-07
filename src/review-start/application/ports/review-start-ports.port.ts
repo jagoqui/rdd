@@ -1,3 +1,4 @@
+import type { CollectPlanner } from '#review-start/application/ports/collect-planner.port.ts';
 import type { ConsentComposer } from '#review-start/application/ports/consent-composer.port.ts';
 import type { StartAssessor } from '#review-start/application/ports/start-assessor.port.ts';
 import type { StartBackendGate } from '#review-start/application/ports/start-backend-gate.port.ts';
@@ -13,6 +14,7 @@ export interface ReviewStartPorts {
   readonly mode: StartModeGate;
   readonly backend: StartBackendGate;
   readonly budget: StartBudgetGate;
+  readonly collect: CollectPlanner;
   readonly consent: ConsentComposer;
   readonly tokens: TokenSource;
 }

@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
 import { canonicalWorktreePath, createAssessmentPorts } from '#compose-assessment.ts';
 import { createStartBudgetGate } from '#compose-budget-gate.ts';
+import { createCaptureRecordStore } from '#compose-capture-store.ts';
+import { createCollectPlanner } from '#compose-collect-planner.ts';
 import { buildConsentEnvelope } from '#consent/domain/consent-envelope/build-consent-envelope/build-consent-envelope.ts';
 import { normalizeConsentLocale } from '#consent/domain/consent-locale/normalize-consent-locale/normalize-consent-locale.ts';
 import { authorizeModeOperation } from '#mode/application/authorize-mode-operation/authorize-mode-operation.use-case.ts';
@@ -19,6 +21,7 @@ import type { StartBackendGate } from '#review-start/application/ports/start-bac
 import type { StartModeGate } from '#review-start/application/ports/start-mode-gate.port.ts';
 import type { StartRecordStore } from '#review-start/application/ports/start-record-store.port.ts';
 import type { TokenSource } from '#review-start/application/ports/token-source.port.ts';
+import type { ReviewStateStore } from '#review-state/application/ports/review-state-store.port.ts';
 import { lineageIdFor } from '#review-state/domain/lineage-id/lineage-id-for/lineage-id-for.ts';
 import { createFileStoreLock } from '#review-state/infrastructure/file-store-lock/file-store-lock.adapter.ts';
 import { createLocalReviewStateStore } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.adapter.ts';
@@ -128,13 +131,15 @@ const createTokenSource = (): TokenSource => ({
   next: () => randomBytes(ACKNOWLEDGEMENT_TOKEN_BYTES).toString('hex'),
 });
 
-const createStartRecordStore = (options: ReviewPortsOptions, reviewTransactionsDir: string): StartRecordStore => {
-  const store = createLocalReviewStateStore({
+const createStateStore = (options: ReviewPortsOptions, reviewTransactionsDir: string): ReviewStateStore =>
+  createLocalReviewStateStore({
     fs: options.fs,
     lock: createFileStoreLock({ lockPath: join(reviewTransactionsDir, 'v2', 'LOCK') }),
     reviewTransactionsDir,
     clock: options.clock,
   });
+
+const createStartRecordStore = (store: ReviewStateStore): StartRecordStore => {
   return {
     lineageFor: lineageIdFor,
     createOrReplayStart: (request) => store.createOrReplayStart(request),
@@ -147,13 +152,15 @@ export const createReviewPorts = async (requested: ReviewPortsOptions): Promise<
   const options = { ...requested, worktree: await canonicalWorktreePath(requested.worktree) };
   const repository = createRepositoryPorts({ fs: options.fs });
   const layout = await repository.layoutReader.discover(options.worktree, []);
+  const stateStore = createStateStore(options, join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions'));
   return {
     worktree: layout.worktree,
     assessor: createStartAssessor(await createAssessmentPorts(options.fs, options.worktree)),
-    records: createStartRecordStore(options, join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions')),
+    records: createStartRecordStore(stateStore),
     mode: createStartModeGate({ ...options, worktree: layout.worktree }),
     backend: createStartBackendGate({ ...options, worktree: layout.worktree }),
     budget: createStartBudgetGate(repository.openObjectDatabase(layout.commonDir, DEFAULT_NAMESPACE)),
+    collect: createCollectPlanner(createCaptureRecordStore(stateStore)),
     consent: createConsentComposer(),
     tokens: createTokenSource(),
   };

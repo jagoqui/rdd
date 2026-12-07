@@ -1,6 +1,7 @@
 import type { BoundStatusRequest } from '#review-start/application/bound-status/bound-status.model.ts';
 import type { ReviewStartPorts } from '#review-start/application/ports/review-start-ports.port.ts';
 import { routeBoundState } from '#review-start/application/route-bound-state/route-bound-state.ts';
+import { routeCollectPlan } from '#review-start/application/route-collect-plan/route-collect-plan.ts';
 import type { StartRecord } from '#review-start/domain/start-result/start-record.model.ts';
 import type { StatusWire } from '#review-start/domain/start-result/start-result.model.ts';
 import {
@@ -10,9 +11,15 @@ import {
 import { formatTargetEvidence } from '#review-start/domain/target-evidence/format-target-evidence/format-target-evidence.ts';
 import { parseTargetEvidence } from '#review-start/domain/target-evidence/parse-target-evidence/parse-target-evidence.ts';
 
-const checkBinding = (record: StartRecord, request: BoundStatusRequest): StatusWire | undefined => {
+const COLLECTING_STATUSES: ReadonlyArray<StartRecord['state']['status']> = ['reviewing', 'correction_required'];
+
+const checkBinding = (
+  record: StartRecord,
+  request: BoundStatusRequest,
+  phaseRevision: string | undefined,
+): StatusWire | undefined => {
   const context = { target: record.state.target, lineage: record.state.lineage, revision: record.revision };
-  if (request.revision !== undefined && request.revision !== record.revision) {
+  if (request.revision !== undefined && request.revision !== record.revision && request.revision !== phaseRevision) {
     return toStatusStopWire('revision_stale', context);
   }
   if (request.target === undefined) {
@@ -36,5 +43,11 @@ export const boundStatus = async (ports: ReviewStartPorts, request: BoundStatusR
   if (record === undefined) {
     return toStatusStopWire('lineage_unknown', { lineage: request.lineage });
   }
-  return checkBinding(record, request) ?? routeBoundState(record);
+  const plan = COLLECTING_STATUSES.includes(record.state.status)
+    ? await ports.collect.plan(request.lineage)
+    : undefined;
+  return (
+    checkBinding(record, request, plan?.revision) ??
+    (plan === undefined ? routeBoundState(record) : routeCollectPlan(record, plan))
+  );
 };

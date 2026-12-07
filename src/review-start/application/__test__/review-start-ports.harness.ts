@@ -1,3 +1,4 @@
+import type { CollectPlanView } from '#review-start/application/ports/collect-planner.port.ts';
 import type { ConsentComposeInput, ConsentPrompt } from '#review-start/application/ports/consent-composer.port.ts';
 import type { ReviewStartPorts } from '#review-start/application/ports/review-start-ports.port.ts';
 import type {
@@ -102,5 +103,6 @@ export const createReviewStartPortsMock = () =>
     budget: {
       check: vi.fn(async (_target: ReviewedTarget): Promise<StartBudgetDecision> => ({ kind: 'within' })),
     },
+    collect: { plan: vi.fn(async (_lineage: string): Promise<CollectPlanView | undefined> => undefined) },
     tokens: { next: vi.fn((): string => TOKEN) },
   }) satisfies ReviewStartPorts;

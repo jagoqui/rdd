@@ -1,0 +1,1 @@
+export const ROLE_CAPTURE_TIMEOUT_MS = 600_000;

@@ -14,6 +14,8 @@ import type {
   FrozenReviewer,
   RecordCorrection,
 } from '#review-capture/domain/capture-record/capture-record.model.ts';
+import { planRequestHash } from '#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts';
+import { MAX_VALIDATOR_ATTEMPTS } from '#review-capture/domain/reduction/settle-validation/settle-validation.constants.ts';
 import type { ValidationOutcome } from '#review-capture/domain/reduction/settle-validation/settle-validation.model.ts';
 import { settleValidation } from '#review-capture/domain/reduction/settle-validation/settle-validation.ts';
 import { admitValidatorResult } from '#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts';
@@ -36,7 +38,8 @@ const bindingOf = (record: CaptureRecord, request: ValidationCaptureRequest): Bi
   const proposedLines = record.capture.correction?.proposedLines;
   return record.status === 'correction_required' &&
     record.phaseRevision === request.phaseRevision &&
-    proposedLines !== undefined
+    proposedLines !== undefined &&
+    planRequestHash(record) === request.requestHash
     ? { kind: 'bound', proposedLines }
     : { kind: 'refused', reason: 'capture_binding_mismatch' };
 };
@@ -132,6 +135,9 @@ export const captureValidation = async (
   const binding = bindingOf(record, request);
   if (binding.kind === 'refused') {
     return binding;
+  }
+  if (record.capture.validatorAttempts.length >= MAX_VALIDATOR_ATTEMPTS) {
+    return { kind: 'refused', reason: 'validator_attempts_exhausted' };
   }
   if (record.reviewer === undefined) {
     return { kind: 'refused', reason: 'reviewer_unavailable' };

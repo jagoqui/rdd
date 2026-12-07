@@ -19,6 +19,7 @@ import { admitValidatorResult } from '#review-capture/domain/validator/admit-val
 vi.mock('#review-capture/application/capture/capture-validation/commit-validation/commit-validation.ts');
 vi.mock('#review-capture/application/capture/prepare-validator-prompt/prepare-validator-prompt.ts');
 vi.mock('#review-capture/application/correction/settle-correction/settle-correction.ts');
+vi.mock('#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts');
 vi.mock('#review-capture/domain/reduction/settle-validation/settle-validation.ts');
 vi.mock('#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts');
 

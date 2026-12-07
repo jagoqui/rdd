@@ -13,12 +13,14 @@ import {
 } from '#review-capture/application/capture/capture-validation/__test__/capture-validation.fixture.ts';
 import { captureValidation } from '#review-capture/application/capture/capture-validation/capture-validation.ts';
 import { createCaptureRecord } from '#review-capture/domain/capture-record/capture-record.mock.ts';
+import { planRequestHash } from '#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts';
 import { settleValidation } from '#review-capture/domain/reduction/settle-validation/settle-validation.ts';
 import { admitValidatorResult } from '#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts';
 
 vi.mock('#review-capture/application/capture/capture-validation/commit-validation/commit-validation.ts');
 vi.mock('#review-capture/application/capture/prepare-validator-prompt/prepare-validator-prompt.ts');
 vi.mock('#review-capture/application/correction/settle-correction/settle-correction.ts');
+vi.mock('#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts');
 vi.mock('#review-capture/domain/reduction/settle-validation/settle-validation.ts');
 vi.mock('#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts');
 
@@ -67,6 +69,14 @@ describe('captureValidation commit step', () => {
     await captureValidation(ports, request);
 
     expect(stepOf()(fresh)).toEqual({ kind: 'refused', reason: 'capture_binding_mismatch' });
+    expect(settleValidation).not.toHaveBeenCalled();
+  });
+
+  it('refuses when the request hash no longer matches the fresh record', async () => {
+    await captureValidation(ports, request);
+    vi.mocked(planRequestHash).mockReturnValue('sha256:changed');
+
+    expect(stepOf()(record)).toEqual({ kind: 'refused', reason: 'capture_binding_mismatch' });
     expect(settleValidation).not.toHaveBeenCalled();
   });
 });

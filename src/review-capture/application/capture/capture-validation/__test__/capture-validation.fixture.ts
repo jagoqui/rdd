@@ -10,6 +10,7 @@ import {
   createTarget,
 } from '#review-capture/domain/candidate-context/candidate-context.mock.ts';
 import { createCaptureRecord } from '#review-capture/domain/capture-record/capture-record.mock.ts';
+import { planRequestHash } from '#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts';
 import { createValidatorRequest } from '#review-capture/domain/validator/__test__/validator.fixture.ts';
 import { admitValidatorResult } from '#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts';
 
@@ -70,6 +71,7 @@ export const ports = {
 };
 
 export const primeHappyPath = (): void => {
+  vi.mocked(planRequestHash).mockReturnValue(request.requestHash);
   ports.store.read.mockResolvedValue(record);
   ports.contexts.read.mockResolvedValue({ kind: 'ready', context: originalContext });
   ports.runner.run.mockResolvedValue({ kind: 'completed', content: 'RAW' });

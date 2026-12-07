@@ -448,6 +448,7 @@ RDD se puede activar o desactivar a nivel global y por workspace, con las variab
 - **RF-A2 (P0)** `review_due` en este orden: `already_reviewed`, luego `high_risk` (verdadero), luego `under_budget` (medium) y por último `passive`. Si es verdadero, devuelve `next_transition` hacia el STATUS de preflight.
 - **RF-A3 (P0)** `--escalate-item` (número 1–6 o su ID: `irreversible_data`, `security`, `consumed_contract`, `concurrency`, `delivery_environment`, `untested_regression`) con un `--escalate-reason` de una línea y como máximo 500 bytes. Solo sube el nivel y queda congelado en la autoridad con número e ID. La lista se publica como enumeración en `rdd://schemas/` y en el contrato; agregar un ítem es una versión nueva del esquema y los números nunca cambian de significado ([Q35](discovery/questions-log.md#q35)).
 - **RF-A4 (P0)** `--base-ref` + `--committed-only` sobre el límite revisado, con avance del límite tras el reconocimiento.
+  - Decisión: el límite solo emite las paradas `acknowledged_predecessor_passive_delta` y `acknowledged_boundary_reaches_head`; el rango explícito de `--base-ref` no se avanza, la ventana es de 64 commits en primer padre y cualquier fallo de git o de hechos deja la oferta intacta (fail open).
 
 ### RF-S · STATUS y START
 

@@ -1,6 +1,11 @@
 import type { ReviewStartPorts } from '#review-start/application/ports/review-start-ports.port.ts';
-import type { StartAssessmentInput } from '#review-start/application/ports/start-assessor.port.ts';
 import type {
+  StartAssessment,
+  StartAssessmentInput,
+  StartSuppression,
+} from '#review-start/application/ports/start-assessor.port.ts';
+import type {
+  BoundaryStopCode,
   CandidateRequest,
   PreparedCandidate,
 } from '#review-start/application/prepare-candidate/prepare-candidate.model.ts';
@@ -25,6 +30,23 @@ const lensInput = (risk: ReviewTier, request: CandidateRequest): SelectLensesInp
   ...(request.lensesReason === undefined ? {} : { lensesReason: request.lensesReason }),
 });
 
+const boundaryStopCode = (suppression: StartSuppression): BoundaryStopCode =>
+  suppression === 'passive_delta' ? 'acknowledged_predecessor_passive_delta' : 'acknowledged_boundary_reaches_head';
+
+// A lineage already holding this exact START is live authority: the boundary stop only withholds a fresh offer.
+const boundaryStop = async (
+  ports: Pick<ReviewStartPorts, 'records' | 'worktree'>,
+  { suppression, candidate }: StartAssessment,
+): Promise<PreparedCandidate | undefined> => {
+  if (suppression === undefined) {
+    return undefined;
+  }
+  const lineage = ports.records.lineageFor({ worktree: ports.worktree, targetIdentity: candidate.identity });
+  return (await ports.records.read(lineage)) === undefined
+    ? { kind: 'boundary_stop', code: boundaryStopCode(suppression), target: candidate }
+    : undefined;
+};
+
 const checkEvidence = (token: string, candidate: ReviewedTarget): PreparedCandidate | undefined => {
   const parsed = parseTargetEvidence(token);
   if (parsed.kind === 'invalid') {
@@ -36,7 +58,7 @@ const checkEvidence = (token: string, candidate: ReviewedTarget): PreparedCandid
 };
 
 export const prepareCandidate = async (
-  ports: Pick<ReviewStartPorts, 'assessor'>,
+  ports: Pick<ReviewStartPorts, 'assessor' | 'records' | 'worktree'>,
   request: CandidateRequest,
 ): Promise<PreparedCandidate> => {
   const outcome = await ports.assessor.assess(assessInput(request));
@@ -51,6 +73,10 @@ export const prepareCandidate = async (
   }
   if (assessment.consumed) {
     return { kind: 'consumed', target: assessment.candidate };
+  }
+  const stop = await boundaryStop(ports, assessment);
+  if (stop !== undefined) {
+    return stop;
   }
   const selection = selectLenses(lensInput(assessment.risk, request));
   if (selection.kind === 'invalid') {

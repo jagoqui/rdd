@@ -56,6 +56,7 @@ const createStartAssessor = (assessment: Awaited<ReturnType<typeof createAssessm
         changedLines: assessed.changedLines,
         candidate: resolution.candidate,
         consumed: assessed.candidate.consumed,
+        ...(outcome.suppression === undefined ? {} : { suppression: outcome.suppression }),
         ...(assessed.escalation === undefined
           ? {}
           : {

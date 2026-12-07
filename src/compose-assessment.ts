@@ -6,18 +6,34 @@ import type { CandidateRequest, CandidateResolution } from '#assessment/applicat
 import { listChangedEntries } from '#assessment/application/read-candidate-changes/list-changed-entries/list-changed-entries.ts';
 import { createTerminalConsumptionStore } from '#assessment/infrastructure/terminal-consumption-store/terminal-consumption-store.adapter.ts';
 import { createTreeObjectReader } from '#assessment/infrastructure/tree-object-reader/tree-object-reader.adapter.ts';
+import { baseDiffIdentity, createBoundaryHistory } from '#compose-boundary-history.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import { DEFAULT_NAMESPACE } from '#snapshot/application/freeze-current-changes/freeze-current-changes.constants.ts';
 import { freezeCurrentChanges } from '#snapshot/application/freeze-current-changes/freeze-current-changes.use-case.ts';
+import type { ObjectDatabase } from '#snapshot/application/ports/object-database.port.ts';
 import { readCommitTree } from '#snapshot/application/read-commit-tree/read-commit-tree.ts';
 import { resolveHeadCommit } from '#snapshot/application/resolve-head-commit/resolve-head-commit.ts';
-import { BASE_DIFF_KIND } from '#snapshot/domain/identity/identity.constants.ts';
-import { pathsDigest } from '#snapshot/domain/identity/paths-digest/paths-digest.ts';
-import { snapshotIdentity } from '#snapshot/domain/identity/snapshot-identity/snapshot-identity.ts';
 import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
 
 const FULL_OBJECT_ID = /^[0-9a-f]{40}$/u;
 const REF_PREFIXES = ['', 'refs/heads/', 'refs/tags/', 'refs/remotes/'];
+
+const resolveBaseCommit = async (
+  objects: Pick<ObjectDatabase, 'resolveRef'>,
+  commonDir: string,
+  baseRef: string,
+): Promise<string | undefined> => {
+  if (FULL_OBJECT_ID.test(baseRef)) {
+    return baseRef;
+  }
+  for (const prefix of REF_PREFIXES) {
+    const found = await objects.resolveRef(commonDir, `${prefix}${baseRef}`);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+};
 
 export const canonicalWorktreePath = (worktree: string): Promise<string> => realpath(worktree).catch(() => worktree);
 
@@ -30,21 +46,8 @@ export const createAssessmentPorts = async (fs: RepositoryFs, requestedWorktree:
 
   const reader = createTreeObjectReader(objects);
 
-  const resolveBaseCommit = async (baseRef: string): Promise<string | undefined> => {
-    if (FULL_OBJECT_ID.test(baseRef)) {
-      return baseRef;
-    }
-    for (const prefix of REF_PREFIXES) {
-      const found = await objects.resolveRef(layout.commonDir, `${prefix}${baseRef}`);
-      if (found !== undefined) {
-        return found;
-      }
-    }
-    return undefined;
-  };
-
   const resolveBaseDiff = async (baseRef: string, committedOnly: boolean): Promise<CandidateResolution> => {
-    const baseCommit = await resolveBaseCommit(baseRef);
+    const baseCommit = await resolveBaseCommit(objects, layout.commonDir, baseRef);
     const headCommit = await resolveHeadCommit(fs, objects, layout.gitDir, layout.commonDir);
     if (baseCommit === undefined || headCommit === undefined) {
       return { kind: 'refused', reason: 'base_ref_unresolvable' };
@@ -55,12 +58,10 @@ export const createAssessmentPorts = async (fs: RepositoryFs, requestedWorktree:
     }
     const baseTree = await readCommitTree(objects, baseCommit);
     const changed = await listChangedEntries(reader, baseTree, candidateTree, '');
-    const changedPathsDigest = pathsDigest(changed.map(({ path }) => path));
-    const identity = snapshotIdentity({
-      kind: BASE_DIFF_KIND,
+    const { identity, pathsDigest } = baseDiffIdentity({
       baseTree,
       candidateTree,
-      pathsDigest: changedPathsDigest,
+      paths: changed.map(({ path }) => path),
     });
     return {
       kind: 'resolved',
@@ -70,10 +71,16 @@ export const createAssessmentPorts = async (fs: RepositoryFs, requestedWorktree:
         baseTree,
         candidateTree,
         identity,
-        pathsDigest: changedPathsDigest,
+        pathsDigest,
       },
     };
   };
+
+  const consumption = createTerminalConsumptionStore({
+    fs,
+    reviewTransactionsDir: join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions'),
+    repositoryRoot: layout.worktree,
+  });
 
   return {
     candidates: {
@@ -94,10 +101,13 @@ export const createAssessmentPorts = async (fs: RepositoryFs, requestedWorktree:
         };
       },
     },
-    consumption: createTerminalConsumptionStore({
+    consumption,
+    history: createBoundaryHistory({
       fs,
-      reviewTransactionsDir: join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions'),
-      repositoryRoot: layout.worktree,
+      objects,
+      gitDir: layout.gitDir,
+      commonDir: layout.commonDir,
+      consumption,
     }),
     objects: reader,
   };

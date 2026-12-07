@@ -14,6 +14,8 @@ export interface StartAssessmentInput {
   readonly agent?: string;
 }
 
+export type StartSuppression = 'boundary_reaches_head' | 'passive_delta';
+
 export interface StartAssessment {
   readonly risk: ReviewTier;
   readonly reasons: ReadonlyArray<RiskReasonView>;
@@ -21,6 +23,8 @@ export interface StartAssessment {
   readonly changedLines: number;
   readonly candidate: ReviewedTarget;
   readonly consumed: boolean;
+  // Set when the candidate only extends an acknowledged boundary (RF-A4); `consumed` stays the exact burn.
+  readonly suppression?: StartSuppression;
   readonly escalation?: EscalationView;
 }
 

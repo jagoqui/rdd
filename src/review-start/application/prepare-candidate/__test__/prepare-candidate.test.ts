@@ -1,6 +1,8 @@
 import {
   createAssessment,
   createReviewStartPortsMock,
+  IDENTITY,
+  LINEAGE,
 } from '#review-start/application/__test__/review-start-ports.harness.ts';
 import { prepareCandidate } from '#review-start/application/prepare-candidate/prepare-candidate.ts';
 import { selectLenses } from '#review-start/domain/lens-selection/select-lenses/select-lenses.ts';
@@ -110,5 +112,67 @@ describe('prepareCandidate: refusals and stale targets', () => {
       kind: 'refused',
       reason: 'lens_unknown',
     });
+  });
+});
+
+describe('prepareCandidate: acknowledged boundary', () => {
+  beforeEach(() => {
+    vi.mocked(selectLenses).mockReturnValue({ kind: 'selected', lenses: ['reliability'] });
+  });
+
+  const setUp = (suppression: 'passive_delta' | 'boundary_reaches_head', live: boolean) => {
+    const ports = createReviewStartPortsMock();
+    const assessment = createAssessment({ suppression });
+    ports.assessor.assess.mockResolvedValue({ kind: 'assessed', assessment });
+    if (!live) {
+      ports.records.read.mockResolvedValue(undefined);
+    }
+    return { ports, assessment };
+  };
+
+  it.each([
+    ['passive_delta', 'acknowledged_predecessor_passive_delta'],
+    ['boundary_reaches_head', 'acknowledged_boundary_reaches_head'],
+  ] as const)('stops a %s candidate that holds no live lineage with %s', async (suppression, code) => {
+    const { ports, assessment } = setUp(suppression, false);
+
+    await expect(prepareCandidate(ports, {})).resolves.toEqual({
+      kind: 'boundary_stop',
+      code,
+      target: assessment.candidate,
+    });
+    expect(ports.records.lineageFor).toHaveBeenCalledWith({ worktree: '/repo', targetIdentity: IDENTITY });
+    expect(ports.records.read).toHaveBeenCalledWith(LINEAGE);
+    expect(selectLenses).not.toHaveBeenCalled();
+  });
+
+  it.each(['passive_delta', 'boundary_reaches_head'] as const)(
+    'lets a live lineage for the same worktree and target win over a %s stop',
+    async (suppression) => {
+      const { ports, assessment } = setUp(suppression, true);
+
+      await expect(prepareCandidate(ports, {})).resolves.toEqual({
+        kind: 'ready',
+        assessment,
+        choice: { lenses: ['reliability'] },
+      });
+    },
+  );
+
+  it('keeps the exact consumed stop ahead of a suppression and never reads the lineage for it', async () => {
+    const { ports } = setUp('passive_delta', false);
+    const consumed = createAssessment({ consumed: true, suppression: 'passive_delta' });
+    ports.assessor.assess.mockResolvedValue({ kind: 'assessed', assessment: consumed });
+
+    await expect(prepareCandidate(ports, {})).resolves.toEqual({ kind: 'consumed', target: consumed.candidate });
+    expect(ports.records.read).not.toHaveBeenCalled();
+  });
+
+  it('does not read the lineage of a candidate without suppression', async () => {
+    const ports = createReviewStartPortsMock();
+
+    await prepareCandidate(ports, {});
+
+    expect(ports.records.read).not.toHaveBeenCalled();
   });
 });

@@ -101,6 +101,9 @@ export const startReview = async (ports: ReviewStartPorts, request: StartReviewR
   if (prepared.kind === 'consumed') {
     return toStartStopWire('target_already_acknowledged', { target: prepared.target });
   }
+  if (prepared.kind === 'boundary_stop') {
+    return toStartStopWire(prepared.code, { target: prepared.target });
+  }
   const { risk } = prepared.assessment;
   return risk === 'passive'
     ? persistStart(ports, request, prepared, {

@@ -4,6 +4,7 @@ import type {
   AssessRequest,
 } from '#assessment/application/assess-candidate/assess-candidate.model.ts';
 import { classifyChanges } from '#assessment/application/assess-candidate/classify-changes/classify-changes.ts';
+import { judgeAcknowledgedBoundary } from '#assessment/application/judge-acknowledged-boundary/judge-acknowledged-boundary.ts';
 import { readCandidateChanges } from '#assessment/application/read-candidate-changes/read-candidate-changes.ts';
 import { applyEscalation } from '#assessment/domain/assessment/apply-escalation/apply-escalation.ts';
 import { decideReviewDue } from '#assessment/domain/assessment/decide-review-due/decide-review-due.ts';
@@ -28,6 +29,9 @@ export const assessCandidate = async (ports: AssessPorts, request: AssessRequest
     return { outcome: 'refused', reason: 'no_pending_changes' };
   }
   const consumed = await ports.consumption.isConsumed(candidate.identity);
+  const suppression = consumed
+    ? undefined
+    : await judgeAcknowledgedBoundary(ports, { candidate, committedOnly: request.committedOnly ?? false });
   const { risk, reasons, escalation: applied } = applyEscalation(await classifyChanges(changes), escalation);
   const assessment = {
     risk,
@@ -39,12 +43,13 @@ export const assessCandidate = async (ports: AssessPorts, request: AssessRequest
       ...(candidate.baseRef === undefined ? {} : { baseRef: candidate.baseRef }),
       consumed,
     },
-    ...decideReviewDue(consumed, risk),
+    // Like the reference, a passive delta after an acknowledged boundary is already reviewed; `consumed` stays exact.
+    ...decideReviewDue(consumed || suppression === 'passive_delta', risk),
     ...(applied === undefined ? {} : { escalation: applied }),
   };
   const wire = toAssessmentWire(assessment, {
     ...(request.agent === undefined ? {} : { agent: request.agent }),
     ...(candidate.baseRef === undefined ? {} : { baseRef: candidate.baseRef }),
   });
-  return { outcome: 'assessed', assessment, wire };
+  return { outcome: 'assessed', assessment, wire, ...(suppression === undefined ? {} : { suppression }) };
 };

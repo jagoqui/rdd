@@ -186,6 +186,8 @@
         "src/review-command/domain/failure-envelope/**",
         "src/review-capture/domain/capture-wire/**",
         "src/review-capabilities/**",
+        "src/__test__/compose-verb*",
+        "src/compose-verb*",
         "src/review-command/application/run-review-command/__test__/*.test.ts",
         "src/review-acknowledge/application/**/__test__/*.test.ts",
         "src/review-invalidate/application/**/__test__/*.test.ts",

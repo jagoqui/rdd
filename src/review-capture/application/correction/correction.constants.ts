@@ -1,0 +1,1 @@
+export const FIX_DIFF_BASE_MISMATCH_REASON = 'fix_diff_base_is_not_the_current_candidate';

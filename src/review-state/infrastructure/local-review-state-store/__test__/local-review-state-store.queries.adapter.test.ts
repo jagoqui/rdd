@@ -1,4 +1,5 @@
 import { sameBinding } from '#review-state/domain/review-state/same-binding/same-binding.ts';
+import { sameFrozenReviewer } from '#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts';
 import { ReviewStateCorrupt } from '#review-state/domain/review-state-corrupt/review-state-corrupt.error.ts';
 import { ReviewStateImmutable } from '#review-state/domain/review-state-immutable/review-state-immutable.error.ts';
 import {
@@ -19,6 +20,7 @@ vi.mock('#review-state/domain/review-state/create-record/create-record.ts');
 vi.mock('#review-state/domain/review-state/decode-record/decode-record.ts');
 vi.mock('#review-state/domain/review-state/encode-record/encode-record.ts');
 vi.mock('#review-state/domain/review-state/same-binding/same-binding.ts');
+vi.mock('#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts');
 
 describe('local review state store: read', () => {
   beforeEach(mockSiblings);
@@ -109,6 +111,17 @@ describe('local review state store: replace', () => {
 
     await expect(target.replace('review-none', 'sha256:x', next)).resolves.toEqual({ kind: 'missing' });
     await expect(target.replace('../x', 'sha256:x', next)).resolves.toEqual({ kind: 'missing' });
+  });
+
+  it('refuses to change or drop the frozen reviewer backend, which the binding comparison ignores', async () => {
+    const { fs, store: target } = store([current]);
+    vi.mocked(sameFrozenReviewer).mockReturnValue(false);
+
+    await expect(target.replace(current.state.lineage, 'sha256:current', next)).rejects.toBeInstanceOf(
+      ReviewStateImmutable,
+    );
+    expect(sameFrozenReviewer).toHaveBeenCalledWith(current.state, next);
+    expect(fs.writeFileAtomic).not.toHaveBeenCalled();
   });
 
   it.each([

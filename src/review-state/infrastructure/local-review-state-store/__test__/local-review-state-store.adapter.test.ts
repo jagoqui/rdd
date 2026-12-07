@@ -24,6 +24,7 @@ vi.mock('#review-state/domain/review-state/create-record/create-record.ts');
 vi.mock('#review-state/domain/review-state/decode-record/decode-record.ts');
 vi.mock('#review-state/domain/review-state/encode-record/encode-record.ts');
 vi.mock('#review-state/domain/review-state/same-binding/same-binding.ts');
+vi.mock('#review-state/domain/review-state/same-frozen-reviewer/same-frozen-reviewer.ts');
 
 describe('local review state store: createOrReplayStart', () => {
   beforeEach(mockSiblings);

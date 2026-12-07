@@ -102,7 +102,8 @@ describe('rdd.review-status/v1 contract: rejected answers', () => {
     ],
     ['a refusal with a stop reason', { ...toStatusRefusedWire('no_pending_changes'), reason_code: 'rdd_disabled' }],
     ['a refusal carrying a target', { ...toStatusRefusedWire('no_pending_changes'), target: fresh.target }],
-    ['an unknown action', { ...fresh, action: 'collect' }],
+    ['an unknown action', { ...fresh, action: 'resolve' }],
+    ['a collect without its inputs', { ...fresh, action: 'collect' }],
     ['a malformed target identity', { ...fresh, target: { kind: 'current-changes', identity: 'sha1:x' } }],
     [
       'an operation outside START and acknowledgement',

@@ -6,12 +6,14 @@ import type {
   StartAssessmentOutcome,
 } from '#review-start/application/ports/start-assessor.port.ts';
 import type { StartBackendDecision } from '#review-start/application/ports/start-backend-gate.port.ts';
+import type { StartBudgetDecision } from '#review-start/application/ports/start-budget-gate.port.ts';
 import type { StartModeDecision, StartModeOperation } from '#review-start/application/ports/start-mode-gate.port.ts';
 import type {
   StartRecordOutcome,
   StartRecordRequest,
 } from '#review-start/application/ports/start-record-store.port.ts';
 import type {
+  ReviewedTarget,
   StartRecord,
   StartRecordState,
   StartReviewerBackend,
@@ -96,6 +98,9 @@ export const createReviewStartPortsMock = () =>
     },
     backend: {
       resolve: vi.fn(async (): Promise<StartBackendDecision> => ({ kind: 'ready', backend: createReviewerBackend() })),
+    },
+    budget: {
+      check: vi.fn(async (_target: ReviewedTarget): Promise<StartBudgetDecision> => ({ kind: 'within' })),
     },
     tokens: { next: vi.fn((): string => TOKEN) },
   }) satisfies ReviewStartPorts;

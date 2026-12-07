@@ -61,6 +61,12 @@ const startWithConsent = async (
   if (backend.kind === 'unavailable') {
     return toStartStopWire('reviewer_backend_unavailable', { target: assessment.candidate, reason: backend.reason });
   }
+  const budget = await ports.budget.check(assessment.candidate);
+  if (budget.kind !== 'within') {
+    return toStartStopWire(budget.kind === 'over_budget' ? 'lens_context_budget_exceeded' : 'native_stop_required', {
+      target: assessment.candidate,
+    });
+  }
   if (request.consent === 'granted') {
     return persistStart(ports, request, ready, { status: 'reviewing', consentChannel: 'relay' }, backend.backend);
   }

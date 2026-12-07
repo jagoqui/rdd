@@ -2,10 +2,12 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
+import type { ReviewPortsOptions } from '#compose.model.ts';
 import { canonicalWorktreePath, createAssessmentPorts } from '#compose-assessment.ts';
 import { createStartBudgetGate } from '#compose-budget-gate.ts';
 import { createCaptureRecordStore } from '#compose-capture-store.ts';
 import { createCollectPlanner } from '#compose-collect-planner.ts';
+import { createStateStore } from '#compose-state-store.ts';
 import { buildConsentEnvelope } from '#consent/domain/consent-envelope/build-consent-envelope/build-consent-envelope.ts';
 import { normalizeConsentLocale } from '#consent/domain/consent-locale/normalize-consent-locale/normalize-consent-locale.ts';
 import { authorizeModeOperation } from '#mode/application/authorize-mode-operation/authorize-mode-operation.use-case.ts';
@@ -23,27 +25,13 @@ import type { StartRecordStore } from '#review-start/application/ports/start-rec
 import type { TokenSource } from '#review-start/application/ports/token-source.port.ts';
 import type { ReviewStateStore } from '#review-state/application/ports/review-state-store.port.ts';
 import { lineageIdFor } from '#review-state/domain/lineage-id/lineage-id-for/lineage-id-for.ts';
-import { createFileStoreLock } from '#review-state/infrastructure/file-store-lock/file-store-lock.adapter.ts';
-import { createLocalReviewStateStore } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.adapter.ts';
 import { resolveConfiguredBackend } from '#reviewer-backend/application/resolve-configured-backend/resolve-configured-backend.use-case.ts';
 import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
 import { createLocalReviewerSettingsSource } from '#reviewer-backend/infrastructure/local-reviewer-settings-source/local-reviewer-settings-source.adapter.ts';
-import type { Clock } from '#shared/application/ports/clock.port.ts';
-import type { ExclusiveFileWriter } from '#shared/application/ports/exclusive-file-writer.port.ts';
-import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import { DEFAULT_NAMESPACE } from '#snapshot/application/freeze-current-changes/freeze-current-changes.constants.ts';
 import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
 
 const ACKNOWLEDGEMENT_TOKEN_BYTES = 32;
-
-interface ReviewPortsOptions {
-  readonly fs: RepositoryFs;
-  readonly writer: ExclusiveFileWriter;
-  readonly env: Readonly<Record<string, string | undefined>>;
-  readonly homeDir: string;
-  readonly worktree: string;
-  readonly clock: Clock;
-}
 
 const createStartAssessor = (assessment: Awaited<ReturnType<typeof createAssessmentPorts>>): StartAssessor => ({
   assess: async (input) => {
@@ -130,14 +118,6 @@ const createConsentComposer = (): ConsentComposer => ({
 const createTokenSource = (): TokenSource => ({
   next: () => randomBytes(ACKNOWLEDGEMENT_TOKEN_BYTES).toString('hex'),
 });
-
-const createStateStore = (options: ReviewPortsOptions, reviewTransactionsDir: string): ReviewStateStore =>
-  createLocalReviewStateStore({
-    fs: options.fs,
-    lock: createFileStoreLock({ lockPath: join(reviewTransactionsDir, 'v2', 'LOCK') }),
-    reviewTransactionsDir,
-    clock: options.clock,
-  });
 
 const createStartRecordStore = (store: ReviewStateStore): StartRecordStore => {
   return {

@@ -33,6 +33,21 @@ export interface EscalationView {
   readonly reason: string;
 }
 
+export interface StartReviewerRoleModel {
+  readonly model: string;
+  readonly reasoningEffort?: string;
+}
+
+export interface StartReviewerBackend {
+  readonly baseUrl: string;
+  readonly temperature: number;
+  readonly roles: {
+    readonly lens: StartReviewerRoleModel;
+    readonly refuter: StartReviewerRoleModel;
+    readonly validator: StartReviewerRoleModel;
+  };
+}
+
 export interface StartRecordState {
   readonly lineage: string;
   readonly status: RecordStatus;
@@ -42,6 +57,7 @@ export interface StartRecordState {
   readonly lenses: ReadonlyArray<ReviewLens>;
   readonly lensesReason?: string;
   readonly escalation?: EscalationView;
+  readonly reviewer?: StartReviewerBackend;
   readonly correctionBudget: number;
   readonly changedLines: number;
   readonly agent?: string;

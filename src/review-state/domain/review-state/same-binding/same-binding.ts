@@ -2,7 +2,13 @@ import { canonicalJson } from '#review-state/domain/review-state/canonical-json/
 import type { ReviewState } from '#review-state/domain/review-state/review-state.model.ts';
 
 const bindingKey = (state: ReviewState): string => {
-  const { status: _status, acknowledgementToken: _token, createdAt: _createdAt, ...binding } = state;
+  const {
+    status: _status,
+    acknowledgementToken: _token,
+    createdAt: _createdAt,
+    reviewer: _reviewer,
+    ...binding
+  } = state;
   return canonicalJson(binding);
 };
 

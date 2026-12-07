@@ -95,6 +95,7 @@ describe('startReview: passive candidates', () => {
     expect(ports.records.lineageFor).toHaveBeenCalledWith({ worktree: '/repo', targetIdentity: IDENTITY });
     expect(ports.records.createOrReplayStart).toHaveBeenCalledWith(frozen);
     expect(ports.consent.compose).not.toHaveBeenCalled();
+    expect(ports.backend.resolve).not.toHaveBeenCalled();
     expect(wire).toMatchObject({
       action: 'closed',
       state: 'approved',

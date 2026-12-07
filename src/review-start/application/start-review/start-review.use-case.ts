@@ -8,6 +8,7 @@ import type {
   StartReviewResult,
 } from '#review-start/application/start-review/start-review.model.ts';
 import { buildStartArguments } from '#review-start/domain/start-arguments/build-start-arguments/build-start-arguments.ts';
+import type { StartReviewerBackend } from '#review-start/domain/start-result/start-record.model.ts';
 import {
   toDeclinedWire,
   toStartedWire,
@@ -21,6 +22,7 @@ const persistStart = async (
   request: StartReviewRequest,
   { assessment, choice }: ReadyCandidate,
   closure: RecordClosure,
+  reviewer?: StartReviewerBackend,
 ): Promise<StartReviewResult> => {
   const lineage = ports.records.lineageFor({ worktree: ports.worktree, targetIdentity: assessment.candidate.identity });
   const outcome = await ports.records.createOrReplayStart(
@@ -31,6 +33,7 @@ const persistStart = async (
       choice,
       closure,
       ...(request.agent === undefined ? {} : { agent: request.agent }),
+      ...(reviewer === undefined ? {} : { reviewer }),
     }),
   );
   if (outcome.kind === 'occupied') {
@@ -54,8 +57,12 @@ const startWithConsent = async (
   if (request.consent === 'declined') {
     return toDeclinedWire({ risk, changedPaths: assessment.changedPaths, changedLines: assessment.changedLines });
   }
+  const backend = await ports.backend.resolve();
+  if (backend.kind === 'unavailable') {
+    return toStartStopWire('reviewer_backend_unavailable', { target: assessment.candidate, reason: backend.reason });
+  }
   if (request.consent === 'granted') {
-    return persistStart(ports, request, ready, { status: 'reviewing', consentChannel: 'relay' });
+    return persistStart(ports, request, ready, { status: 'reviewing', consentChannel: 'relay' }, backend.backend);
   }
   return ports.consent.compose({
     risk,

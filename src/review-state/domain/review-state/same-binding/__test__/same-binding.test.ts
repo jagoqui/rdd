@@ -23,6 +23,16 @@ describe('sameBinding', () => {
     expect(sameBinding(createReviewState(), next)).toBe(true);
   });
 
+  it('ignores the frozen reviewer backend, so a replay survives a configuration change', () => {
+    const reviewer = {
+      baseUrl: 'https://api.example.com/v1',
+      temperature: 0,
+      roles: { lens: { model: 'a' }, refuter: { model: 'a' }, validator: { model: 'a' } },
+    };
+
+    expect(sameBinding(createReviewState({ reviewer }), createReviewState())).toBe(true);
+  });
+
   it('strips the lifecycle fields before canonicalising', () => {
     sameBinding(createReviewState({ status: 'approved', acknowledgementToken: 'tok' }), createReviewState());
 

@@ -9,6 +9,7 @@ export const buildRecordRequest = ({
   choice,
   closure,
   agent,
+  reviewer,
 }: RecordRequestInput): StartRecordRequest => ({
   lineage,
   status: closure.status,
@@ -21,6 +22,7 @@ export const buildRecordRequest = ({
   correctionBudget: correctionBudget(assessment.changedLines),
   changedLines: assessment.changedLines,
   ...(agent === undefined ? {} : { agent }),
+  ...(reviewer === undefined ? {} : { reviewer }),
   consentChannel: closure.consentChannel,
   ...(closure.status === 'approved' ? { acknowledgementToken: closure.acknowledgementToken } : {}),
 });

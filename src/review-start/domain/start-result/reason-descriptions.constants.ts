@@ -9,6 +9,8 @@ export const STOP_DESCRIPTIONS: Readonly<Record<StopReasonCode, string>> = {
   lineage_unknown: 'No review record exists for this lineage.',
   revision_stale: 'The review record changed since this revision; query the status again.',
   target_mismatch: 'The target evidence does not match the target frozen by this review.',
+  reviewer_backend_unavailable:
+    'No reviewer backend is usable; configure the provider endpoint, the models and the credential, then ask again.',
   reviewer_capture_unavailable_until_t6: 'Capturing reviewer results is not available yet; the review stays open.',
   unsupported_state_until_t7: 'This review state has no continuation available yet.',
 };

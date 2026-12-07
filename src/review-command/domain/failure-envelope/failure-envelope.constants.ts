@@ -1,4 +1,8 @@
-import type { FailureCode, FailureEntry } from '#review-command/domain/failure-envelope/failure-envelope.model.ts';
+import type {
+  FailureCode,
+  FailureContinuation,
+  FailureEntry,
+} from '#review-command/domain/failure-envelope/failure-envelope.model.ts';
 
 export const FAILURE_SCHEMA_ID = 'rdd.review-integration.failure/v2';
 
@@ -129,6 +133,10 @@ export const FAILURE_CATALOG = {
   token_mismatch: { ...REJECTED, message: 'The acknowledgement token does not match' },
   not_pristine: { ...STOPPED, message: 'The review already captured results and cannot be invalidated' },
   authorization_mismatch: { ...REJECTED, message: 'The maintainer authorization does not match this lineage' },
+  managed_assets_outdated: {
+    ...STOPPED,
+    message: 'The contract digest is not the one this server publishes',
+  },
   internal_error: {
     phase: 'reconciliation',
     mutation_outcome: 'unknown',
@@ -139,6 +147,11 @@ export const FAILURE_CATALOG = {
     message: 'The server failed unexpectedly',
   },
 } as const satisfies Record<string, FailureEntry>;
+
+export const FAILURE_CONTINUATIONS: ReadonlyMap<FailureCode, FailureContinuation> = new Map<
+  FailureCode,
+  FailureContinuation
+>([['managed_assets_outdated', { operation: 'read_resource', uri: 'rdd://contract/orchestrator' }]]);
 
 export const THROWN_ERROR_CODES = [
   'review_state_corrupt',

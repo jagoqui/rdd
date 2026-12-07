@@ -54,6 +54,15 @@
       "enum": ["not_replayable", "exact_replay_safe", "status_required", "manual_action_required"]
     },
     "lineage_id": { "type": "string", "maxLength": 128, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "continuation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "uri"],
+      "properties": {
+        "operation": { "const": "read_resource" },
+        "uri": { "type": "string", "pattern": "^rdd://[a-z-]+/[A-Za-z0-9._%-]+$" }
+      }
+    },
     "required_inputs": {
       "type": "array",
       "uniqueItems": true,

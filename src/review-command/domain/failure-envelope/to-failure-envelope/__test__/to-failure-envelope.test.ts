@@ -87,3 +87,23 @@ describe('toFailureEnvelope', () => {
     });
   });
 });
+
+describe('toFailureEnvelope continuation', () => {
+  it('sends a stale contract digest back to the contract resource without mutating', () => {
+    const envelope = toFailureEnvelope({ operation: 'review.status', code: 'managed_assets_outdated' });
+
+    expect(validate(envelope), JSON.stringify(validate.errors)).toBe(true);
+    expect(envelope).toMatchObject({
+      phase: 'preflight',
+      mutation_outcome: 'not_started',
+      next_action: 'stop',
+      continuation: { operation: 'read_resource', uri: 'rdd://contract/orchestrator' },
+    });
+  });
+
+  it('adds no continuation to a code that has none', () => {
+    expect(toFailureEnvelope({ operation: 'review.status', code: 'internal_error' })).not.toHaveProperty(
+      'continuation',
+    );
+  });
+});

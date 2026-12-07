@@ -1,19 +1,27 @@
-import { CLI_NAME, HELP_TEXT } from '#server/presentation/cli/cli.constants.ts';
+import { CLI_NAME, HELP_TEXT, START_FAILURE_TEXT } from '#server/presentation/cli/cli.constants.ts';
+import { parseCliArgs } from '#server/presentation/cli/parse-cli-args/parse-cli-args.ts';
 import type { CliIo } from '#server/presentation/cli/run-cli/cli-io.model.ts';
 
-const VERSION_FLAGS: ReadonlySet<string> = new Set(['--version', '-v']);
-const HELP_FLAGS: ReadonlySet<string> = new Set(['--help', '-h']);
-
-export const runCli = (argv: ReadonlyArray<string>, io: CliIo): number => {
-  const [option] = argv;
-  if (option !== undefined && VERSION_FLAGS.has(option)) {
-    io.stdout(`${io.version}\n`);
-    return 0;
+// Stdout belongs to the protocol once the server runs, so every diagnostic goes to stderr and never carries error text.
+export const runCli = async (argv: ReadonlyArray<string>, io: CliIo): Promise<number> => {
+  const command = parseCliArgs(argv);
+  switch (command.kind) {
+    case 'version':
+      io.stdout(`${io.version}\n`);
+      return 0;
+    case 'help':
+      io.stdout(HELP_TEXT);
+      return 0;
+    case 'error':
+      io.stderr(`${CLI_NAME}: ${command.message}\n\n${HELP_TEXT}`);
+      return 1;
+    case 'serve':
+      try {
+        await io.serve(command.workspace ?? io.cwd());
+        return 0;
+      } catch {
+        io.stderr(START_FAILURE_TEXT);
+        return 1;
+      }
   }
-  if (option === undefined || HELP_FLAGS.has(option)) {
-    io.stdout(HELP_TEXT);
-    return 0;
-  }
-  io.stderr(`${CLI_NAME}: unknown option '${option}'\n\n${HELP_TEXT}`);
-  return 1;
 };

@@ -19,3 +19,5 @@ export const PROOF_REFS_KEY = 'proof_refs';
 
 export const REFUTER_RESULT_KEYS = [REFUTER_REQUEST_HASH_KEY, RESULTS_KEY];
 export const REFUTER_VERDICT_KEYS = [FINDING_ID_KEY, OUTCOME_KEY, PROOF_REFS_KEY];
+
+export const ADMITTED_RESULTS_KEY = 'results';

@@ -1,4 +1,8 @@
-import type { ManifestEntry, TreeEntry } from '#review-capture/domain/candidate-context/candidate-context.model.ts';
+import type {
+  CandidateContext,
+  ManifestEntry,
+  TreeEntry,
+} from '#review-capture/domain/candidate-context/candidate-context.model.ts';
 import type { CandidateTarget } from '#review-capture/domain/candidate-target/candidate-target.model.ts';
 
 export const createTreeEntry = (overrides: Partial<TreeEntry> = {}): TreeEntry => ({
@@ -29,3 +33,14 @@ export const createTarget = (overrides: Partial<CandidateTarget> = {}): Candidat
 });
 
 export const bytesOf = (text: string): Uint8Array => new TextEncoder().encode(text);
+
+export const createCandidateContext = (overrides: Partial<CandidateContext> = {}): CandidateContext => ({
+  subjectHash: `sha256:${'f'.repeat(64)}`,
+  manifest: [createManifestEntry()],
+  nameStatus: 'M\tsrc/a.ts\n',
+  numstat: '1\t1\tsrc/a.ts\n',
+  patch: '',
+  omittedPaths: [],
+  promptBytes: 10,
+  ...overrides,
+});

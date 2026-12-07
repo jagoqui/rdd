@@ -6,10 +6,15 @@ import {
 } from '#review-start/application/__test__/review-start-ports.harness.ts';
 import { boundStatus } from '#review-start/application/bound-status/bound-status.use-case.ts';
 import { routeBoundState } from '#review-start/application/route-bound-state/route-bound-state.ts';
-import { toStatusExecuteWire } from '#review-start/domain/start-result/to-status-wire/to-status-wire.ts';
+import { routeCollectPlan } from '#review-start/application/route-collect-plan/route-collect-plan.ts';
+import {
+  toStatusExecuteWire,
+  toStatusStopWire,
+} from '#review-start/domain/start-result/to-status-wire/to-status-wire.ts';
 import { formatTargetEvidence } from '#review-start/domain/target-evidence/format-target-evidence/format-target-evidence.ts';
 
 vi.mock('#review-start/application/route-bound-state/route-bound-state.ts');
+vi.mock('#review-start/application/route-collect-plan/route-collect-plan.ts');
 
 const routed = toStatusExecuteWire(
   createRecord().state.target,
@@ -114,5 +119,45 @@ describe('boundStatus with a lineage that has no record', () => {
 
     expect(wire).toMatchObject({ action: 'stop', reason_code: 'lineage_unknown' });
     expect(wire).not.toHaveProperty('lineage_id');
+  });
+});
+
+describe('boundStatus with a collect plan', () => {
+  beforeEach(() => {
+    vi.mocked(routeBoundState).mockReturnValue(routed);
+  });
+
+  it('routes a reviewing record through the collect plan bound to its phase revision', async () => {
+    const ports = createReviewStartPortsMock();
+    const plan = { kind: 'stop' as const, reason: 'unachievable_lens_slot' as const, revision: 'sha256:phase' };
+    const collected = toStatusStopWire('unachievable_lens_slot', { lineage: LINEAGE });
+    ports.collect.plan.mockResolvedValue(plan);
+    vi.mocked(routeCollectPlan).mockReturnValue(collected);
+
+    await expect(boundStatus(ports, { lineage: LINEAGE, revision: 'sha256:phase' })).resolves.toBe(collected);
+    expect(ports.collect.plan).toHaveBeenCalledWith(LINEAGE);
+    expect(routeCollectPlan).toHaveBeenCalledWith(createRecord(), plan);
+  });
+
+  it('still stops on a revision that is neither the record revision nor the phase revision', async () => {
+    const ports = createReviewStartPortsMock();
+    ports.collect.plan.mockResolvedValue({ kind: 'stop', reason: 'native_stop_required', revision: 'sha256:phase' });
+
+    await expect(boundStatus(ports, { lineage: LINEAGE, revision: 'sha256:other' })).resolves.toMatchObject({
+      reason_code: 'revision_stale',
+    });
+  });
+
+  it('falls back to the state router when the planner has nothing to offer', async () => {
+    await expect(boundStatus(createReviewStartPortsMock(), { lineage: LINEAGE })).resolves.toBe(routed);
+  });
+
+  it('never consults the planner for a record that is not collecting', async () => {
+    const ports = createReviewStartPortsMock();
+    ports.records.read.mockResolvedValue(createRecord({ status: 'approved' }));
+
+    await boundStatus(ports, { lineage: LINEAGE });
+
+    expect(ports.collect.plan).not.toHaveBeenCalled();
   });
 });

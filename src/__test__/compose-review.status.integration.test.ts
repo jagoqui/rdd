@@ -103,7 +103,7 @@ describe('START and STATUS over a real repository: stops', () => {
 });
 
 describe('bound STATUS over a real repository', () => {
-  it('stops on a reviewing record until the reviewer capture exists', async () => {
+  it('offers one capture input per selected lens on a reviewing record', async () => {
     const worktree = newRepository();
     changeSource(worktree);
     const created = await start(worktree, { consent: 'granted' });
@@ -113,9 +113,18 @@ describe('bound STATUS over a real repository', () => {
       target: argumentValue(created, 'target-evidence'),
     };
 
-    await expect(bound(worktree, binding)).resolves.toMatchObject({
-      action: 'stop',
-      reason_code: 'reviewer_capture_unavailable_until_t6',
+    const collected = await bound(worktree, binding);
+
+    expect(collected).toMatchObject({
+      action: 'collect',
+      reason_code: 'reviewer_results_required',
+      lineage_id: binding.lineage,
+      inputs: [{ role: 'lens', order: 0, operation: 'review.capture-result' }],
+    });
+    await expect(
+      bound(worktree, { ...binding, revision: String(Reflect.get(collected, 'revision')) }),
+    ).resolves.toMatchObject({
+      action: 'collect',
     });
     await expect(bound(worktree, { ...binding, revision: `sha256:${'0'.repeat(64)}` })).resolves.toMatchObject({
       reason_code: 'revision_stale',

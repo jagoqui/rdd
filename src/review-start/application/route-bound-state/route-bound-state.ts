@@ -6,7 +6,7 @@ import {
   toStatusStopWire,
 } from '#review-start/domain/start-result/to-status-wire/to-status-wire.ts';
 
-const REVIEWER_CAPTURE_PLACEHOLDER: StopReasonCode = 'reviewer_capture_unavailable_until_t6';
+const UNPLANNED_CAPTURE_STOP: StopReasonCode = 'native_stop_required';
 const UNSUPPORTED_STATE_PLACEHOLDER: StopReasonCode = 'unsupported_state_until_t7';
 
 export const routeBoundState = ({ revision, state }: StartRecord): StatusWire => {
@@ -24,7 +24,9 @@ export const routeBoundState = ({ revision, state }: StartRecord): StatusWire =>
     );
   }
   return toStatusStopWire(
-    state.status === 'reviewing' ? REVIEWER_CAPTURE_PLACEHOLDER : UNSUPPORTED_STATE_PLACEHOLDER,
+    state.status === 'reviewing' || state.status === 'correction_required'
+      ? UNPLANNED_CAPTURE_STOP
+      : UNSUPPORTED_STATE_PLACEHOLDER,
     context,
   );
 };

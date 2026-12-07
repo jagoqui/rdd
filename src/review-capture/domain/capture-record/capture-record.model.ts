@@ -54,6 +54,7 @@ export interface CaptureRecord {
   readonly capture: RecordCapture;
   readonly correctionBudget: number;
   readonly changedLines: number;
+  readonly agent?: string;
   readonly acknowledgementToken?: string;
 }
 

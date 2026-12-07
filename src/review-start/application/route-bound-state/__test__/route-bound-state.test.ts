@@ -34,17 +34,20 @@ describe('routeBoundState', () => {
     });
   });
 
-  it('stops on a reviewing record until the reviewer capture exists', () => {
-    expect(routeBoundState(createRecord())).toMatchObject({
-      action: 'stop',
-      reason_code: 'reviewer_capture_unavailable_until_t6',
-      lineage_id: LINEAGE,
-      revision: REVISION,
-      target: { identity: IDENTITY },
-    });
-  });
+  it.each<RecordStatus>(['reviewing', 'correction_required'])(
+    'stops natively on a %s record that the collect planner could not plan',
+    (status) => {
+      expect(routeBoundState(createRecord({ status }))).toMatchObject({
+        action: 'stop',
+        reason_code: 'native_stop_required',
+        lineage_id: LINEAGE,
+        revision: REVISION,
+        target: { identity: IDENTITY },
+      });
+    },
+  );
 
-  it.each<RecordStatus>(['correction_required', 'validating', 'escalated', 'invalidated'])(
+  it.each<RecordStatus>(['validating', 'escalated', 'invalidated'])(
     'stops on the %s record until its steps exist',
     (status) => {
       expect(routeBoundState(createRecord({ status }))).toMatchObject({

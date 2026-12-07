@@ -1,6 +1,7 @@
 import {
   CANONICAL_LINEAGE,
   FAILURE_CATALOG,
+  FAILURE_CONTINUATIONS,
   FAILURE_CONTRACT_ID,
   FAILURE_SCHEMA_ID,
   MAX_LINEAGE_LENGTH,
@@ -20,6 +21,7 @@ const isCanonicalLineage = (lineage: string | undefined): lineage is string =>
 // The message is a fixed sentence: error messages carry paths and ids, so they never reach the caller.
 export const toFailureEnvelope = ({ operation, code, detail, lineage }: FailureRequest): FailureEnvelope => {
   const { message, ...entry } = FAILURE_CATALOG[code];
+  const continuation = FAILURE_CONTINUATIONS.get(code);
   return {
     schema: FAILURE_SCHEMA_ID,
     contract: FAILURE_CONTRACT_ID,
@@ -28,6 +30,7 @@ export const toFailureEnvelope = ({ operation, code, detail, lineage }: FailureR
     code,
     message: describe(message, detail),
     ...(isCanonicalLineage(lineage) ? { lineage_id: lineage } : {}),
+    ...(continuation === undefined ? {} : { continuation }),
     required_inputs: [],
   };
 };

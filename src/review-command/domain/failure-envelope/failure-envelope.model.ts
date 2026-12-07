@@ -41,6 +41,11 @@ export interface FailureEntry {
   readonly message: string;
 }
 
+export interface FailureContinuation {
+  readonly operation: 'read_resource';
+  readonly uri: string;
+}
+
 export interface FailureRequest {
   readonly operation: FailureOperation;
   readonly code: FailureCode;
@@ -62,4 +67,5 @@ export interface FailureEnvelope extends FailureEntry {
   readonly code: FailureCode;
   readonly required_inputs: ReadonlyArray<never>;
   readonly lineage_id?: string;
+  readonly continuation?: FailureContinuation;
 }

@@ -1,0 +1,1 @@
+export const MAX_UNACHIEVABLE_DETAIL_BYTES = 512;

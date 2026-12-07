@@ -2,7 +2,7 @@ export type ReviewTier = 'passive' | 'medium' | 'high';
 
 export type ReviewLens = 'risk' | 'resilience' | 'readability' | 'reliability';
 
-export type TargetKind = 'current-changes' | 'base-diff';
+export type TargetKind = 'current-changes' | 'base-diff' | 'fix-diff';
 
 export type RecordStatus =
   | 'reviewing'

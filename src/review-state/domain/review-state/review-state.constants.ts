@@ -12,7 +12,7 @@ export const REVIEW_STATUSES = [
   'invalidated',
 ] as const;
 export const ACTIVE_STATUSES = ['reviewing', 'correction_required', 'validating'] as const;
-export const TARGET_KINDS = ['current-changes', 'base-diff'] as const;
+export const TARGET_KINDS = ['current-changes', 'base-diff', 'fix-diff'] as const;
 export const REVIEW_TIERS = ['passive', 'medium', 'high'] as const;
 export const REVIEW_LENSES = ['risk', 'resilience', 'readability', 'reliability'] as const;
 export const CONSENT_CHANNELS = ['relay', 'none'] as const;

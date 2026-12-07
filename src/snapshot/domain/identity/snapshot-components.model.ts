@@ -1,4 +1,4 @@
-export type TargetKind = 'current-changes' | 'base-diff';
+export type TargetKind = 'current-changes' | 'base-diff' | 'fix-diff';
 
 export interface SnapshotComponents {
   readonly kind: TargetKind;

@@ -19,6 +19,12 @@ describe('parseTarget', () => {
     expect(parseTarget(target)).toEqual(target);
   });
 
+  it('accepts a fix-diff target, which a bounded correction freezes', () => {
+    const target = { ...valid, kind: 'fix-diff' };
+
+    expect(parseTarget(target)).toEqual(target);
+  });
+
   it('drops unknown members', () => {
     expect(parseTarget({ ...valid, extra: 1 })).toEqual(valid);
   });

@@ -182,12 +182,15 @@
         "src/review-start/domain/start-result/**",
         "src/review-acknowledge/domain/acknowledged-wire/**",
         "src/review-invalidate/domain/invalidated-wire/**",
+        "src/review-abandon/domain/abandoned-wire/**",
         "src/review-acknowledge/application/**/__test__/*.test.ts",
         "src/review-invalidate/application/**/__test__/*.test.ts",
+        "src/review-abandon/application/**/__test__/*.test.ts",
         "src/review-start/application/**/__test__/*.test.ts",
         "src/__test__/compose-review*",
         "src/__test__/compose-acknowledge*",
-        "src/__test__/compose-invalidate*"
+        "src/__test__/compose-invalidate*",
+        "src/__test__/compose-abandon*"
       ],
       "linter": {
         "rules": {

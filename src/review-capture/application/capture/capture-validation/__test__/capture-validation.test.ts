@@ -22,6 +22,7 @@ import { admitValidatorResult } from '#review-capture/domain/validator/admit-val
 vi.mock('#review-capture/application/capture/capture-validation/commit-validation/commit-validation.ts');
 vi.mock('#review-capture/application/capture/prepare-validator-prompt/prepare-validator-prompt.ts');
 vi.mock('#review-capture/application/correction/settle-correction/settle-correction.ts');
+vi.mock('#review-capture/domain/correction-plan/plan-request-hash/plan-request-hash.ts');
 vi.mock('#review-capture/domain/reduction/settle-validation/settle-validation.ts');
 vi.mock('#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts');
 
@@ -106,6 +107,36 @@ describe('captureValidation before the validator', () => {
       reason: 'capture_binding_mismatch',
     });
     expect(settleCorrection).not.toHaveBeenCalled();
+  });
+});
+
+describe('captureValidation request binding', () => {
+  beforeEach(primeHappyPath);
+
+  it('refuses a request hash that is not the one the server derives from the record', async () => {
+    await expect(captureValidation(ports, { ...request, requestHash: 'sha256:forged' })).resolves.toEqual({
+      kind: 'refused',
+      reason: 'capture_binding_mismatch',
+    });
+    expect(settleCorrection).not.toHaveBeenCalled();
+    expect(ports.runner.run).not.toHaveBeenCalled();
+  });
+
+  it('refuses once the three inconclusive attempts are spent, before any backend call', async () => {
+    ports.store.read.mockResolvedValue(
+      createCaptureRecord({
+        ...waiting,
+        reviewer,
+        capture: { ...planned, validatorAttempts: ['d1', 'd2', 'd3'] },
+      }),
+    );
+
+    await expect(captureValidation(ports, request)).resolves.toEqual({
+      kind: 'refused',
+      reason: 'validator_attempts_exhausted',
+    });
+    expect(settleCorrection).not.toHaveBeenCalled();
+    expect(ports.runner.run).not.toHaveBeenCalled();
   });
 
   it('refuses a record that froze no reviewer backend', async () => {

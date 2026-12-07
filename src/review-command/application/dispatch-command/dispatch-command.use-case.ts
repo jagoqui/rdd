@@ -10,5 +10,10 @@ export const dispatchCommand = async (
   if (parsed.kind === 'rejected') {
     return parsed;
   }
-  return { kind: 'completed', verb: parsed.verb, result: await handlers[parsed.verb]({ flags: parsed.flags }) };
+  const { verb, flags } = parsed;
+  try {
+    return { kind: 'completed', verb, result: await handlers[verb]({ flags }) };
+  } catch (error) {
+    return { kind: 'threw', verb, flags, error };
+  }
 };

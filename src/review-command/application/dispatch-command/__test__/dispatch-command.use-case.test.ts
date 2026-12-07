@@ -40,6 +40,24 @@ describe('dispatchCommand', () => {
     expect(calls).toEqual(['start:{"agent":"claude"}']);
   });
 
+  it('reports a handler that throws with the verb, the flags and the error', async () => {
+    const { handlers } = setup();
+    const boom = new Error('boom');
+    const throwing: VerbHandlers = {
+      ...handlers,
+      assess: async () => {
+        throw boom;
+      },
+    };
+
+    await expect(dispatchCommand(throwing, ['assess', '--base-ref=main'])).resolves.toEqual({
+      kind: 'threw',
+      verb: 'assess',
+      flags: { 'base-ref': 'main' },
+      error: boom,
+    });
+  });
+
   it('returns the rejection without calling any handler', async () => {
     const { handlers, calls } = setup();
 

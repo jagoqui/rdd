@@ -1,5 +1,6 @@
 import type {
   CAUSAL_DISPOSITIONS,
+  EVIDENCE_CLASSES,
   FINDING_SEVERITIES,
   INSPECTION_STATUSES,
 } from '#review-capture/domain/review-finding/review-finding.constants.ts';
@@ -27,3 +28,5 @@ export interface Inspection {
   readonly paths: ReadonlyArray<string>;
   readonly reason?: string;
 }
+
+export type EvidenceClass = (typeof EVIDENCE_CLASSES)[number];

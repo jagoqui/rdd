@@ -654,6 +654,8 @@ Regla ([Q19](discovery/questions-log.md#q19)): por defecto manda el código, por
 | C2 | `capabilities` de la referencia anuncia `review.repair` en `operations`; este servidor responde `verb_unsupported` a `repair` (P1/P2) | Divergencia intencional | `operations` solo lista lo que el servidor atiende; anunciar un verbo que luego rechaza engaña al cliente |
 | C3 | La referencia ofrece los verbos `inspect-candidate` y `lens-context` para que el agente lea el candidato y el contexto de cada lente | Diferido (divergencia intencional) | Los revisores corren en el servidor con el backend `llm-api`, así que ningún revisor del lado del anfitrión necesita esos verbos; se retoman si aparece uno |
 | C4 | RF-M3 dice que los verbos que mutan se niegan con `rdd_disabled`; el código de referencia no condiciona `acknowledge-approved` al interruptor, y `abandon` funciona con RDD apagado (F2) | Código | Condicionarlo dejaría sin salida una autoridad ya aprobada mientras `abandon` sigue disponible; se mantiene la paridad con la referencia |
+| C5 | `capabilities` de la referencia anuncia las proyecciones `staged` y `workspace`; este servidor solo atiende `workspace` (RF-S5 es P1) | Divergencia intencional | `projections` solo lista lo que el servidor atiende; anunciar una proyección que luego rechaza engaña al cliente |
+| C6 | `capabilities` de la referencia anuncia 16 ids de esquema que este servidor no emite ni sirve (`status/v5`, `operation/v2`, `repair/v2`, `receipt/v1`, entre otros); el `status` de este servidor responde `rdd.review-status/v1` | Divergencia intencional | `schemas` solo lista los ids que el verbo `schema` sirve; el comparador de contrato lo comprueba y lee la diferencia de la tabla de diferencias admitidas |
 
 ## Fuentes
 

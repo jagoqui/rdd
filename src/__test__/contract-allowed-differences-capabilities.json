@@ -1,0 +1,121 @@
+{
+  "groups": [
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "legacy-v1 compatibility and the CLI bootstrap command belong to the Go CLI; this server has no legacy mode and no --cwd",
+      "differences": ["compatibility.modes[] -legacy-v1", "missing bootstrap", "missing compatibility.legacy_window"]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "additive optional field of this server (reviewer_backends from the provider, consent_channel relay, elicitation or none)",
+      "differences": ["extra consent_channel", "extra reviewer_backends"]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "the feature catalogue of this server differs from the reference: legacy v1 read is absent, start_* features are added, some are unsupported",
+      "differences": [
+        "features.mandatory[].name -legacy_v1_target_scoped_read_only",
+        "features.optional[].name +start_agent_escalation",
+        "features.optional[].name +start_lens_selection",
+        "features.optional[].name +start_options_preflight",
+        "features.optional[].name +start_request_context",
+        "features.optional[].requires[] +risk_reasons",
+        "features.optional[].requires[] +start_agent_escalation",
+        "features.optional[].requires[] +start_options_preflight",
+        "features.optional[].supported +false"
+      ]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "Go build metadata has no Node equivalent; the server reports only the build id",
+      "differences": [
+        "missing build.go_version",
+        "missing build.module_version",
+        "missing build.vcs",
+        "missing build.vcs_modified",
+        "missing build.vcs_revision",
+        "missing build.vcs_time"
+      ]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "review.repair is not advertised, the server answers verb_unsupported (PRD Annex C C2)",
+      "differences": ["operations[] -review.repair"]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "this server identifies itself as rdd-mcp on the stable channel, not the Go reference package",
+      "differences": [
+        "package.name +rdd-mcp",
+        "package.name -rdd",
+        "package.release_channel +stable",
+        "package.release_channel -prerelease"
+      ]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "the server reviews the workspace projection only; the staged row lands in PRD Annex C with T9b",
+      "differences": ["projections[] -staged"]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
+      "differences": [
+        "protocol.minor +6",
+        "schema +rdd.review-integration.capabilities/v2.6",
+        "schemas[] +rdd.review-integration.capabilities/v2.6"
+      ]
+    },
+    {
+      "fixtures": ["capabilities"],
+      "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
+      "differences": [
+        "protocol.minor -0",
+        "schema -rdd.review-integration.capabilities/v2",
+        "schemas[] -rdd.review-integration.capabilities/v2"
+      ]
+    },
+    {
+      "fixtures": ["capabilities-v2.1"],
+      "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
+      "differences": [
+        "protocol.minor -1",
+        "schema -rdd.review-integration.capabilities/v2.1",
+        "schemas[] -rdd.review-integration.capabilities/v2.1"
+      ]
+    },
+    {
+      "fixtures": ["capabilities-v2.2"],
+      "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
+      "differences": [
+        "protocol.minor -2",
+        "schema -rdd.review-integration.capabilities/v2.2",
+        "schemas[] -rdd.review-integration.capabilities/v2.2"
+      ]
+    },
+    {
+      "fixtures": ["capabilities-v2.3"],
+      "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
+      "differences": [
+        "protocol.minor -3",
+        "schema -rdd.review-integration.capabilities/v2.3",
+        "schemas[] -rdd.review-integration.capabilities/v2.3"
+      ]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2"],
+      "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
+      "differences": ["schemas[] +rdd.review-integration.start/v4", "schemas[] -rdd.review-integration.start/v3"]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "schema id list differs: the server lists status v5-v8 and the untracked selection, T9b trims it to what is emitted",
+      "differences": [
+        "schemas[] +rdd.review-integration.status/v6",
+        "schemas[] +rdd.review-integration.status/v7",
+        "schemas[] +rdd.review-integration.status/v8",
+        "schemas[] +rdd.review-intended-untracked-selection/v1"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "rdd-mcp",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Receipt-driven review MCP server",
   "license": "UNLICENSED",
@@ -8,7 +8,11 @@
   "bin": {
     "rdd-mcp": "./dist/rdd-mcp.js"
   },
-  "files": ["dist", "README.md", "CHANGELOG.md"],
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "imports": {
     "#*": "./src/*"
   },

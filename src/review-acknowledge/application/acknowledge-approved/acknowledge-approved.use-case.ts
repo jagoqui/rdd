@@ -6,13 +6,23 @@ import { toAcknowledgedWire } from '#review-acknowledge/domain/acknowledged-wire
 import type { ApprovedAuthorityState } from '#review-acknowledge/domain/approved-authority/approved-authority.model.ts';
 import { judgeAcknowledgement } from '#review-acknowledge/domain/judge-acknowledgement/judge-acknowledgement.ts';
 
-// The corrected candidate carries its own identity (PRD A4); both must read as consumed once the lineage is gone.
-const consumedIdentities = ({ target, capture }: ApprovedAuthorityState): ReadonlyArray<string> =>
-  [...new Set([target.identity, capture?.correction?.snapshot])].filter((identity) => identity !== undefined);
+// The corrected candidate carries its own identity (PRD A4): the frozen fix-diff, and the current-changes identity
+// that STATUS and ASSESS compute for the corrected worktree. All of them must read as consumed once the lineage is gone.
+const consumedIdentities = async (
+  { corrected }: AcknowledgePorts,
+  { target, capture, worktree }: ApprovedAuthorityState,
+): Promise<ReadonlyArray<string>> => {
+  const snapshot = capture?.correction?.snapshot;
+  const current =
+    snapshot === undefined
+      ? undefined
+      : await corrected.currentIdentity({ worktree, baseTree: target.candidateTree, snapshot });
+  return [...new Set([target.identity, snapshot, current])].filter((identity) => identity !== undefined);
+};
 
 // The fact is published before the lineage is removed, so a crash after the burn never loses the dedup evidence.
 export const acknowledgeApproved = async (
-  { store, consumption }: AcknowledgePorts,
+  ports: AcknowledgePorts,
   raw: RawAcknowledgeRequest,
 ): Promise<AcknowledgeOutcome> => {
   const parsed = parseAcknowledgeRequest(raw);
@@ -20,14 +30,14 @@ export const acknowledgeApproved = async (
     return { kind: 'refused', reason: 'request_invalid', field: parsed.field };
   }
   const { request } = parsed;
-  const outcome = await store.discard(request.lineage, request.expectedRevision, async ({ state }) => {
+  const outcome = await ports.store.discard(request.lineage, request.expectedRevision, async ({ state }) => {
     const refusal = judgeAcknowledgement(state, request);
     if (refusal !== undefined) {
       return refusal;
     }
     await Promise.all(
-      consumedIdentities(state).map((identity) =>
-        consumption.record({ identity, lineage: state.lineage, worktree: state.worktree }),
+      (await consumedIdentities(ports, state)).map((identity) =>
+        ports.consumption.record({ identity, lineage: state.lineage, worktree: state.worktree }),
       ),
     );
     return undefined;

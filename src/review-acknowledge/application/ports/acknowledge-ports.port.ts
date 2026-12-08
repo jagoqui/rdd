@@ -22,7 +22,16 @@ export interface ConsumptionRecorder {
   }) => Promise<void>;
 }
 
+export interface CorrectedCandidateReader {
+  readonly currentIdentity: (corrected: {
+    readonly worktree: string;
+    readonly baseTree: string;
+    readonly snapshot: string;
+  }) => Promise<string | undefined>;
+}
+
 export interface AcknowledgePorts {
   readonly store: ApprovedAuthorityStore;
   readonly consumption: ConsumptionRecorder;
+  readonly corrected: CorrectedCandidateReader;
 }

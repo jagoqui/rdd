@@ -85,7 +85,11 @@ describe('E1 mode off over the MCP review tool', () => {
     expect(invalidated).toMatchObject(
       wire({
         isError: true,
-        structuredContent: { code: 'rdd_disabled', nextAction: 'stop' },
+        structuredContent: {
+          code: 'rdd_disabled',
+          nextAction: 'stop',
+          continuation: { operation: 'read_resource', uri: 'rdd://contract/orchestrator' },
+        },
       }),
     );
     expect(abandoned).toMatchObject(

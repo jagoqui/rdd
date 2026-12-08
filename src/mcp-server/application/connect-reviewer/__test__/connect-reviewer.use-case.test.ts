@@ -107,6 +107,18 @@ describe('connectReviewer with URL-mode elicitation', () => {
     await vi.waitFor(() => expect(elicitor.complete).toHaveBeenCalledExactlyOnceWith('elic-1'));
   });
 
+  it('returns the stop without waiting for a client that never answers the URL elicitation', async () => {
+    const elicitor = elicitorOf({
+      supported: vi.fn(() => true),
+      request: vi.fn(() => new Promise<boolean>(() => undefined)),
+    });
+    const { runner } = setup({ elicitor });
+
+    const outcome = await runner(['start']);
+
+    expect(outcome.body).toMatchObject({ stop: { connect_url: URL_OF_PAGE } });
+  });
+
   it('sends no completion when the page closed without a key', async () => {
     const elicitor = elicitorOf({ supported: vi.fn(() => true) });
     const { runner, save } = setup({ elicitor });

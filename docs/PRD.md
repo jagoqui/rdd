@@ -656,6 +656,7 @@ Regla ([Q19](discovery/questions-log.md#q19)): por defecto manda el código, por
 | C4 | RF-M3 dice que los verbos que mutan se niegan con `rdd_disabled`; el código de referencia no condiciona `acknowledge-approved` al interruptor, y `abandon` funciona con RDD apagado (F2) | Código | Condicionarlo dejaría sin salida una autoridad ya aprobada mientras `abandon` sigue disponible; se mantiene la paridad con la referencia |
 | C5 | `capabilities` de la referencia anuncia las proyecciones `staged` y `workspace`; este servidor solo atiende `workspace` (RF-S5 es P1) | Divergencia intencional | `projections` solo lista lo que el servidor atiende; anunciar una proyección que luego rechaza engaña al cliente |
 | C6 | `capabilities` de la referencia anuncia 16 ids de esquema que este servidor no emite ni sirve (`status/v5`, `operation/v2`, `repair/v2`, `receipt/v1`, entre otros); el `status` de este servidor responde `rdd.review-status/v1` | Divergencia intencional | `schemas` solo lista los ids que el verbo `schema` sirve; el comparador de contrato lo comprueba y lee la diferencia de la tabla de diferencias admitidas |
+| C7 | Los fixtures de la referencia (`start`, `status`) muestran `correction_budget: 1` para 1 y 2 líneas, es decir `ceil(líneas/2)` sin piso; este servidor aplica el piso de 2 del invariante I8 | Divergencia intencional | I8 fija el piso de 2 para que una corrección mínima siempre tenga margen; el comparador de contrato lo lee de la tabla de diferencias admitidas (`correction_budget +2`, `correction_budget -1`) |
 
 ## Fuentes
 

@@ -42,6 +42,7 @@ Branch: `feat/f1-engineering-foundation` (T1), later one branch per slice · Del
 | T9a | S9 | writer W7 (parallel with T9c) | done `0f8cad8` | Contract comparator: every reference fixture validated against its reference schema and compared with what the server emits, through an explicit allowed-differences table (L45) |
 | T9b | S9 | inline, after T9a | done `4574a71` | Capabilities honesty: `ADVERTISED_SCHEMAS` trimmed to the ids the server emits, `staged` projection row and schemas row in PRD Annex C (L45) |
 | T9c | S9 | writer W8 (parallel with T9a) | done `006f2eb`; E1-D1 fixed in `523f097` | E1 end-to-end scenarios over the MCP server with a recorded reviewer backend, plus one stdio smoke over `dist/rdd-mcp.js` skipped when `dist` is absent (L45) |
+| T10 | S1-S9 | inline | done (this commit) | F1 close-out: README status, run instructions and layout brought up to date; `docs/hosts.md` already current. |
 
 ## Log
 
@@ -330,3 +331,4 @@ Branch: `feat/f1-engineering-foundation` (T1), later one branch per slice · Del
   - Housekeeping: commits `0f8cad8` and `006f2eb` carry a wrong author email (noreply); history is not rewritten without the user's say.
   - Next: F1 close-out (README/docs pass and the open decisions above) once the user decides them.
 - **L47** (2026-12-08, user decision: "corrige el texto del binding de abandon"). Decision 1 of L46 resolved by correcting the published contract text, not the stop. `orchestrator-contract.md` rows `correction_request_unavailable` and `correction_context_budget_exceeded` no longer say the binding comes from the stop's `continuation`: the maintainer supplies the 8-line binding and no stop or refusal emits it. Pinned in `src/__test__/compose-server.assets.integration.test.ts`. Still open: `invalidate` envelope for `rdd_disabled` has no `continuation`; correction budget floor of 2 against the fixture's 1; status fixture v5 has no emitter (Annex C C6). Next: F1 close-out (README/docs pass).
+- **L48** (2026-12-08, no new user requirement). F1 close-out inline: `README.md` now states F1 is feature-complete and that `rdd-mcp` serves the review tools, contract and schemas over stdio, and links `docs/hosts.md`. markdownlint clean. Remaining open decisions (not blocking, awaiting the user): `invalidate` `rdd_disabled` envelope without `continuation`; correction budget floor of 2 vs the fixture's 1; status fixture v5 without emitter (Annex C C6); author email on `0f8cad8` and `006f2eb`. Push, PR and merge are the user's decisions.

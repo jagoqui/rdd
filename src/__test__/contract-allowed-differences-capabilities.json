@@ -54,7 +54,7 @@
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
-      "reason": "the server reviews the workspace projection only; the staged row lands in PRD Annex C with T9b",
+      "reason": "the server reviews the workspace projection only (PRD Annex C C5)",
       "differences": ["projections[] -staged"]
     },
     {
@@ -109,12 +109,20 @@
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
-      "reason": "schema id list differs: the server lists status v5-v8 and the untracked selection, T9b trims it to what is emitted",
+      "reason": "the reference lists schema ids this server neither emits nor serves (PRD Annex C C6)",
       "differences": [
-        "schemas[] +rdd.review-integration.status/v6",
-        "schemas[] +rdd.review-integration.status/v7",
-        "schemas[] +rdd.review-integration.status/v8",
-        "schemas[] +rdd.review-intended-untracked-selection/v1"
+        "schemas[] -rdd.review-admitted-result/v2",
+        "schemas[] -rdd.review-artifact-subject/v2",
+        "schemas[] -rdd.review-authority-repair-assessment/v1",
+        "schemas[] -rdd.review-authority-status/v1",
+        "schemas[] -rdd.review-gate-request/v1",
+        "schemas[] -rdd.review-integration.operation/v2",
+        "schemas[] -rdd.review-integration.projection/v1",
+        "schemas[] -rdd.review-integration.repair/v2",
+        "schemas[] -rdd.review-integration.status/v5",
+        "schemas[] -rdd.review-receipt/v1",
+        "schemas[] -rdd.review-result-artifact/v2",
+        "schemas[] -rdd.review-targeted-validation-request/v1"
       ]
     }
   ]

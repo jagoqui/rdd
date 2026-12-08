@@ -101,6 +101,17 @@ describe('toFailureEnvelope continuation', () => {
     });
   });
 
+  it('sends a refused invalidate with RDD off to the contract row that names how to turn it on', () => {
+    const envelope = toFailureEnvelope({ operation: 'review.invalidate', code: 'rdd_disabled' });
+
+    expect(validate(envelope), JSON.stringify(validate.errors)).toBe(true);
+    expect(envelope).toMatchObject({
+      mutation_outcome: 'not_started',
+      next_action: 'stop',
+      continuation: { operation: 'read_resource', uri: 'rdd://contract/orchestrator' },
+    });
+  });
+
   it('adds no continuation to a code that has none', () => {
     expect(toFailureEnvelope({ operation: 'review.status', code: 'internal_error' })).not.toHaveProperty(
       'continuation',

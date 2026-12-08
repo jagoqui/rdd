@@ -151,7 +151,10 @@ export const FAILURE_CATALOG = {
 export const FAILURE_CONTINUATIONS: ReadonlyMap<FailureCode, FailureContinuation> = new Map<
   FailureCode,
   FailureContinuation
->([['managed_assets_outdated', { operation: 'read_resource', uri: 'rdd://contract/orchestrator' }]]);
+>([
+  ['managed_assets_outdated', { operation: 'read_resource', uri: 'rdd://contract/orchestrator' }],
+  ['rdd_disabled', { operation: 'read_resource', uri: 'rdd://contract/orchestrator' }],
+]);
 
 export const THROWN_ERROR_CODES = [
   'review_state_corrupt',

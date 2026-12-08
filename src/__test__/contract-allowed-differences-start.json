@@ -1,0 +1,57 @@
+{
+  "groups": [
+    {
+      "fixtures": ["start", "start-v4"],
+      "reason": "the correction budget floor is 2 in the server (half the changed lines, at least 2), the fixture freezes 1 for one changed line",
+      "differences": ["correction_budget +2", "correction_budget -1"]
+    },
+    {
+      "fixtures": ["start", "start-v4"],
+      "reason": "additive optional field of this server recording how consent was obtained",
+      "differences": ["extra consent_channel"]
+    },
+    {
+      "fixtures": ["start"],
+      "reason": "the server hands the next transition as operation, command and arguments tokens and carries the authority revision at top level",
+      "differences": ["extra next_transition"]
+    },
+    {
+      "fixtures": ["start-v4"],
+      "reason": "the server hands the next transition as operation, command and arguments tokens and carries the authority revision at top level",
+      "differences": [
+        "extra next_transition.arguments",
+        "extra next_transition.command",
+        "extra next_transition.operation",
+        "missing next_transition.execute"
+      ]
+    },
+    {
+      "fixtures": ["start", "start-v4"],
+      "reason": "the server hands the next transition as operation, command and arguments tokens and carries the authority revision at top level",
+      "differences": ["extra revision"]
+    },
+    {
+      "fixtures": ["start", "start-v4"],
+      "reason": "risk reasons carry a detail phrase instead of the reference signal field",
+      "differences": ["extra risk_reasons[].detail", "missing risk_reasons[].signal"]
+    },
+    {
+      "fixtures": ["start", "start-v4"],
+      "reason": "the server nests the frozen trees under target and delivers subjects and context through status, not start",
+      "differences": [
+        "extra target",
+        "missing artifact_subjects",
+        "missing base_tree",
+        "missing candidate_tree",
+        "missing changed_path_manifest",
+        "missing projection",
+        "missing repository_context"
+      ]
+    },
+    {
+      "fixtures": ["start"],
+      "reason": "the server emits start v4 only; the v3 fixture is the previous major shape",
+      "differences": ["schema +rdd.review-integration.start/v4", "schema -rdd.review-integration.start/v3"]
+    }
+  ]
+}

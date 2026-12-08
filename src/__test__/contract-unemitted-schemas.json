@@ -1,0 +1,47 @@
+{
+  "unemitted": [
+    {
+      "id": "rdd.review-admitted-result/v2",
+      "reason": "capture answers with the rdd.review-capture-* wires, no admitted result document is emitted"
+    },
+    { "id": "rdd.review-artifact-subject/v2", "reason": "start and status do not carry artifact subjects" },
+    { "id": "rdd.review-authority-repair-assessment/v1", "reason": "review.repair is not served (PRD Annex C C2)" },
+    {
+      "id": "rdd.review-authority-status/v1",
+      "reason": "status answers rdd.review-status/v1, no compact authority status is emitted"
+    },
+    { "id": "rdd.review-gate-request/v1", "reason": "validate takes flags, no gate request document is read" },
+    {
+      "id": "rdd.review-integration.operation/v2",
+      "reason": "each verb answers its own wire, no shared operation envelope is emitted"
+    },
+    { "id": "rdd.review-integration.projection/v1", "reason": "status carries no projection object" },
+    { "id": "rdd.review-integration.repair/v2", "reason": "review.repair is not served (PRD Annex C C2)" },
+    {
+      "id": "rdd.review-integration.status/v5",
+      "reason": "status answers rdd.review-status/v1, not a reference status version"
+    },
+    {
+      "id": "rdd.review-integration.status/v6",
+      "reason": "status answers rdd.review-status/v1, not a reference status version"
+    },
+    {
+      "id": "rdd.review-integration.status/v7",
+      "reason": "status answers rdd.review-status/v1, not a reference status version"
+    },
+    {
+      "id": "rdd.review-integration.status/v8",
+      "reason": "status answers rdd.review-status/v1, not a reference status version"
+    },
+    { "id": "rdd.review-intended-untracked-selection/v1", "reason": "intended untracked files are not modelled in F1" },
+    { "id": "rdd.review-receipt/v1", "reason": "validate answers the gate result, no receipt document is emitted" },
+    {
+      "id": "rdd.review-result-artifact/v2",
+      "reason": "reviewer results are captured server-side and not published as an artifact"
+    },
+    {
+      "id": "rdd.review-targeted-validation-request/v1",
+      "reason": "the validator request is built by the server and never handed to the client"
+    }
+  ]
+}

@@ -40,7 +40,12 @@ export const createLoopbackConnectPage = ({
     });
     server.unref();
     const cancelTimer = scheduler(() => close(false), lifetimeMs);
+    let closed = false;
     const close = (wasSaved: boolean): void => {
+      if (closed) {
+        return;
+      }
+      closed = true;
       cancelTimer();
       current = undefined;
       server.close();

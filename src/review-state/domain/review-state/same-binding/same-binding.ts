@@ -9,6 +9,7 @@ const bindingKey = (state: ReviewState): string => {
     createdAt: _createdAt,
     reviewer: _reviewer,
     capture: _capture,
+    consentChannel: _consentChannel,
     ...binding
   } = state;
   return canonicalJson(binding);

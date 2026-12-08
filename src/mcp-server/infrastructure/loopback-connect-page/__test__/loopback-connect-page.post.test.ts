@@ -1,3 +1,4 @@
+import { connect as netConnect } from 'node:net';
 import {
   closeOpenedPages,
   dropMidBody,
@@ -9,6 +10,18 @@ import {
 } from '#mcp-server/infrastructure/loopback-connect-page/__test__/loopback-connect-page.harness.ts';
 
 afterEach(closeOpenedPages);
+
+// Sends a complete POST and drops the socket 10 ms later, before a slow store can answer.
+const abortAfterSending = (port: number, pathname: string, body: string): Promise<void> =>
+  new Promise((resolve) => {
+    const socket = netConnect(port, '127.0.0.1', () => {
+      socket.write(
+        `POST ${pathname} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: ${body.length}\r\n\r\n${body}`,
+      );
+      setTimeout(() => socket.destroy(), 10).unref();
+    });
+    socket.on('close', () => resolve());
+  });
 
 describe('createLoopbackConnectPage: POST', () => {
   it('stores the key through the store, answers a static success page without the key, then closes', async () => {
@@ -46,6 +59,23 @@ describe('createLoopbackConnectPage: POST', () => {
     });
 
     expect(store.save).toHaveBeenCalledOnce();
+  });
+
+  it('closes after the store accepted the key even when the client aborts its socket before the reply', async () => {
+    const { connect, store } = page(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return { kind: 'saved' };
+    });
+    const link = await connect();
+    const { port, pathname } = new URL(link.url);
+    const body = form(SECRET);
+    await abortAfterSending(Number(port), pathname, body);
+
+    await expect(link.saved).resolves.toBe(true);
+    await expect(send(link.url, { method: 'POST', body: form('sk-second') })).rejects.toMatchObject({
+      code: 'ECONNREFUSED',
+    });
+    expect(store.save).toHaveBeenCalledExactlyOnceWith(SECRET);
   });
 
   it('opens a new page with a new port after the previous one closed', async () => {

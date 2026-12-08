@@ -34,6 +34,12 @@ describe('sameBinding', () => {
     expect(sameBinding(createReviewState({ reviewer }), createReviewState())).toBe(true);
   });
 
+  it('ignores the consent channel, so a replay survives a grant given by form after one given by relay', () => {
+    expect(
+      sameBinding(createReviewState({ consentChannel: 'elicitation' }), createReviewState({ consentChannel: 'relay' })),
+    ).toBe(true);
+  });
+
   it('ignores the capture progress, so a replay and a replace survive admitted results', () => {
     const progressed = createReviewState({ capture: createReviewCapture({ phaseEpoch: 4, fixFindingIds: ['f'] }) });
 

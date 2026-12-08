@@ -43,7 +43,7 @@ Branch: `feat/f1-engineering-foundation` (T1), later one branch per slice · Del
 | T9b | S9 | inline, after T9a | done `c82eba3` | Capabilities honesty: `ADVERTISED_SCHEMAS` trimmed to the ids the server emits, `staged` projection row and schemas row in PRD Annex C (L45) |
 | T9c | S9 | writer W8 (parallel with T9a) | done `d0a5d55`; E1-D1 fixed in `bae9c7f` | E1 end-to-end scenarios over the MCP server with a recorded reviewer backend, plus one stdio smoke over `dist/rdd-mcp.js` skipped when `dist` is absent (L45) |
 | T10 | S1-S9 | inline | done (this commit) | F1 close-out: README status, run instructions and layout brought up to date; `docs/hosts.md` already current. |
-| T11 | S9 | inline | done (this commit) | The two decisions left open by L46: `rdd_disabled` failure `continuation` (Annex C C8) and status fixture v5 kept as divergence C6 (L50). |
+| T11 | S9 | inline | done `c6b1137` | The two decisions left open by L46: `rdd_disabled` failure `continuation` (Annex C C8) and status fixture v5 kept as divergence C6 (L50). |
 
 ## Log
 

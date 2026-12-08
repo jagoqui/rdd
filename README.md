@@ -4,9 +4,10 @@ Receipt-driven review (RDD) as an MCP server. It freezes the candidate change of
 content-addressed identity, and runs the review lifecycle over that identity. The product definition lives in
 [docs/PRD.md](docs/PRD.md); the work log of each phase lives in [odd/tasks/](odd/tasks/).
 
-Status: phase F1 in progress. The F0 freeze (pure-JS git, no `git` binary at runtime) is migrated to the
-engineering foundation of [PRD §7.1](docs/PRD.md#71-estándares-de-ingeniería). The CLI only answers
-`--version` and `--help` for now; the MCP server over `stdio` arrives later in F1.
+Status: phase F1 (local P0 core) is feature-complete. `rdd-mcp` is an MCP server over `stdio` that publishes the
+`review` tool family (STATUS, START, consent, capture, correction, validator, burn, `assess`, `validate`,
+`invalidate`, `abandon`), the orchestrator contract and the schemas as resources. See
+[docs/hosts.md](docs/hosts.md) to register it in Claude Code, VS Code or Copilot. Remote access (F2) is not built yet.
 
 ## Requirements
 
@@ -19,8 +20,8 @@ The package ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd
 published yet (`"private": true`) until the registry decision of PRD RF-T3 is applied. Once it is, it runs with:
 
 ```sh
-npx rdd-mcp --version
-pnpm dlx rdd-mcp --help
+npx rdd-mcp --help
+pnpm dlx rdd-mcp --workspace <repository>
 ```
 
 Until then, try the packed tarball:
@@ -60,7 +61,7 @@ config/            tool configuration; root files only point here
   vitest/ tsdown/ stryker/ commitlint/
 scripts/           benchmark and git hook installer
 src/
-  main.ts          composition root of the CLI
+  main.ts          composition root: starts the MCP server over stdio
   <capability>/    screaming architecture: snapshot, server, ...
     domain/        pure rules, no I/O
     application/   use cases and ports

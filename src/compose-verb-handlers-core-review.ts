@@ -63,6 +63,7 @@ export const createStartHandler =
       ...selectionRequestOf(flags),
       ...(targetEvidence === undefined ? {} : { targetEvidence }),
       ...(answer === undefined ? {} : { consent: answer }),
+      ...(options.consentChannel === undefined ? {} : { consentChannel: options.consentChannel }),
     });
     return resultOfWire('review.start', wire);
   };

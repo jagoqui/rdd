@@ -4,6 +4,8 @@ import type { VerbHandlers } from '#review-command/application/ports/verb-handle
 
 export interface CoreVerbHandlersOptions extends ReviewPortsOptions {
   readonly identity: Omit<CapabilitiesDeclaration, 'reviewerBackend'>;
+  // Which channel records a granted consent; only the server's elicitation runner sets it.
+  readonly consentChannel?: 'relay' | 'elicitation';
 }
 
 export type CoreVerbHandlers = Pick<

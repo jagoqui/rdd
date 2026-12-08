@@ -6,6 +6,8 @@ export type ConsentAnswer = 'granted' | 'declined';
 
 export interface StartReviewRequest extends CandidateRequest {
   readonly consent?: ConsentAnswer;
+  // Set only by the server's own composition, never by a command flag: who answered the consent prompt.
+  readonly consentChannel?: 'relay' | 'elicitation';
 }
 
 export type StartReviewResult = StartResultWire | ConsentPrompt;

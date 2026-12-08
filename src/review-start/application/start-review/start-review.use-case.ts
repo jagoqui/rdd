@@ -77,7 +77,13 @@ const startWithConsent = async (
     });
   }
   if (request.consent === 'granted') {
-    return persistStart(ports, request, ready, { status: 'reviewing', consentChannel: 'relay' }, backend.backend);
+    return persistStart(
+      ports,
+      request,
+      ready,
+      { status: 'reviewing', consentChannel: request.consentChannel ?? 'relay' },
+      backend.backend,
+    );
   }
   return ports.consent.compose({
     risk,

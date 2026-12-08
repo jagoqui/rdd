@@ -146,7 +146,7 @@ export interface StartedWire extends StartEnvelopeWire {
   readonly correction_budget: number;
   readonly risk_reasons: ReadonlyArray<ReasonWire>;
   readonly escalation?: { readonly item: number; readonly id: string };
-  readonly consent_channel: 'relay' | 'none';
+  readonly consent_channel: 'relay' | 'elicitation' | 'none';
   readonly next_transition?: ExecuteTransitionWire;
   readonly acknowledgement?: AcknowledgementWire;
 }

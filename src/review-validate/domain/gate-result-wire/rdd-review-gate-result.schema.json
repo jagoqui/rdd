@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-gate-result/v1.json",
+  "title": "RDD review delivery gate result (informational, unmanaged)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "result", "allowed", "action", "reason", "context", "delivery"],
+  "properties": {
+    "schema": { "const": "rdd.review-gate-result/v1" },
+    "result": { "const": "invalidated" },
+    "allowed": { "const": false },
+    "action": { "const": "repository-policy" },
+    "reason": { "type": "string", "minLength": 1 },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gate"],
+      "properties": {
+        "gate": { "enum": ["post-apply", "pre-commit", "pre-push", "pre-pr", "release"] }
+      }
+    },
+    "delivery": { "enum": ["unmanaged", "disabled/unmanaged"] }
+  }
+}

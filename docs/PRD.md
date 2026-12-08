@@ -38,6 +38,7 @@ RDD es un ciclo acotado de revisión de un candidato ya terminado: evaluar el ri
 - **O5 · Sin marca de origen.** Nombres, esquemas, dominios de hash, rutas, variables y prompts son propios.
 - **O6 · Contexto del cliente servido por MCP.** El contrato del orquestador, las instrucciones de las lentes y los esquemas se publican como recursos y prompts versionados. Así el harness no necesita un instalador para tenerlos al día ([RF-H](#rf-h--activos-del-harness-por-mcp)).
 - **O7 · Agnóstico del cliente.** Funciona con cualquier cliente que implemente el estándar MCP y solo sepa llamar herramientas. No depende de Copilot, VS Code, Claude Code ni de ningún otro host, ni de funciones opcionales o deprecadas del cliente (*sampling*, *roots*). El aislamiento de los revisores lo garantiza el servidor, no el host ([§12](#12-ejecución-de-revisores)).
+- **O8 · Calidad verificable.** La arquitectura, el estilo, la cobertura y la seguridad de la cadena de suministro se verifican con herramientas en cada commit, no por convención ([§7.1](#71-estándares-de-ingeniería)).
 
 ### No objetivos (v1)
 
@@ -161,6 +162,60 @@ flowchart LR
 | `SettingsPort` | Modo global, variable por workspace y anulación por clon | `RDD_ENABLED` o `~/.<ns>/state.json` (global), `<carpeta>/settings.json` (workspace) y `<git-common-dir>` (clon) | Valores `settings` que entrega el gateway (D17: global del dashboard y `<carpeta>/settings.json` del workspace) y anulación por clon por el canal de *write-back* |
 
 **Por qué git en JS:** la condición "sin binarios extras" y el hecho de que en el gateway el proceso corra lejos del repositorio impiden usar `git` como subproceso sobre el workspace. Una implementación en JS (por ejemplo *isomorphic-git*, con licencia MIT; [Q05](discovery/questions-log.md#q05)) lee y escribe objetos a través de una interfaz de sistema de archivos que podemos inyectar, ya sea local o remota.
+
+### 7.1 Estándares de ingeniería
+
+**Decisión (2026-12-05):** todo el código, desde F1, cumple estos estándares, y el código de F0 se migra a ellos. La referencia de organización es el proyecto `app-builder`, adaptado a un servidor Node sin interfaz. Los criterios son los mismos que aplican las cuatro lentes de RDD (riesgo, resiliencia, legibilidad y confiabilidad), así que el código se escribe para pasar su propia revisión.
+
+#### Arquitectura
+
+- *Screaming architecture*: la primera carpeta de `src/` nombra capacidades del dominio, no tecnologías. Por ejemplo: `review/` (ciclo de vida), `assessment/`, `mode/`, `snapshot/` (congelado del candidato) y `reviewer/` (ejecución de roles), más `shared/` para lo transversal.
+- Hexagonal (puertos y adaptadores) con capas de *clean architecture* dentro de cada capacidad. Las capas son `domain`, `application` (casos de uso y puertos), `infrastructure` (adaptadores salientes) y `presentation` (la superficie MCP, el adaptador entrante).
+- Las dependencias solo apuntan hacia adentro: `domain` no importa nada externo; `application` importa `domain`; `infrastructure` importa `application` y `domain`; `presentation` importa las tres. Entre capacidades solo se cruza a través de `shared` o de un puerto. Una regla de lint lo verifica.
+- *Feature slicing* dentro de cada capa: una carpeta por unidad, con su prueba al lado (`snapshot/domain/identity/identity.ts` y `snapshot/domain/identity/__test__/identity.test.ts`).
+- Patrones de diseño solo donde resuelven un problema real: *ports and adapters* para FS, LLM, bloqueos y ajustes; *state machine* explícita para el ciclo de vida; *strategy* para los backends de revisor; *factory* para componer adaptadores en el arranque (raíz de composición única); *result types* tipados en lugar de excepciones en el dominio.
+
+#### Código
+
+- TypeScript estricto: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedSideEffectImports`, `erasableSyntaxOnly`, `verbatimModuleSyntax` e `isolatedModules`. No se usan aserciones `as` (salvo `as const`); se estrecha el tipo o se usa `satisfies`.
+- Nombres: archivos y carpetas en *kebab-case* con sufijo semántico (`.use-case.ts`, `.port.ts`, `.adapter.ts`, `.model.ts`, `.schema.ts`, `.constants.ts`, `.mock.ts`). Tipos e interfaces en *PascalCase*, variables y funciones en *camelCase* y constantes exportadas en *CONSTANT_CASE*. Funciones como *arrow functions*. Sin archivos `index` ni *barrels*.
+- Límites: 200 líneas por archivo, 80 por función, complejidad cognitiva 20, profundidad 3 y 3 *callbacks* anidados. Un archivo exporta una unidad.
+- Comentarios al mínimo: el código se explica con nombres y funciones cortas. Solo se admite un comentario cuando documenta una restricción externa que el código no puede expresar (por ejemplo, el comportamiento de git que se replica) o una supresión de lint con su motivo.
+- Alias de imports: *subpath imports* nativos de Node (`"imports": { "#*": "./src/*" }` en `package.json`), que funcionan igual en Node, TypeScript, Vitest y el paquete publicado sin plugins de alias. Los imports relativos profundos (`../../`) están prohibidos.
+
+#### Calidad automatizada
+
+Configuración en `config/<herramienta>/`; los archivos de la raíz solo la referencian.
+
+- Biome: formato (2 espacios, `lf`, 120 columnas, comillas simples) y lint (recomendadas más convención de nombres, complejidad, largo de archivo, `useImportType`, `noConsole`, `useThrowOnlyError` e imports profundos).
+- ESLint: lo que Biome no cubre. Nombres de archivos y carpetas (`eslint-plugin-check-file`, sin `index`, pruebas en `__test__/`), límites de función y profundidad, sintaxis prohibida (`as`) y una regla propia de fronteras hexagonales entre capas y capacidades.
+- markdownlint-cli2 para la documentación.
+- Husky con lint-staged:
+  - `pre-commit`: Biome, ESLint y markdownlint sobre lo preparado, chequeo de tipos y las pruebas relacionadas.
+  - `commit-msg`: commitlint con Conventional Commits.
+  - `pre-push`: la suite completa con cobertura y `pnpm audit`.
+- La CI repite las mismas comprobaciones que los hooks.
+
+#### Pruebas
+
+Pirámide; detalle en [§17](#17-estrategia-de-pruebas).
+
+- Vitest para todo. Cada prueba unitaria va en `__test__/` junto a la unidad que prueba, así se ve qué está probado y qué no. Cada prueba cubre solo su unidad y reemplaza a sus colaboradores con dobles.
+- Los dobles, *fixtures* y fábricas van en `src/testing/` (`mocks/`, `fixtures/`) y solo se importan desde pruebas.
+- Cobertura con v8 y umbrales del 100 % en sentencias, ramas, funciones y líneas para `domain`, `application` e `infrastructure`. Se excluyen solo tipos, puertos y constantes.
+- Integración contra git real en directorios temporales (el oráculo de F0), contrato contra los JSON Schemas, e2e con un cliente MCP del SDK oficial por `stdio` y HTTP, pruebas basadas en propiedades (`fast-check`) para los parsers, y pruebas de mutación (Stryker) sobre `domain`. Testing Library aplica solo cuando exista interfaz (F4).
+
+#### Entrega
+
+- Versionado semántico con tags `vX.Y.Z` y `CHANGELOG.md` generados desde Conventional Commits (release-please en CI).
+- El paquete se puede ejecutar con `npx` o `pnpm dlx` sin instalarlo: tiene `bin` con *shebang*, un `dist/` empaquetado, la lista `files` explícita y publicación con *provenance* desde CI.
+
+#### Seguridad de la cadena de suministro (pnpm)
+
+- Solo pnpm, fijado con `packageManager` vía corepack, `engines` estricto y `pnpm install --frozen-lockfile` en CI.
+- Scripts de instalación bloqueados salvo una lista explícita; edad mínima de versión antes de instalarla; sin dependencias por git ni URL; dependencias con versión exacta.
+- `pnpm audit` en `pre-push` y CI, y actualizaciones automáticas revisadas en PR (Renovate o Dependabot).
+- Sin secretos en el código ni en los logs, y publicación solo desde CI con 2FA.
 
 ## 8. Superficie MCP
 
@@ -373,12 +428,12 @@ RDD se puede activar o desactivar a nivel global y por workspace, con las variab
 | sin valor | sin valor | sin valor | ON | `default` |
 | ON | sin valor u ON | sin valor | ON | `global` si el workspace no tiene valor; si no, `workspace` |
 | OFF | cualquiera | cualquiera | **OFF** | `global` |
-| sin valor u ON | OFF | cualquiera | **OFF** | `workspace` |
-| sin valor u ON | sin valor u ON | OFF | **OFF** | `clone` |
+| sin valor u ON | cualquiera | OFF | **OFF** | `clone` |
+| sin valor u ON | OFF | sin valor | **OFF** | `workspace` |
 | sin valor | ON | sin valor | ON | `workspace` |
 
 - **RF-M1 (P0)** `mode status|enable|disable` con `--scope global|clone` y `--expected-revision`. Devuelve `rdd.rdd-mode-status/v1` con el valor de cada nivel, la fuente que decide y el modo efectivo.
-- **RF-M2 (P0)** Resolución según las tablas: activo por defecto y cualquier OFF gana. Un nivel sin valor no decide. Un valor inválido o una lectura fallida cuenta como OFF, salvo que el global ya esté en OFF: en ese caso no se leen los demás niveles.
+- **RF-M2 (P0)** Resolución según las tablas: activo por defecto y cualquier OFF gana. Un nivel sin valor no decide. Un valor inválido o una lectura fallida cuenta como OFF, salvo que el global ya esté en OFF: en ese caso no se leen los demás niveles. `RDD_ENABLED` acepta `on`, `true` o `1` y `off`, `false` o `0`, sin distinguir mayúsculas; vacía o ausente es "sin valor" (se lee `~/.<ns>/state.json`) y cualquier otro valor es inválido. Mientras `RDD_ENABLED` tenga un valor, `mode enable|disable --scope global` no escribe nada y se rechaza con `global_mode_set_by_environment`.
 - **RF-M4 (P0)** El nivel workspace es de solo lectura para el MCP: `mode` nunca escribe el archivo versionado. La carpeta (`.platform-agentic` por defecto) es configurable; en el gateway la define el dashboard ([Q40](discovery/questions-log.md#q40)).
 - **RF-M5 (P0)** En el gateway, `mode enable|disable --scope global` se rechaza con un motivo tipado que remite al dashboard; `--scope clone` sigue disponible. El global es del usuario; el control de la organización se hace con la ACL. El gateway entrega el valor de cada nivel por separado (`global`, `workspace`) y RDD aplica `global-off-wins` y reporta la fuente que decide ([Q16](discovery/questions-log.md#q16)).
 - **RF-M6 (P0)** El modo se vuelve a comprobar en cada verbo que muta. Apagar RDD con una revisión en curso no borra la autoridad: se puede retomar al activarlo. Cuándo aplica cada nivel ([Q38](discovery/questions-log.md#q38)): el workspace se relee antes de cada verbo que muta (en el gateway, del espejo fresco) y aplica de inmediato; el clon aplica de inmediato en ambos modos; el global aplica de inmediato en local y en la siguiente sesión en el gateway. RDD solo lee `capabilities.rdd.enabled` y cualquier valor no booleano cuenta como OFF.
@@ -388,11 +443,12 @@ RDD se puede activar o desactivar a nivel global y por workspace, con las variab
 
 ### RF-A · Evaluación (`assess`)
 
-- **RF-A1 (P0)** Clasificación por evidencia: `service_token`, `shell_source`, `executable_mode`, rutas calientes (`auth`, `security`/`webhook`, `payments`), `process_boundary` con tope de escaneo de 8 MiB, el catálogo `dangerous_sink` por extensión de archivo (CWE-295/502/94/78/327/942/732), `configuration_change` y prueba de contenido pasivo (extensiones, modo regular y *magic bytes*). El catálogo son datos versionados del paquete con una prueba por entrada; la configuración del usuario o del workspace solo puede agregar rutas y *sinks*, nunca quitar ni debilitar los incorporados ([Q36](discovery/questions-log.md#q36)).
+- **RF-A1 (P0)** Clasificación por evidencia: `service_token`, `shell_source`, `executable_mode`, rutas calientes (`auth`, `security`/`webhook`, `payments`), `process_boundary` con tope de escaneo de 8 MiB, el catálogo `dangerous_sink` por extensión de archivo (CWE-295/502/94/78/327/942/732/347/352/611), `configuration_change` y prueba de contenido pasivo (extensiones, modo regular y *magic bytes*). El catálogo son datos versionados del paquete con una prueba por entrada; la configuración del usuario o del workspace solo puede agregar rutas y *sinks*, nunca quitar ni debilitar los incorporados ([Q36](discovery/questions-log.md#q36)).
 - **RF-A5 (P1)** Ampliar el catálogo incorporado a Scala (`.scala`), los *sinks* propios de Angular, React, Vue y Svelte (incluidas sus plantillas `.html`, `.vue`, `.svelte`) y Spring Security, cada entrada con su CWE y casos positivos y negativos ([Q36](discovery/questions-log.md#q36)).
 - **RF-A2 (P0)** `review_due` en este orden: `already_reviewed`, luego `high_risk` (verdadero), luego `under_budget` (medium) y por último `passive`. Si es verdadero, devuelve `next_transition` hacia el STATUS de preflight.
 - **RF-A3 (P0)** `--escalate-item` (número 1–6 o su ID: `irreversible_data`, `security`, `consumed_contract`, `concurrency`, `delivery_environment`, `untested_regression`) con un `--escalate-reason` de una línea y como máximo 500 bytes. Solo sube el nivel y queda congelado en la autoridad con número e ID. La lista se publica como enumeración en `rdd://schemas/` y en el contrato; agregar un ítem es una versión nueva del esquema y los números nunca cambian de significado ([Q35](discovery/questions-log.md#q35)).
 - **RF-A4 (P0)** `--base-ref` + `--committed-only` sobre el límite revisado, con avance del límite tras el reconocimiento.
+  - Decisión: el límite solo emite las paradas `acknowledged_predecessor_passive_delta` y `acknowledged_boundary_reaches_head`; el rango explícito de `--base-ref` no se avanza, la ventana es de 64 commits en primer padre y cualquier fallo de git o de hechos deja la oferta intacta (fail open).
 
 ### RF-S · STATUS y START
 
@@ -494,7 +550,7 @@ Lo que agrega el modo remoto:
 | Fase | Alcance | Criterio de salida |
 |---|---|---|
 | F0 · Spike | Git en JS: congelar un candidato con índice temporal y calcular la identidad, local y sobre un FS remoto simulado con latencia | Árbol idéntico al de `git write-tree` en 5 repositorios de prueba; medición de latencia |
-| F1 · Núcleo P0 local | Modo, `assess`, STATUS/START, consentimiento, captura con `llm-api` (con un proveedor compatible con OpenAI y otro de Anthropic), revisión de rangos de commits (`--base-ref`/`--committed-only`, RF-A4) y límites de commits, admisión, refutador, corrección, validador, quema, `validate`, `invalidate`, `abandon`, contrato único como recurso y prompt, `instructions` del servidor y recetas de hooks por host, por `stdio` | Pruebas de contrato contra los fixtures y escenarios E1 de punta a punta |
+| F1 · Núcleo P0 local | Base de ingeniería ([§7.1](#71-estándares-de-ingeniería)) y migración del código de F0 a ella; luego modo, `assess`, STATUS/START, consentimiento, captura con `llm-api` (con un proveedor compatible con OpenAI y otro de Anthropic), revisión de rangos de commits (`--base-ref`/`--committed-only`, RF-A4) y límites de commits, admisión, refutador, corrección, validador, quema, `validate`, `invalidate`, `abandon`, contrato único como recurso y prompt, `instructions` del servidor y recetas de hooks por host, por `stdio` | Pruebas de contrato contra los fixtures y escenarios E1 de punta a punta |
 | F2 · Remoto | Lectura del espejo efímero, canal de *write-back* (escritura atómica y leases) y entrada Streamable HTTP | E2 de punta a punta contra el espejo del gateway (spike G8) |
 | F3 · Paridad P1 (v1.1) | `staged`, overlay, no rastreados, `recover`/`repair`/`reopen`, repositorio cruzado y `forecast` | Matriz de paridad completa |
 | F4 · Vista (después de la v1) | MCP App de estado opcional: lee lo mismo que `status`, sin datos ni acciones propios ([Q33](discovery/questions-log.md#q33)) | La vista muestra el mismo estado que `status` en un cliente con soporte de MCP Apps |
@@ -521,6 +577,7 @@ Lo que agrega el modo remoto:
 
 ## 17. Estrategia de pruebas
 
+- **Pirámide:** muchas unitarias aisladas en `__test__/` (100 % de cobertura en `domain`, `application` e `infrastructure`); menos de integración contra git y FS reales en directorios temporales; pocas e2e con un cliente MCP real. Se complementan con pruebas de propiedades en los parsers y de mutación en `domain` ([§7.1](#71-estándares-de-ingeniería)).
 - **Contrato:** cada salida se valida contra los JSON Schemas neutralizados de `.agents/reference/contracts/v2/`, y se compara con los fixtures.
 - **Paridad de comportamiento:** se portan los escenarios de las pruebas del motor de referencia (transiciones, conflictos de revisión, quema, causalidad y presupuestos) como pruebas de caja negra sobre la herramienta `review`.
 - **Clientes ([Q23](discovery/questions-log.md#q23)):** e2e con Claude Code y VS Code/Copilot por `stdio` y por HTTP remoto; suite de conformidad en CI con un cliente genérico del SDK oficial, en dos perfiles (con *elicitation* y sin ella).
@@ -594,6 +651,13 @@ Regla ([Q19](discovery/questions-log.md#q19)): por defecto manda el código, por
 | ID | Brecha | Lado elegido | Motivo |
 |---|---|---|---|
 | C1 | La documentación dice que tras la quema no sobrevive ninguna lápida; el código deja el hecho de deduplicación `terminal-consumption` | Código | Es el comportamiento observable y evita reconocer dos veces el mismo objetivo ([§10](#10-persistencia)) |
+| C2 | `capabilities` de la referencia anuncia `review.repair` en `operations`; este servidor responde `verb_unsupported` a `repair` (P1/P2) | Divergencia intencional | `operations` solo lista lo que el servidor atiende; anunciar un verbo que luego rechaza engaña al cliente |
+| C3 | La referencia ofrece los verbos `inspect-candidate` y `lens-context` para que el agente lea el candidato y el contexto de cada lente | Diferido (divergencia intencional) | Los revisores corren en el servidor con el backend `llm-api`, así que ningún revisor del lado del anfitrión necesita esos verbos; se retoman si aparece uno |
+| C4 | RF-M3 dice que los verbos que mutan se niegan con `rdd_disabled`; el código de referencia no condiciona `acknowledge-approved` al interruptor, y `abandon` funciona con RDD apagado (F2) | Código | Condicionarlo dejaría sin salida una autoridad ya aprobada mientras `abandon` sigue disponible; se mantiene la paridad con la referencia |
+| C5 | `capabilities` de la referencia anuncia las proyecciones `staged` y `workspace`; este servidor solo atiende `workspace` (RF-S5 es P1) | Divergencia intencional | `projections` solo lista lo que el servidor atiende; anunciar una proyección que luego rechaza engaña al cliente |
+| C6 | `capabilities` de la referencia anuncia 16 ids de esquema que este servidor no emite ni sirve (`status/v5`, `operation/v2`, `repair/v2`, `receipt/v1`, entre otros); el `status` de este servidor responde `rdd.review-status/v1` | Divergencia intencional | `schemas` solo lista los ids que el verbo `schema` sirve; el comparador de contrato lo comprueba y lee la diferencia de la tabla de diferencias admitidas |
+| C7 | Los fixtures de la referencia (`start`, `status`) muestran `correction_budget: 1` para 1 y 2 líneas, es decir `ceil(líneas/2)` sin piso; este servidor aplica el piso de 2 del invariante I8 | Divergencia intencional | I8 fija el piso de 2 para que una corrección mínima siempre tenga margen; el comparador de contrato lo lee de la tabla de diferencias admitidas (`correction_budget +2`, `correction_budget -1`) |
+| C8 | El esquema de fallo de la referencia solo admite una `continuation` de tipo `read_resource` y solo para `managed_assets_outdated`; el stop de START por `rdd_disabled` lleva un comando de continuación, pero el fallo de `invalidate` no puede llevarlo | Divergencia intencional | El fallo de este servidor añade, para `rdd_disabled`, una `continuation` `read_resource` hacia el contrato publicado (campo opcional ya admitido por el esquema), cuya fila `rdd_disabled` dice cómo reactivar RDD; el esquema no cambia |
 
 ## Fuentes
 

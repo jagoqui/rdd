@@ -1,0 +1,9 @@
+{
+  "fixtures": [
+    {
+      "name": "status",
+      "missingProperty": "changed_path_manifest",
+      "reason": "the v3 status fixture predates the manifest that the collect input schema now requires, so it fails its own schema"
+    }
+  ]
+}

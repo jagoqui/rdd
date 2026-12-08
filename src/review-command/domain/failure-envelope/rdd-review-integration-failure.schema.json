@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-integration-failure/v2.json",
+  "title": "RDD review integration failure v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "contract",
+    "operation",
+    "phase",
+    "code",
+    "message",
+    "mutation_outcome",
+    "authority_applicability",
+    "retry_safe",
+    "replayability",
+    "required_inputs",
+    "next_action"
+  ],
+  "properties": {
+    "schema": { "const": "rdd.review-integration.failure/v2" },
+    "contract": { "const": "rdd.review-integration/v2" },
+    "operation": {
+      "enum": [
+        "review.capabilities",
+        "review.start",
+        "review.status",
+        "review.repair",
+        "review.validate",
+        "review.capture-correction-plan",
+        "review.capture-result",
+        "review.capture-refuter",
+        "review.capture-validation",
+        "review.capture-unachievable",
+        "review.assess",
+        "review.mode",
+        "review.acknowledge-approved",
+        "review.invalidate",
+        "review.abandon",
+        "review.schema",
+        "review.command"
+      ]
+    },
+    "phase": { "enum": ["preflight", "pre_native", "native_running", "native_committed", "reconciliation"] },
+    "code": { "type": "string", "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$" },
+    "message": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^\\r\\n]+$" },
+    "mutation_outcome": { "enum": ["not_started", "unknown", "committed"] },
+    "authority_applicability": {
+      "enum": ["current_target", "unrelated", "ambiguous", "corrupted", "not_evaluated"]
+    },
+    "retry_safe": { "type": "boolean" },
+    "replayability": {
+      "enum": ["not_replayable", "exact_replay_safe", "status_required", "manual_action_required"]
+    },
+    "lineage_id": { "type": "string", "maxLength": 128, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "continuation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "uri"],
+      "properties": {
+        "operation": { "const": "read_resource" },
+        "uri": { "type": "string", "pattern": "^rdd://[a-z-]+/[A-Za-z0-9._%-]+$" }
+      }
+    },
+    "required_inputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "lineage_id",
+          "predecessor_lineage_id",
+          "expected_predecessor_revision",
+          "successor_lineage_id",
+          "disposition",
+          "reason",
+          "actor",
+          "incident",
+          "maintainer_authorization",
+          "base_ref"
+        ]
+      }
+    },
+    "next_action": {
+      "enum": [
+        "correct_request",
+        "retry",
+        "retry_with_bounded_backoff",
+        "review.status",
+        "review.start",
+        "review.repair",
+        "explicit-maintainer-action",
+        "stop"
+      ]
+    }
+  }
+}

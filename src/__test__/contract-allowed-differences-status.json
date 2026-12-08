@@ -1,0 +1,53 @@
+{
+  "groups": [
+    {
+      "fixtures": ["status", "status-v5"],
+      "reason": "the status wire is the reduced rdd.review-status/v1 (target, inputs, revision); the reference envelope fields are not emitted",
+      "differences": [
+        "action +collect",
+        "action -stop",
+        "extra inputs",
+        "extra lineage_id",
+        "extra reason_code",
+        "extra revision",
+        "extra target",
+        "missing applicability",
+        "missing authority",
+        "missing candidates",
+        "missing contract",
+        "missing frozen",
+        "missing next_transition",
+        "missing operation",
+        "missing projection",
+        "missing repair",
+        "missing replayability",
+        "missing target_identity"
+      ]
+    },
+    {
+      "fixtures": ["status-v5"],
+      "reason": "the status wire is the reduced rdd.review-status/v1 (target, inputs, revision); the reference envelope fields are not emitted",
+      "differences": ["missing forecast"]
+    },
+    {
+      "fixtures": ["status"],
+      "reason": "the status wire is the reduced rdd.review-status/v1 (target, inputs, revision); the reference envelope fields are not emitted",
+      "differences": ["missing receipt"]
+    },
+    {
+      "fixtures": ["status", "status-v5"],
+      "reason": "the server emits its own rdd.review-status/v1, not the reference status envelope",
+      "differences": ["schema +rdd.review-status/v1"]
+    },
+    {
+      "fixtures": ["status"],
+      "reason": "the server emits its own rdd.review-status/v1, not the reference status envelope",
+      "differences": ["schema -rdd.review-integration.status/v3"]
+    },
+    {
+      "fixtures": ["status-v5"],
+      "reason": "the server emits its own rdd.review-status/v1, not the reference status envelope",
+      "differences": ["schema -rdd.review-integration.status/v5"]
+    }
+  ]
+}

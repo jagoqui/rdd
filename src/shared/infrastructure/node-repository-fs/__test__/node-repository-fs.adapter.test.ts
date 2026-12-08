@@ -1,0 +1,65 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
+
+const root = mkdtempSync(join(tmpdir(), 'rdd-node-fs-'));
+const fs = createNodeRepositoryFs();
+const tooLong = join(root, 'x'.repeat(300));
+
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+describe('createNodeRepositoryFs', () => {
+  beforeAll(() => {
+    mkdirSync(join(root, 'dir'));
+    writeFileSync(join(root, 'dir', 'file.txt'), 'content');
+    symlinkSync('dir/file.txt', join(root, 'link'));
+  });
+
+  it('reads files, links and directories', async () => {
+    await expect(fs.readFile(join(root, 'dir', 'file.txt'))).resolves.toEqual(Buffer.from('content'));
+    await expect(fs.readFileIfExists(join(root, 'dir', 'file.txt'))).resolves.toEqual(Buffer.from('content'));
+    await expect(fs.readlink(join(root, 'link'))).resolves.toBe('dir/file.txt');
+    await expect(fs.readdir(join(root, 'dir'))).resolves.toEqual(['file.txt']);
+  });
+
+  it('answers undefined for missing paths and paths under a file', async () => {
+    await expect(fs.readFileIfExists(join(root, 'missing'))).resolves.toBeUndefined();
+    await expect(fs.lstat(join(root, 'dir', 'file.txt', 'child'))).resolves.toBeUndefined();
+  });
+
+  it('removes a directory tree including read-only files and tolerates a missing path', async () => {
+    const tree = join(root, 'tree');
+    await fs.writeFileAtomic(join(tree, 'nested', 'record.json'), Buffer.from('{}'));
+    await fs.removeTree(tree);
+    await expect(fs.lstat(tree)).resolves.toBeUndefined();
+    await expect(fs.removeTree(tree)).resolves.toBeUndefined();
+  });
+
+  it('rethrows any other error', async () => {
+    await expect(fs.readFileIfExists(join(root, 'dir'))).rejects.toMatchObject({ code: 'EISDIR' });
+    await expect(fs.lstat(tooLong)).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
+  });
+
+  it('reports the kind and the 32-bit stat fields git stores in the index', async () => {
+    const file = await fs.lstat(join(root, 'dir', 'file.txt'));
+    const native = statSync(join(root, 'dir', 'file.txt'), { bigint: true });
+
+    expect(file).toMatchObject({ kind: 'file', size: 7, ino: Number(native.ino & 0xffffffffn) });
+    expect(file?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
+    expect((await fs.lstat(join(root, 'dir')))?.kind).toBe('directory');
+    expect((await fs.lstat(join(root, 'link')))?.kind).toBe('symlink');
+    expect((await fs.lstat('/dev/null'))?.kind).toBe('other');
+  });
+
+  it('creates directories and replaces files atomically with read-only permissions', async () => {
+    const target = join(root, 'store', 'ab', 'cdef');
+    await fs.mkdir(join(root, 'made', 'deep'));
+    await fs.writeFileAtomic(target, new Uint8Array([1, 2, 3]));
+
+    expect(statSync(join(root, 'made', 'deep')).isDirectory()).toBe(true);
+    expect(readFileSync(target)).toEqual(Buffer.from([1, 2, 3]));
+    expect(statSync(target).mode & 0o777).toBe(0o444);
+  });
+});

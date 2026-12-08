@@ -1,0 +1,6 @@
+pnpm_cmd() {
+  if command -v pnpm >/dev/null 2>&1; then pnpm "$@"; else corepack pnpm "$@"; fi
+}
+
+pnpm_cmd run test
+pnpm_cmd audit --prod

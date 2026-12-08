@@ -1,0 +1,45 @@
+{
+  "groups": [
+    {
+      "fixtures": ["consent", "consent-v3"],
+      "reason": "invocations are typed objects with operation, command and tokens, not an rdd CLI string",
+      "differences": [
+        "choices[].invocation -rdd review start --contract rdd.review-integration/v2 --cwd /repo --targ...",
+        "extra choices[].invocation.arguments",
+        "extra choices[].invocation.command",
+        "extra choices[].invocation.operation"
+      ]
+    },
+    {
+      "fixtures": ["consent", "consent-v3"],
+      "reason": "the consent envelope of the server names changed_paths and locale, and omits the agent, projection and target identity of the reference",
+      "differences": [
+        "extra changed_paths",
+        "extra locale",
+        "missing changed_files",
+        "missing projection",
+        "missing target_identity"
+      ]
+    },
+    {
+      "fixtures": ["consent", "consent-v3"],
+      "reason": "the off path is a typed review.mode invocation, not an rdd CLI command",
+      "differences": [
+        "extra off_path.invocation",
+        "missing off_path.command",
+        "off_path.note +To turn reviews off for good, run 'review.mode --action=disable --scope=...",
+        "off_path.note -To turn reviews off for good, run 'rdd review mode disable'."
+      ]
+    },
+    {
+      "fixtures": ["consent-v3"],
+      "reason": "the consent envelope of the server names changed_paths and locale, and omits the agent, projection and target identity of the reference",
+      "differences": ["missing agent"]
+    },
+    {
+      "fixtures": ["consent"],
+      "reason": "the server emits consent v3 only; the v2 fixture is the previous major shape",
+      "differences": ["schema +rdd.review-integration.consent/v3", "schema -rdd.review-integration.consent/v2"]
+    }
+  ]
+}

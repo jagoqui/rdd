@@ -65,13 +65,14 @@ describe('the published assets over an in-memory transport', () => {
 });
 
 describe('the published contract text for abandon and collect', () => {
-  it('sends the abandon binding to the stop continuation and documents the root inputs[]', async () => {
+  it('says the maintainer supplies the abandon binding and documents the root inputs[]', async () => {
     const client = await connect(newRepository());
 
     const orchestrator = textOf((await client.readResource({ uri: 'rdd://contract/orchestrator' })).contents);
 
     expect(orchestrator).not.toContain('run it with no flags for the binding template');
-    expect(orchestrator).toContain("carried by the stop's `continuation`");
+    expect(orchestrator).not.toContain("carried by the stop's `continuation`");
+    expect(orchestrator).toContain('no stop or refusal emits the binding');
     expect(orchestrator).toContain('`inputs[]`');
   });
 });

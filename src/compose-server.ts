@@ -5,6 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ServerFacts } from '#compose-server.model.ts';
 import { guardContractDigest } from '#compose-server-contract-digest.ts';
 import { createServerIdentity } from '#compose-server-identity.ts';
+import { observeCommands } from '#compose-telemetry.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
 import { createVerbHandlers } from '#compose-verbs.ts';
 import { connectReviewer } from '#mcp-server/application/connect-reviewer/connect-reviewer.use-case.ts';
@@ -24,6 +25,7 @@ import { createOsKeychainCredentialStore } from '#reviewer-backend/infrastructur
 import { createNodeExclusiveFileWriter } from '#shared/infrastructure/node-exclusive-file-writer/node-exclusive-file-writer.adapter.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { createSystemClock } from '#shared/infrastructure/system-clock/system-clock.adapter.ts';
+import { createOtlpHttpSink } from '#telemetry/infrastructure/otlp-http-sink/otlp-http-sink.adapter.ts';
 
 const CONNECT_TOKEN_BYTES = 32;
 
@@ -47,11 +49,16 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     identity: createServerIdentity(facts),
     credentials,
   };
+  // RF-O: content-free verb telemetry; the sink is a no-op unless a collector endpoint is configured.
+  const telemetry = { sink: createOtlpHttpSink({ env: facts.env, fetch: facts.fetch }), clock: options.clock };
   const handlers = createVerbHandlers(options);
   // A second table that records the elicitation channel: only the answer of a form the human filled in reaches it.
   const elicitedHandlers = createVerbHandlers({ ...options, consentChannel: 'elicitation' });
   const contract = buildPublishedContract(loadPublishedAssets());
-  const run = guardContractDigest((command) => runReviewCommand(handlers, command), contract.digest);
+  const run = observeCommands(
+    guardContractDigest((command) => runReviewCommand(handlers, command), contract.digest),
+    telemetry,
+  );
   // The elicitor needs the SDK server that is built with `run`, so it reads it back lazily.
   let server: McpServer | undefined;
   server = createMcpServer({
@@ -60,7 +67,7 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     run: connectReviewer({
       run: elicitConsent({
         run,
-        runElicited: (command) => runReviewCommand(elicitedHandlers, command),
+        runElicited: observeCommands((command) => runReviewCommand(elicitedHandlers, command), telemetry),
         elicit: createFormConsentElicitor(() => server?.server),
       }),
       connect: createLoopbackConnectPage({

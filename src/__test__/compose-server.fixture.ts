@@ -21,6 +21,8 @@ interface ConnectOptions {
   // The native-command seam of the OS keychain; the default runs nothing, so a test never touches the real keychain.
   readonly commandRunner?: CommandRunner;
   readonly platform?: NodeJS.Platform;
+  // Replaces the default fetch, which rejects every call; a telemetry test uses it to see what leaves the process.
+  readonly fetch?: typeof fetch;
 }
 
 const NO_KEYCHAIN: CommandRunner = { run: async () => ({ kind: 'not_started' }) };
@@ -62,7 +64,7 @@ export const connect = async (workspace: string, options: ConnectOptions = {}) =
     homeDir: sandbox.makeTempDir('rdd-home-'),
     platform: options.platform ?? 'linux',
     commandRunner: options.commandRunner ?? NO_KEYCHAIN,
-    fetch: vi.fn().mockRejectedValue(new TypeError('no network in this test')),
+    fetch: options.fetch ?? vi.fn().mockRejectedValue(new TypeError('no network in this test')),
     packageName: 'rdd-mcp',
     packageVersion: '1.2.3',
     entryFile: undefined,

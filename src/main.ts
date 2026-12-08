@@ -12,6 +12,7 @@ const serve = async (workspace: string): Promise<void> => {
     workspace,
     env: process.env,
     homeDir: homedir(),
+    platform: process.platform,
     fetch: globalThis.fetch,
     packageName: packageJson.name,
     packageVersion: packageJson.version,

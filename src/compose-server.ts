@@ -1,3 +1,4 @@
+import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -6,19 +7,35 @@ import { guardContractDigest } from '#compose-server-contract-digest.ts';
 import { createServerIdentity } from '#compose-server-identity.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
 import { createVerbHandlers } from '#compose-verbs.ts';
+import { connectReviewer } from '#mcp-server/application/connect-reviewer/connect-reviewer.use-case.ts';
 import { elicitConsent } from '#mcp-server/application/elicit-consent/elicit-consent.use-case.ts';
 import { buildPublishedContract } from '#mcp-server/domain/published-contract/build-published-contract/build-published-contract.ts';
 import { createFormConsentElicitor } from '#mcp-server/infrastructure/form-consent-elicitor/form-consent-elicitor.adapter.ts';
+import { createLoopbackConnectPage } from '#mcp-server/infrastructure/loopback-connect-page/loopback-connect-page.adapter.ts';
 import { loadPublishedAssets } from '#mcp-server/infrastructure/published-assets/published-assets.adapter.ts';
+import { createSystemScheduler } from '#mcp-server/infrastructure/system-scheduler/system-scheduler.adapter.ts';
+import { createUrlConnectionElicitor } from '#mcp-server/infrastructure/url-connection-elicitor/url-connection-elicitor.adapter.ts';
 import { createMcpServer } from '#mcp-server/presentation/create-mcp-server/create-mcp-server.ts';
 import { runReviewCommand } from '#review-command/application/run-review-command/run-review-command.use-case.ts';
+import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
+import { createLayeredReviewerCredentials } from '#reviewer-backend/infrastructure/layered-reviewer-credentials/layered-reviewer-credentials.adapter.ts';
+import { createNodeCommandRunner } from '#reviewer-backend/infrastructure/node-command-runner/node-command-runner.adapter.ts';
+import { createOsKeychainCredentialStore } from '#reviewer-backend/infrastructure/os-keychain-credential-store/os-keychain-credential-store.adapter.ts';
 import { createNodeExclusiveFileWriter } from '#shared/infrastructure/node-exclusive-file-writer/node-exclusive-file-writer.adapter.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { createSystemClock } from '#shared/infrastructure/system-clock/system-clock.adapter.ts';
 
+const CONNECT_TOKEN_BYTES = 32;
+
 // Composition root of the server: process facts in, an MCP server ready to connect to a transport out.
 // The workspace is only resolved to a path here; the ports normalize it to the worktree root on the first call.
 export const createReviewServer = (facts: ServerFacts): McpServer => {
+  // D8: the key comes from the environment first, then from the OS keychain; one object serves every composition site.
+  const keychain = createOsKeychainCredentialStore({
+    platform: facts.platform,
+    runner: facts.commandRunner ?? createNodeCommandRunner(),
+  });
+  const credentials = createLayeredReviewerCredentials([createEnvReviewerCredentials(facts.env), keychain]);
   const options = {
     fs: createNodeRepositoryFs(),
     writer: createNodeExclusiveFileWriter(),
@@ -28,6 +45,7 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     clock: createSystemClock(),
     fetch: facts.fetch,
     identity: createServerIdentity(facts),
+    credentials,
   };
   const handlers = createVerbHandlers(options);
   // A second table that records the elicitation channel: only the answer of a form the human filled in reaches it.
@@ -39,10 +57,19 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
   server = createMcpServer({
     name: facts.packageName,
     version: facts.packageVersion,
-    run: elicitConsent({
-      run,
-      runElicited: (command) => runReviewCommand(elicitedHandlers, command),
-      elicit: createFormConsentElicitor(() => server?.server),
+    run: connectReviewer({
+      run: elicitConsent({
+        run,
+        runElicited: (command) => runReviewCommand(elicitedHandlers, command),
+        elicit: createFormConsentElicitor(() => server?.server),
+      }),
+      connect: createLoopbackConnectPage({
+        store: keychain,
+        scheduler: createSystemScheduler(),
+        newToken: () => randomBytes(CONNECT_TOKEN_BYTES).toString('base64url'),
+      }),
+      urlElicitor: createUrlConnectionElicitor(() => server?.server),
+      newElicitationId: randomUUID,
     }),
     schemaNames: [...PUBLISHED_SCHEMAS.keys()],
     contract,

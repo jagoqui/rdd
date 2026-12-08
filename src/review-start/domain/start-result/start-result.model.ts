@@ -78,6 +78,8 @@ export interface StopDetailWire {
   readonly source?: ModeSource;
   readonly continuation?: ContinuationView;
   readonly reason?: string;
+  // Added by the server layer when it can offer the provider connection page; the use case never sets it.
+  readonly connect_url?: string;
 }
 
 export interface ReasonWire {

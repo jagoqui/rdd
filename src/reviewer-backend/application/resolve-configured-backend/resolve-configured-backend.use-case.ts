@@ -19,6 +19,6 @@ export const resolveConfiguredBackend = async ({
   }
   return resolveReviewerBackend({
     settings: mergeReviewerSettings(reading.layers),
-    credentialAvailable: credentials.apiKey() !== undefined,
+    credentialAvailable: (await credentials.apiKey()) !== undefined,
   });
 };

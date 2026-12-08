@@ -5,6 +5,7 @@ import { canonicalWorktreePath } from '#compose-assessment.ts';
 import { createCorrectionFreezer } from '#compose-capture-freezer.ts';
 import { createRoleRunner } from '#compose-capture-runner.ts';
 import { createCaptureRecordStore } from '#compose-capture-store.ts';
+import { credentialsOf } from '#compose-credentials.ts';
 import { createStateStore } from '#compose-state-store.ts';
 import type { ValidationPorts } from '#review-capture/application/capture/capture-validation/capture-validation.model.ts';
 import { readCandidateContext } from '#review-capture/application/context/read-candidate-context/read-candidate-context.ts';
@@ -19,7 +20,6 @@ import validatorSchema from '#review-capture/domain/validator/rdd-review-validat
   type: 'json',
 };
 import { createTreeReader } from '#review-capture/infrastructure/tree-reader/tree-reader.adapter.ts';
-import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
 import { createOpenAiCompatibleChatClient } from '#reviewer-backend/infrastructure/openai-compatible-chat-client/create-openai-compatible-chat-client/create-openai-compatible-chat-client.ts';
 import { DEFAULT_NAMESPACE } from '#snapshot/application/freeze-current-changes/freeze-current-changes.constants.ts';
 import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
@@ -36,7 +36,7 @@ export const createCapturePorts = async (requested: CapturePortsOptions): Promis
     store: createCaptureRecordStore(stateStore),
     runner: createRoleRunner({
       client: createOpenAiCompatibleChatClient({ fetch: requested.fetch }),
-      credentials: createEnvReviewerCredentials(requested.env),
+      credentials: credentialsOf(requested),
     }),
     contexts: { read: (target, limits) => readCandidateContext({ trees }, target, limits) },
     changedLines: { read: (target) => readChangedLineIndex({ trees }, target) },

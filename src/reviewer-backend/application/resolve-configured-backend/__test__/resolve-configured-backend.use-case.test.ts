@@ -17,7 +17,7 @@ const ports = (apiKey: string | undefined, reading: 'valid' | 'invalid' = 'valid
   settings: {
     read: vi.fn(async () => (reading === 'valid' ? { kind: 'valid' as const, layers } : { kind: 'invalid' as const })),
   },
-  credentials: { apiKey: vi.fn(() => apiKey) },
+  credentials: { apiKey: vi.fn(async () => apiKey) },
 });
 
 describe('resolveConfiguredBackend', () => {

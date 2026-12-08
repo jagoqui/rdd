@@ -9,7 +9,7 @@ export const runReviewerRole = async (
   { client, credentials }: ReviewerRolePorts,
   { backend, role, prompt }: ReviewerRoleRequest,
 ): Promise<ReviewerRoleOutcome> => {
-  const apiKey = credentials.apiKey();
+  const apiKey = await credentials.apiKey();
   if (apiKey === undefined) {
     return { kind: 'failed', reason: 'credential_missing' };
   }

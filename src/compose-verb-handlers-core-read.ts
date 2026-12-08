@@ -1,5 +1,6 @@
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
 import { canonicalWorktreePath, createAssessmentPorts } from '#compose-assessment.ts';
+import { credentialsOf } from '#compose-credentials.ts';
 import { rangeRequestOf } from '#compose-verb-handlers-core-candidate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, refused, requestInvalid } from '#compose-verb-handlers-core-result.ts';
@@ -10,7 +11,6 @@ import { createLocalModePorts } from '#mode/infrastructure/local-mode-ports/crea
 import { describeCapabilities } from '#review-capabilities/application/describe-capabilities/describe-capabilities.use-case.ts';
 import type { VerbHandler } from '#review-command/application/ports/verb-handlers.port.ts';
 import type { CommandFlags } from '#review-command/domain/parse-command/parse-command.model.ts';
-import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
 
 const MODE_CHANGES = ['enable', 'disable'] as const;
 const MODE_SCOPES = ['global', 'clone'] as const;
@@ -56,13 +56,13 @@ export const createModeHandler =
 export const createCapabilitiesHandler =
   (options: CoreVerbHandlersOptions): VerbHandler =>
   async ({ flags: { contract } }) => {
-    const credentials = createEnvReviewerCredentials(options.env);
+    const credentials = credentialsOf(options);
     const outcome = await describeCapabilities(
       {
         declaration: {
           read: async () => ({
             ...options.identity,
-            reviewerBackend: { id: 'llm-api', credentialConfigured: credentials.apiKey() !== undefined },
+            reviewerBackend: { id: 'llm-api', credentialConfigured: (await credentials.apiKey()) !== undefined },
           }),
         },
       },

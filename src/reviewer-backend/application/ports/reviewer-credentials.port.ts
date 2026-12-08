@@ -1,3 +1,3 @@
 export interface ReviewerCredentials {
-  readonly apiKey: () => string | undefined;
+  readonly apiKey: () => Promise<string | undefined>;
 }

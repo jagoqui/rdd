@@ -10,7 +10,7 @@ const reviewer = {
   temperature: 0,
   roles: { lens: { model: 'a' }, refuter: { model: 'b' }, validator: { model: 'c' } },
 };
-const ports = { client: { complete: vi.fn() }, credentials: { apiKey: vi.fn() } };
+const ports = { client: { complete: vi.fn() }, credentials: { apiKey: vi.fn(async () => undefined) } };
 
 describe('createRoleRunner', () => {
   it('runs the role against the normalized endpoint of the frozen backend', async () => {

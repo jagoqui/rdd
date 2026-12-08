@@ -522,6 +522,10 @@
           "type": "string",
           "minLength": 1
         },
+        "connect_url": {
+          "type": "string",
+          "pattern": "^http://127\\.0\\.0\\.1:[0-9]+/connect/[A-Za-z0-9_-]+$"
+        },
         "continuation": {
           "oneOf": [
             {

@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
 import type { ReviewPortsOptions } from '#compose.model.ts';
 import { canonicalWorktreePath, createAssessmentPorts } from '#compose-assessment.ts';
 import { createStartBudgetGate } from '#compose-budget-gate.ts';
 import { createCaptureRecordStore } from '#compose-capture-store.ts';
 import { createCollectPlanner } from '#compose-collect-planner.ts';
+import { credentialsOf } from '#compose-credentials.ts';
 import { createStateStore } from '#compose-state-store.ts';
 import { buildConsentEnvelope } from '#consent/domain/consent-envelope/build-consent-envelope/build-consent-envelope.ts';
 import { normalizeConsentLocale } from '#consent/domain/consent-locale/normalize-consent-locale/normalize-consent-locale.ts';
@@ -26,7 +26,6 @@ import type { TokenSource } from '#review-start/application/ports/token-source.p
 import type { ReviewStateStore } from '#review-state/application/ports/review-state-store.port.ts';
 import { lineageIdFor } from '#review-state/domain/lineage-id/lineage-id-for/lineage-id-for.ts';
 import { resolveConfiguredBackend } from '#reviewer-backend/application/resolve-configured-backend/resolve-configured-backend.use-case.ts';
-import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
 import { createLocalReviewerSettingsSource } from '#reviewer-backend/infrastructure/local-reviewer-settings-source/local-reviewer-settings-source.adapter.ts';
 import { DEFAULT_NAMESPACE } from '#snapshot/application/freeze-current-changes/freeze-current-changes.constants.ts';
 import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
@@ -90,7 +89,7 @@ const createStartBackendGate = (options: ReviewPortsOptions): StartBackendGate =
     homeDir: options.homeDir,
     workspaceSettingsPath: join(options.worktree, DEFAULT_SETTINGS_DIR, SETTINGS_FILE_NAME),
   });
-  const credentials = createEnvReviewerCredentials(options.env);
+  const credentials = credentialsOf(options);
   return {
     resolve: async () => {
       const resolution = await resolveConfiguredBackend({ settings, credentials });

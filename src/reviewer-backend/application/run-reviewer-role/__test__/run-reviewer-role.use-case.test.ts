@@ -13,7 +13,7 @@ const backend = {
 
 const ports = (apiKey: string | undefined) => ({
   client: { complete: vi.fn(async (): Promise<ReviewerChatOutcome> => ({ kind: 'completed', content: 'raw reply' })) },
-  credentials: { apiKey: vi.fn(() => apiKey) },
+  credentials: { apiKey: vi.fn(async () => apiKey) },
 });
 
 describe('runReviewerRole', () => {

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-invalidated/v1.json",
+  "title": "RDD invalidate response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "lineage_id", "state", "store_revision"],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-invalidated/v1"
+    },
+    "operation": {
+      "const": "review/invalidate"
+    },
+    "lineage_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "state": {
+      "const": "invalidated"
+    },
+    "store_revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

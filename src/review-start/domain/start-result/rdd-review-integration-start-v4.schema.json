@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-integration-start/v4.json",
+  "title": "RDD review START answer: created, replayed, closed, declined, stop or refusal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "contract", "operation", "action"],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-integration.start/v4"
+    },
+    "contract": {
+      "const": "rdd.review-integration/v2"
+    },
+    "operation": {
+      "const": "review.start"
+    },
+    "action": {
+      "enum": ["created", "replayed", "closed", "declined", "stop", "refused"]
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lenses_required": {
+      "type": "boolean"
+    },
+    "lineage_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "revision": {
+      "$ref": "#/$defs/sha256"
+    },
+    "state": {
+      "enum": ["reviewing", "approved"]
+    },
+    "risk_level": {
+      "enum": ["passive", "medium", "high"]
+    },
+    "selected_lenses": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["review-risk", "review-resilience", "review-readability", "review-reliability"]
+      }
+    },
+    "lenses_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "changed_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "changed_lines": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "correction_budget": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200
+    },
+    "risk_reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item", "id"],
+      "properties": {
+        "item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "consent_channel": {
+      "enum": ["relay", "elicitation", "none"]
+    },
+    "next_transition": {
+      "$ref": "#/$defs/status_transition"
+    },
+    "acknowledgement": {
+      "$ref": "#/$defs/acknowledgement"
+    },
+    "stop": {
+      "$ref": "#/$defs/stop_detail"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "enum": ["created", "replayed"]
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": false,
+          "description": false,
+          "stop": false,
+          "acknowledgement": false,
+          "state": {
+            "const": "reviewing"
+          },
+          "consent_channel": {
+            "enum": ["relay", "elicitation"]
+          },
+          "risk_level": {
+            "enum": ["medium", "high"]
+          },
+          "selected_lenses": {
+            "type": "array",
+            "minItems": 1
+          },
+          "lenses_required": {},
+          "lineage_id": {},
+          "revision": {},
+          "target": {
+            "type": "object",
+            "required": ["base_tree", "candidate_tree"],
+            "properties": {
+              "base_tree": {},
+              "candidate_tree": {}
+            }
+          },
+          "changed_files": {},
+          "changed_lines": {},
+          "correction_budget": {},
+          "risk_reasons": {},
+          "next_transition": {}
+        },
+        "required": [
+          "lenses_required",
+          "lineage_id",
+          "revision",
+          "state",
+          "risk_level",
+          "selected_lenses",
+          "target",
+          "changed_files",
+          "changed_lines",
+          "correction_budget",
+          "risk_reasons",
+          "consent_channel",
+          "next_transition"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "closed"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": false,
+          "description": false,
+          "stop": false,
+          "next_transition": false,
+          "state": {
+            "const": "approved"
+          },
+          "consent_channel": {
+            "const": "none"
+          },
+          "risk_level": {
+            "const": "passive"
+          },
+          "selected_lenses": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "lenses_required": {},
+          "lineage_id": {},
+          "revision": {},
+          "target": {
+            "type": "object",
+            "required": ["base_tree", "candidate_tree"],
+            "properties": {
+              "base_tree": {},
+              "candidate_tree": {}
+            }
+          },
+          "changed_files": {},
+          "changed_lines": {},
+          "correction_budget": {},
+          "risk_reasons": {},
+          "acknowledgement": {}
+        },
+        "required": [
+          "lenses_required",
+          "lineage_id",
+          "revision",
+          "state",
+          "risk_level",
+          "selected_lenses",
+          "target",
+          "changed_files",
+          "changed_lines",
+          "correction_budget",
+          "risk_reasons",
+          "consent_channel",
+          "acknowledgement"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "declined"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "risk_level": {
+            "enum": ["medium", "high"]
+          },
+          "lineage_id": false,
+          "revision": false,
+          "state": false,
+          "target": false,
+          "next_transition": false,
+          "acknowledgement": false,
+          "reason_code": false,
+          "description": false,
+          "stop": false,
+          "changed_files": {},
+          "changed_lines": {}
+        },
+        "required": ["risk_level", "changed_files", "changed_lines"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "stop"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "rdd_disabled",
+              "target_already_acknowledged",
+              "acknowledged_predecessor_passive_delta",
+              "acknowledged_boundary_reaches_head",
+              "transaction_already_bound",
+              "lineage_unknown",
+              "revision_stale",
+              "target_mismatch",
+              "reviewer_backend_unavailable",
+              "lens_context_budget_exceeded",
+              "correction_context_budget_exceeded",
+              "correction_request_unavailable",
+              "corrected_candidate_unavailable",
+              "unachievable_lens_slot",
+              "captured_artifacts_unverifiable",
+              "native_stop_required",
+              "manual_intervention_required"
+            ]
+          },
+          "description": false,
+          "next_transition": false,
+          "acknowledgement": false,
+          "risk_level": false,
+          "stop": {}
+        },
+        "required": ["reason_code", "stop"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "refused"
+          }
+        },
+        "required": ["action"]
+      },
+      "then": {
+        "properties": {
+          "reason_code": {
+            "enum": [
+              "escalation_unpaired",
+              "escalation_item_invalid",
+              "escalation_reason_invalid",
+              "base_ref_unresolvable",
+              "worktree_dirty_without_committed_only",
+              "no_pending_changes",
+              "lens_selection_unpaired",
+              "lens_focus_conflict",
+              "lens_unknown",
+              "lens_repeated",
+              "lens_reason_invalid",
+              "lenses_on_passive",
+              "focus_unknown",
+              "stale_target_identity",
+              "target_evidence_invalid"
+            ]
+          },
+          "stop": false,
+          "next_transition": false,
+          "acknowledgement": false,
+          "lineage_id": false,
+          "revision": false,
+          "target": false,
+          "risk_level": false,
+          "description": {}
+        },
+        "required": ["reason_code", "description"]
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "git_tree": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "identity"],
+      "properties": {
+        "kind": {
+          "enum": ["current-changes", "base-diff"]
+        },
+        "identity": {
+          "$ref": "#/$defs/sha256"
+        },
+        "base_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_tree": {
+          "$ref": "#/$defs/git_tree"
+        },
+        "candidate_tree": {
+          "$ref": "#/$defs/git_tree"
+        }
+      }
+    },
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "token"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "status_transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reason_code", "operation", "command", "arguments"],
+      "properties": {
+        "kind": {
+          "const": "execute"
+        },
+        "reason_code": {
+          "const": "review_status_required"
+        },
+        "operation": {
+          "const": "review.status"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "$ref": "#/$defs/argument"
+          }
+        }
+      }
+    },
+    "acknowledgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "command", "arguments"],
+      "properties": {
+        "operation": {
+          "const": "review.acknowledge-approved"
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arguments": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "properties": {
+                "name": {
+                  "const": "lineage"
+                }
+              },
+              "type": "object",
+              "required": ["name"]
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "target"
+                },
+                "value": {
+                  "$ref": "#/$defs/sha256"
+                }
+              },
+              "type": "object",
+              "required": ["name"]
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "expected-revision"
+                },
+                "value": {
+                  "$ref": "#/$defs/sha256"
+                }
+              },
+              "type": "object",
+              "required": ["name"]
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "token"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "type": "object",
+              "required": ["name"]
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/argument"
+          }
+        }
+      }
+    },
+    "stop_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": ["global", "workspace", "clone"]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "connect_url": {
+          "type": "string",
+          "pattern": "^http://127\\.0\\.0\\.1:[0-9]+/connect/[A-Za-z0-9_-]+$"
+        },
+        "continuation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "command"],
+              "properties": {
+                "kind": {
+                  "const": "command"
+                },
+                "command": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "key", "value"],
+              "properties": {
+                "kind": {
+                  "const": "setting"
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-integration-consent/v3.json",
+  "title": "RDD review integration consent envelope v3",
+  "description": "The blocking consent question START relays to the caller: two answers in a fixed order, each with its full START transition, and an off path that disables review for the clone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "contract",
+    "operation",
+    "action",
+    "blocking",
+    "locale",
+    "risk_level",
+    "changed_paths",
+    "changed_lines",
+    "headline",
+    "reason",
+    "value",
+    "risk_evidence",
+    "choices",
+    "off_path"
+  ],
+  "properties": {
+    "schema": { "const": "rdd.review-integration.consent/v3" },
+    "contract": { "const": "rdd.review-integration/v2" },
+    "operation": { "const": "review.start" },
+    "action": { "const": "consent_required" },
+    "blocking": { "const": true },
+    "locale": { "enum": ["en", "es"] },
+    "locale_fallback": { "const": true },
+    "risk_level": { "enum": ["medium", "high"] },
+    "changed_paths": { "type": "integer", "minimum": 0 },
+    "changed_lines": { "type": "integer", "minimum": 0 },
+    "headline": { "type": "string", "minLength": 1 },
+    "reason": { "type": "string", "minLength": 1 },
+    "value": { "type": "string", "minLength": 1 },
+    "risk_evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "choices": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [{ "$ref": "#/$defs/choice_granted" }, { "$ref": "#/$defs/choice_declined" }],
+      "items": false
+    },
+    "off_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "invocation"],
+      "properties": {
+        "note": { "type": "string", "minLength": 1 },
+        "invocation": { "$ref": "#/$defs/disable_invocation" }
+      }
+    }
+  },
+  "$defs": {
+    "argument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "token"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "value": { "type": "string" },
+        "token": { "type": "string", "pattern": "^--[a-z][a-z0-9-]*=" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "command", "arguments"],
+      "properties": {
+        "operation": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 },
+        "arguments": { "type": "array", "items": { "$ref": "#/$defs/argument" } }
+      }
+    },
+    "consent_invocation_granted": {
+      "allOf": [
+        { "$ref": "#/$defs/transition" },
+        {
+          "type": "object",
+          "properties": {
+            "operation": { "const": "review.start" },
+            "arguments": {
+              "type": "array",
+              "contains": {
+                "type": "object",
+                "required": ["name", "value"],
+                "properties": { "name": { "const": "consent" }, "value": { "const": "granted" } }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          }
+        }
+      ]
+    },
+    "consent_invocation_declined": {
+      "allOf": [
+        { "$ref": "#/$defs/transition" },
+        {
+          "type": "object",
+          "properties": {
+            "operation": { "const": "review.start" },
+            "arguments": {
+              "type": "array",
+              "contains": {
+                "type": "object",
+                "required": ["name", "value"],
+                "properties": { "name": { "const": "consent" }, "value": { "const": "declined" } }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          }
+        }
+      ]
+    },
+    "disable_invocation": {
+      "allOf": [
+        { "$ref": "#/$defs/transition" },
+        {
+          "type": "object",
+          "properties": {
+            "operation": { "const": "review.mode" },
+            "arguments": {
+              "type": "array",
+              "allOf": [
+                {
+                  "contains": {
+                    "type": "object",
+                    "required": ["name", "value"],
+                    "properties": { "name": { "const": "action" }, "value": { "const": "disable" } }
+                  }
+                },
+                {
+                  "contains": {
+                    "type": "object",
+                    "required": ["name", "value"],
+                    "properties": { "name": { "const": "scope" }, "value": { "const": "clone" } }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answer", "label", "effect", "invocation"],
+      "properties": {
+        "answer": { "enum": ["granted", "declined"] },
+        "label": { "type": "string", "minLength": 1 },
+        "effect": { "type": "string", "minLength": 1 },
+        "invocation": { "$ref": "#/$defs/transition" }
+      }
+    },
+    "choice_granted": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/choice" }],
+      "properties": {
+        "answer": { "const": "granted" },
+        "invocation": { "$ref": "#/$defs/consent_invocation_granted" }
+      }
+    },
+    "choice_declined": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/choice" }],
+      "properties": {
+        "answer": { "const": "declined" },
+        "invocation": { "$ref": "#/$defs/consent_invocation_declined" }
+      }
+    }
+  }
+}

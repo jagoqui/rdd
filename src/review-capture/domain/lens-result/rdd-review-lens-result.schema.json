@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/review/reviewer/v1.json",
+  "title": "RDD reviewer result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["inspection", "findings", "evidence"],
+  "properties": {
+    "subject_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Optional echo of the bound subject hash; omit it from new reviewer output."
+    },
+    "lens": {
+      "type": "string",
+      "enum": [
+        "risk",
+        "resilience",
+        "readability",
+        "reliability",
+        "review-risk",
+        "review-resilience",
+        "review-readability",
+        "review-reliability"
+      ],
+      "description": "Optional echo of the selected lens; it must equal the lens the slot is bound to."
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "paths"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["completed", "incomplete", "ambiguous", "out_of_scope", "binding_mismatch"],
+          "description": "\"completed\" asserts every changed_path_manifest path was actually inspected. Any other value is a typed refusal of this slot: the candidate could not be inspected completely (incomplete), the inspection was ambiguous, left the candidate (out_of_scope) or did not match the binding (binding_mismatch). Evidence prose is not a substitute for this field."
+        },
+        "paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Complete unique unordered set of every changed_path_manifest.path when status is \"completed\"; empty otherwise."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the inspection is not completed."
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["location", "severity", "claim", "proof_refs"],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "severity": {
+                  "enum": ["BLOCKER", "CRITICAL"]
+                }
+              },
+              "required": ["severity"]
+            },
+            "then": {
+              "required": ["evidence_class", "causal_disposition"],
+              "properties": {
+                "evidence_class": true,
+                "causal_disposition": true
+              }
+            }
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R[1-4]-[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "description": "Optional explicit ID; omit it to receive a server-assigned ID. When present it must carry the prefix bound to the selected lens: risk=R1-, readability=R2-, reliability=R3-, resilience=R4-."
+          },
+          "location": {
+            "type": "string",
+            "description": "One canonical repository-relative path:line or inclusive path:start-end span.",
+            "pattern": "^.+:[1-9][0-9]*(?:-[1-9][0-9]*)?$"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["BLOCKER", "CRITICAL", "WARNING", "SUGGESTION"]
+          },
+          "claim": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "proof_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "not": {
+                "pattern": "^\\s*(?:[nN]/[aA]|[nN][aA]|[nN][oO][nN][eE]|[tT][oO][dD][oO]|[tT][bB][dD]|[pP][aA][sS][sS]|[pP][aA][sS][sS][eE][dD]|[sS][uU][cC][cC][eE][sS][sS]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR])\\s*$"
+              }
+            }
+          },
+          "evidence_class": {
+            "type": "string",
+            "enum": ["deterministic", "inferential", "insufficient"]
+          },
+          "causal_disposition": {
+            "type": "string",
+            "enum": ["introduced", "behavior-activated", "worsened", "pre-existing", "base-only", "unknown"]
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "\\S",
+        "not": {
+          "pattern": "^\\s*(?:[nN]/[aA]|[nN][aA]|[nN][oO][nN][eE]|[tT][oO][dD][oO]|[tT][bB][dD]|[pP][aA][sS][sS]|[pP][aA][sS][sS][eE][dD]|[sS][uU][cC][cC][eE][sS][sS]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR])\\s*$"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "inspection": {
+        "status": "completed",
+        "paths": ["internal/example.go"]
+      },
+      "findings": [],
+      "evidence": ["reviewed the complete candidate scope"]
+    },
+    {
+      "inspection": {
+        "status": "incomplete",
+        "paths": [],
+        "reason": "the immutable inspection timed out before any path could be read"
+      },
+      "findings": [],
+      "evidence": ["inspection was incomplete; see inspection.reason"]
+    }
+  ]
+}

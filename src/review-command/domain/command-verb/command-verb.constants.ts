@@ -1,0 +1,64 @@
+import type { VerbSpec } from '#review-command/domain/command-verb/command-verb.model.ts';
+
+export const OPERATION_PREFIX = 'review.';
+
+export const FORBIDDEN_FLAGS: ReadonlyArray<string> = ['cwd'];
+
+const BINDING = ['lineage', 'target', 'expected-revision', 'agent'];
+const LENS_SLOT = [...BINDING, 'lens', 'order', 'subject-hash'];
+const CANDIDATE = [
+  'contract',
+  'contract-digest',
+  'agent',
+  'target-evidence',
+  'base-ref',
+  'focus',
+  'lenses',
+  'lenses-reason',
+  'escalate-item',
+  'escalate-reason',
+  'locale',
+];
+
+export const VERB_SPECS = {
+  mode: { positional: 'action', value: ['action', 'scope', 'expected-revision'], boolean: [] },
+  capabilities: { value: ['contract', 'agent'], boolean: [] },
+  assess: {
+    value: ['base-ref', 'escalate-item', 'escalate-reason', 'agent'],
+    boolean: ['committed-only', 'json'],
+  },
+  status: {
+    value: [...CANDIDATE, 'lineage', 'revision', 'target'],
+    boolean: ['committed-only', 'next-transition', 'json'],
+  },
+  start: { value: [...CANDIDATE, 'target', 'consent'], boolean: ['committed-only', 'json'] },
+  'capture-result': { value: LENS_SLOT, boolean: [] },
+  'capture-refuter': { value: BINDING, boolean: [] },
+  'capture-correction-plan': { value: [...BINDING, 'request-hash', 'correction-lines'], boolean: [] },
+  'capture-validation': { value: [...BINDING, 'request-hash'], boolean: [] },
+  'capture-unachievable': { value: [...LENS_SLOT, 'reason', 'detail'], boolean: ['withdraw'] },
+  'acknowledge-approved': { value: [...BINDING, 'token'], boolean: [] },
+  validate: { value: ['gate', 'agent'], boolean: ['json'] },
+  invalidate: { value: ['lineage', 'expected-revision', 'reason'], boolean: [] },
+  abandon: {
+    value: ['lineage', 'expected-revision', 'reason', 'actor', 'maintainer-authorization'],
+    boolean: [],
+  },
+  schema: { value: ['name'], boolean: [] },
+} as const satisfies Record<string, VerbSpec>;
+
+export const VERB_NAMES = Object.keys(VERB_SPECS).filter((name): name is keyof typeof VERB_SPECS =>
+  Object.hasOwn(VERB_SPECS, name),
+);
+
+export const UNSUPPORTED_VERBS: ReadonlyArray<string> = [
+  'recover',
+  'repair',
+  'reopen-results',
+  'reclaim',
+  'inspect-authority',
+  'store-reset',
+  'stop-hook',
+  'opencode-transport',
+  'sync',
+];

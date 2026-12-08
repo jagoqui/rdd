@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-assessment/v1.json",
+  "title": "RDD read-only review candidate risk assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "risk",
+    "reasons",
+    "changed_paths",
+    "changed_lines",
+    "candidate",
+    "review_due",
+    "review_due_reason"
+  ],
+  "properties": {
+    "schema": { "const": "rdd.review-assessment/v1" },
+    "risk": { "enum": ["passive", "medium", "high"] },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "changed_paths": { "type": "integer", "minimum": 0 },
+    "changed_lines": { "type": "integer", "minimum": 0 },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "consumed"],
+      "properties": {
+        "kind": { "enum": ["current-changes", "base-diff"] },
+        "base_ref": { "type": "string", "minLength": 1 },
+        "consumed": { "type": "boolean" }
+      }
+    },
+    "review_due": { "type": "boolean" },
+    "review_due_reason": { "enum": ["high_risk", "under_budget", "passive", "already_reviewed"] },
+    "escalation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item", "id"],
+      "properties": {
+        "item": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "id": {
+          "enum": [
+            "irreversible_data",
+            "security",
+            "consumed_contract",
+            "concurrency",
+            "delivery_environment",
+            "untested_regression"
+          ]
+        }
+      }
+    },
+    "next_transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "command", "arguments"],
+      "properties": {
+        "operation": { "const": "review.status" },
+        "command": { "type": "string", "minLength": 1 },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value", "token"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "value": { "type": "string" },
+              "token": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "review_due": { "const": true } }, "required": ["review_due"] },
+      "then": { "properties": { "next_transition": {} }, "required": ["next_transition"] },
+      "else": { "properties": { "next_transition": false } }
+    },
+    {
+      "if": { "properties": { "review_due": { "const": true } }, "required": ["review_due"] },
+      "then": { "properties": { "review_due_reason": { "const": "high_risk" }, "risk": { "const": "high" } } }
+    }
+  ]
+}

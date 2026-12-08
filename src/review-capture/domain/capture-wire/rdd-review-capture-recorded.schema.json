@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-capture-recorded/v1.json",
+  "title": "RDD capture verb recorded response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "outcome", "lineage_id"],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-capture-recorded/v1"
+    },
+    "operation": {
+      "enum": [
+        "review/capture-result",
+        "review/capture-refuter",
+        "review/capture-correction-plan",
+        "review/capture-validation",
+        "review/capture-unachievable"
+      ]
+    },
+    "outcome": {
+      "enum": ["captured", "planned", "inconclusive", "declared", "unchanged", "withdrawn"]
+    },
+    "lineage_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "state": {
+      "enum": ["reviewing", "correction_required", "validating", "escalated", "approved", "invalidated"]
+    },
+    "phase_revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "store_revision": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "removed": {
+      "type": "boolean"
+    },
+    "validator_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "enum": ["captured", "planned", "inconclusive", "declared"]
+          }
+        }
+      },
+      "then": {
+        "required": ["state", "phase_revision", "store_revision"],
+        "properties": {
+          "state": true,
+          "phase_revision": true,
+          "store_revision": true
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["removed"],
+        "properties": {
+          "removed": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": ["state", "phase_revision", "store_revision"],
+        "properties": {
+          "state": true,
+          "phase_revision": true,
+          "store_revision": true
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "const": "inconclusive"
+          }
+        }
+      },
+      "then": {
+        "required": ["validator_attempts"],
+        "properties": {
+          "validator_attempts": true,
+          "operation": {
+            "const": "review/capture-validation"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "const": "withdrawn"
+          }
+        }
+      },
+      "then": {
+        "required": ["removed"],
+        "properties": {
+          "removed": true,
+          "operation": {
+            "const": "review/capture-unachievable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "enum": ["declared", "unchanged"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "review/capture-unachievable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "const": "planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "review/capture-correction-plan"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": {
+            "const": "captured"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operation": {
+            "enum": ["review/capture-result", "review/capture-refuter", "review/capture-validation"]
+          }
+        }
+      }
+    }
+  ]
+}

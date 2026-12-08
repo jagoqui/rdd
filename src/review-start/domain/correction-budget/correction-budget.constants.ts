@@ -1,0 +1,3 @@
+export const CORRECTION_BUDGET_CAP = 200;
+
+export const CORRECTION_BUDGET_FLOOR = 2;

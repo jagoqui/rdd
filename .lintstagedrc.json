@@ -1,0 +1,5 @@
+{
+  "*.{ts,mjs,json,jsonc}": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
+  "*.{ts,mjs}": "eslint --max-warnings 0 --report-unused-disable-directives --no-warn-ignored",
+  "*.md": "markdownlint-cli2 --fix"
+}

@@ -5,20 +5,61 @@
   "description": "Receipt-driven review MCP server",
   "license": "UNLICENSED",
   "type": "module",
+  "bin": {
+    "rdd-mcp": "./dist/rdd-mcp.js"
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md"],
+  "imports": {
+    "#*": "./src/*"
+  },
   "engines": {
     "node": ">=24"
   },
   "packageManager": "pnpm@12.26.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
-    "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
-    "bench:f0": "node spikes/f0/bench.ts"
+    "build": "tsdown",
+    "typecheck": "tsc -p config/tsconfig/tsconfig.src.json && tsc -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "test:related": "vitest related --run --passWithNoTests",
+    "test:mutation": "stryker run",
+    "lint": "biome check . && eslint . --max-warnings 0 --report-unused-disable-directives && markdownlint-cli2",
+    "lint:biome": "biome check .",
+    "lint:eslint": "eslint . --max-warnings 0 --report-unused-disable-directives",
+    "lint:markdown": "markdownlint-cli2",
+    "lint:fix": "biome check --write . && eslint . --fix --max-warnings 0 && markdownlint-cli2 --fix",
+    "bench:freeze": "node scripts/bench-freeze.ts",
+    "prepare": "node scripts/install-git-hooks.mjs"
   },
   "dependencies": {
-    "isomorphic-git": "^1.45.1"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "isomorphic-git": "1.45.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
-    "typescript": "^7.0.2"
+    "@babel/core": "8.1.5",
+    "@babel/eslint-parser": "8.1.5",
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/node": "24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-check-file": "3.3.2",
+    "fast-check": "4.11.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3",
+    "markdownlint-cli2": "0.24.2",
+    "tsdown": "0.23.8",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }

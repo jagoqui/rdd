@@ -1,0 +1,9 @@
+{
+  "groups": [
+    {
+      "fixtures": ["capture-result-dry-run"],
+      "reason": "the server names a lens by its short id (reliability), the fixture by its agent name (review-reliability)",
+      "differences": ["lens +reliability", "lens -review-reliability"]
+    }
+  ]
+}

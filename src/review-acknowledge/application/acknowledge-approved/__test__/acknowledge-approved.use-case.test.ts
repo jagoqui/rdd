@@ -2,6 +2,7 @@ import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge
 import type {
   ApprovedAuthorityStore,
   ConsumptionRecorder,
+  CorrectedCandidateReader,
 } from '#review-acknowledge/application/ports/acknowledge-ports.port.ts';
 import { createApprovedState } from '#review-acknowledge/domain/approved-authority/approved-authority.mock.ts';
 import type { ApprovedAuthority } from '#review-acknowledge/domain/approved-authority/approved-authority.model.ts';
@@ -9,6 +10,7 @@ import type { ApprovedAuthority } from '#review-acknowledge/domain/approved-auth
 const TOKEN = 'c'.repeat(64);
 const REVISION = `sha256:${'b'.repeat(64)}`;
 const SNAPSHOT = `sha256:${'e'.repeat(64)}`;
+const CURRENT = `sha256:${'f'.repeat(64)}`;
 const state = createApprovedState({ acknowledgementToken: TOKEN });
 const record: ApprovedAuthority = { revision: REVISION, state };
 const request = {
@@ -18,7 +20,11 @@ const request = {
   token: TOKEN,
 };
 
-const setup = (outcome: 'stale' | 'missing' | 'runs-callback', current: ApprovedAuthority = record) => {
+const setup = (
+  outcome: 'stale' | 'missing' | 'runs-callback',
+  current: ApprovedAuthority = record,
+  currentIdentity: string | undefined = undefined,
+) => {
   const events: Array<string> = [];
   const store: ApprovedAuthorityStore = {
     discard: async (_lineage, _revision, beforeRemoval) => {
@@ -42,7 +48,13 @@ const setup = (outcome: 'stale' | 'missing' | 'runs-callback', current: Approved
       events.push(`record:${identity}@${worktree}`);
     },
   };
-  return { events, ports: { store, consumption } };
+  const corrected: CorrectedCandidateReader = {
+    currentIdentity: async ({ worktree, baseTree, snapshot }) => {
+      events.push(`read:${snapshot}@${worktree}:${baseTree}`);
+      return currentIdentity;
+    },
+  };
+  return { events, ports: { store, consumption, corrected } };
 };
 
 describe('acknowledgeApproved', () => {
@@ -58,16 +70,12 @@ describe('acknowledgeApproved', () => {
     });
   });
 
-  it('also records the corrected candidate identity', async () => {
-    const corrected = {
-      ...record,
-      state: { ...state, capture: { correction: { snapshot: SNAPSHOT } } },
-    };
-    const { ports, events } = setup('runs-callback', corrected);
+  it('does not read the worktree for an acknowledgement without a correction', async () => {
+    const { ports, events } = setup('runs-callback', record, CURRENT);
 
     await acknowledgeApproved(ports, request);
 
-    expect(events).toEqual(['discard', `record:${state.target.identity}@/repo`, `record:${SNAPSHOT}@/repo`, 'removed']);
+    expect(events).toEqual(['discard', `record:${state.target.identity}@/repo`, 'removed']);
   });
 
   it('refuses an invalid request before touching the store', async () => {
@@ -103,5 +111,44 @@ describe('acknowledgeApproved', () => {
       kind: 'refused',
       reason: 'authority_absent',
     });
+  });
+});
+
+const corrected = { ...record, state: { ...state, capture: { correction: { snapshot: SNAPSHOT } } } };
+
+describe('acknowledgeApproved with a correction', () => {
+  it('also records the corrected candidate identity', async () => {
+    const { ports, events } = setup('runs-callback', corrected);
+
+    await acknowledgeApproved(ports, request);
+
+    expect(events).toEqual([
+      'discard',
+      `read:${SNAPSHOT}@/repo:${state.target.candidateTree}`,
+      `record:${state.target.identity}@/repo`,
+      `record:${SNAPSHOT}@/repo`,
+      'removed',
+    ]);
+  });
+
+  it('also records the identity STATUS computes for the corrected worktree, before the lineage is removed', async () => {
+    const { ports, events } = setup('runs-callback', corrected, CURRENT);
+
+    await acknowledgeApproved(ports, request);
+
+    expect(events.filter((event) => event.startsWith('record:'))).toEqual([
+      `record:${state.target.identity}@/repo`,
+      `record:${SNAPSHOT}@/repo`,
+      `record:${CURRENT}@/repo`,
+    ]);
+    expect(events.at(-1)).toBe('removed');
+  });
+
+  it('reads the corrected worktree only after the acknowledgement is accepted', async () => {
+    const { ports, events } = setup('runs-callback', corrected, CURRENT);
+
+    await acknowledgeApproved(ports, { ...request, token: 'd'.repeat(64) });
+
+    expect(events).toEqual(['discard']);
   });
 });

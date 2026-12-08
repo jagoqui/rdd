@@ -115,7 +115,7 @@ describe('E1 corrected review cycle over the MCP review tool', () => {
     );
   });
 
-  it.fails('E1-D1: keeps the corrected candidate consumed after the burn of a corrected review', async () => {
+  it('E1-D1: keeps the corrected candidate consumed after the burn of a corrected review', async () => {
     const { client } = await reviewedAndAcknowledged(true);
 
     expect(bodyOf(await review(client, ['status']))).toMatchObject(

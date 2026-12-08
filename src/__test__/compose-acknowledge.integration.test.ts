@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020.js';
-
 import {
   acknowledge,
   argumentValue,
@@ -16,9 +15,15 @@ import {
   transactionsDir,
   write,
 } from '#__test__/compose-review.harness.ts';
+import { createAcknowledgePorts } from '#compose-acknowledge.ts';
 import acknowledgedSchema from '#review-acknowledge/domain/acknowledged-wire/rdd-review-acknowledged.schema.json' with {
   type: 'json',
 };
+import { createNodeExclusiveFileWriter } from '#shared/infrastructure/node-exclusive-file-writer/node-exclusive-file-writer.adapter.ts';
+import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
+import { freezeCurrentChanges } from '#snapshot/application/freeze-current-changes/freeze-current-changes.use-case.ts';
+import { freezeFixDiff } from '#snapshot/application/freeze-fix-diff/freeze-fix-diff.use-case.ts';
+import { createRepositoryPorts } from '#snapshot/infrastructure/repository-ports/create-repository-ports.ts';
 
 afterAll(() => sandbox.cleanup());
 
@@ -119,5 +124,60 @@ describe('acknowledge-approved over a real repository', () => {
       'authority_absent',
       'burned',
     ]);
+  });
+});
+
+describe('acknowledge-approved corrected candidate reader', () => {
+  const correctedWorktree = async () => {
+    const worktree = newRepository();
+    const repository = createRepositoryPorts({ fs: createNodeRepositoryFs() });
+    write(worktree, 'src/a.ts', 'export const a = 2;\n');
+    const reviewed = await freezeCurrentChanges(repository, { worktree });
+    write(worktree, 'src/a.ts', 'export const a = 3;\n');
+    const fixDiff = await freezeFixDiff(repository, { worktree, baseTree: reviewed.candidateTree });
+    const current = await freezeCurrentChanges(repository, { worktree });
+    const { corrected } = await createAcknowledgePorts({
+      fs: createNodeRepositoryFs(),
+      writer: createNodeExclusiveFileWriter(),
+      env: {},
+      homeDir: sandbox.makeTempDir('rdd-home-'),
+      worktree,
+      clock: { now: () => new Date('2026-12-06T10:00:00.000Z') },
+    });
+    return { worktree, corrected, reviewed, fixDiff, current };
+  };
+
+  it('answers the current-changes identity of the worktree that holds the corrected snapshot', async () => {
+    const { worktree, corrected, reviewed, fixDiff, current } = await correctedWorktree();
+
+    const identity = await corrected.currentIdentity({
+      worktree,
+      baseTree: reviewed.candidateTree,
+      snapshot: fixDiff.identity,
+    });
+
+    expect(identity).toBe(current.identity);
+    expect(identity).not.toBe(fixDiff.identity);
+  });
+
+  it('answers nothing when the worktree moved on after the correction', async () => {
+    const { worktree, corrected, reviewed, fixDiff } = await correctedWorktree();
+    write(worktree, 'src/a.ts', 'export const a = 4;\n');
+
+    await expect(
+      corrected.currentIdentity({ worktree, baseTree: reviewed.candidateTree, snapshot: fixDiff.identity }),
+    ).resolves.toBeUndefined();
+  });
+
+  it('answers nothing when the worktree cannot be frozen', async () => {
+    const { corrected, reviewed, fixDiff } = await correctedWorktree();
+
+    await expect(
+      corrected.currentIdentity({
+        worktree: join(sandbox.makeTempDir('rdd-missing-'), 'absent'),
+        baseTree: reviewed.candidateTree,
+        snapshot: fixDiff.identity,
+      }),
+    ).resolves.toBeUndefined();
   });
 });

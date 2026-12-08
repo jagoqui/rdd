@@ -3,7 +3,7 @@ import type { LensChoice } from '#review-start/application/prepare-candidate/pre
 import type { StartReviewerBackend } from '#review-start/domain/start-result/start-record.model.ts';
 
 export type RecordClosure =
-  | { readonly status: 'reviewing'; readonly consentChannel: 'relay' }
+  | { readonly status: 'reviewing'; readonly consentChannel: 'relay' | 'elicitation' }
   | { readonly status: 'approved'; readonly consentChannel: 'none'; readonly acknowledgementToken: string };
 
 export interface RecordRequestInput {

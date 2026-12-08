@@ -109,7 +109,7 @@
       }
     },
     "consent_channel": {
-      "enum": ["relay", "none"]
+      "enum": ["relay", "elicitation", "none"]
     },
     "next_transition": {
       "$ref": "#/$defs/status_transition"
@@ -141,7 +141,7 @@
             "const": "reviewing"
           },
           "consent_channel": {
-            "const": "relay"
+            "enum": ["relay", "elicitation"]
           },
           "risk_level": {
             "enum": ["medium", "high"]

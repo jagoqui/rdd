@@ -15,7 +15,7 @@ export const ACTIVE_STATUSES = ['reviewing', 'correction_required', 'validating'
 export const TARGET_KINDS = ['current-changes', 'base-diff', 'fix-diff'] as const;
 export const REVIEW_TIERS = ['passive', 'medium', 'high'] as const;
 export const REVIEW_LENSES = ['risk', 'resilience', 'readability', 'reliability'] as const;
-export const CONSENT_CHANNELS = ['relay', 'none'] as const;
+export const CONSENT_CHANNELS = ['relay', 'elicitation', 'none'] as const;
 export const CAPTURE_ROLES = ['lens', 'refuter', 'validator'] as const;
 export const LEGAL_TRANSITIONS = [
   { from: 'reviewing', to: ['reviewing', 'correction_required', 'escalated', 'approved', 'invalidated'] },

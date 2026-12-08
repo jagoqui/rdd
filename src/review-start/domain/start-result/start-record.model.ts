@@ -95,7 +95,7 @@ export interface StartRecordState {
   readonly correctionBudget: number;
   readonly changedLines: number;
   readonly agent?: string;
-  readonly consentChannel: 'relay' | 'none';
+  readonly consentChannel: 'relay' | 'elicitation' | 'none';
   readonly acknowledgementToken?: string;
 }
 

@@ -29,7 +29,7 @@ describe('createNodeRepositoryFs', () => {
   it('reads files, links and directories', async () => {
     await expect(fs.readFile(join(root, 'dir', 'file.txt'))).resolves.toEqual(Buffer.from('content'));
     await expect(fs.readFileIfExists(join(root, 'dir', 'file.txt'))).resolves.toEqual(Buffer.from('content'));
-    await expect(fs.readlink(join(root, 'link'))).resolves.toBe(join('dir', 'file.txt'));
+    await expect(fs.readlink(join(root, 'link'))).resolves.toBe('dir/file.txt');
     await expect(fs.readdir(join(root, 'dir'))).resolves.toEqual(['file.txt']);
   });
 

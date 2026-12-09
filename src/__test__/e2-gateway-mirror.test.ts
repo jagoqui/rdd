@@ -58,3 +58,18 @@ describe('E2: the review cycle against the gateway mirror', () => {
     expect(await channel.list(join(stateRoot, 'review-transactions'))).toBeUndefined();
   });
 });
+
+// TEMP-DIAG: print the error the failure envelope hides.
+vi.mock('#review-command/domain/failure-envelope/failure-code-of-error/failure-code-of-error.ts', async (original) => {
+  const actual =
+    await original<
+      typeof import('#review-command/domain/failure-envelope/failure-code-of-error/failure-code-of-error.ts')
+    >();
+  return {
+    ...actual,
+    failureCodeOfError: (error: unknown) => {
+      process.stderr.write(`TEMP-DIAG ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
+      return actual.failureCodeOfError(error);
+    },
+  };
+});

@@ -25,6 +25,7 @@ export const STOP_REASON_CODES = [
   'revision_stale',
   'target_mismatch',
   'reviewer_backend_unavailable',
+  'mirror_stale',
   'lens_context_budget_exceeded',
   'correction_context_budget_exceeded',
   'correction_request_unavailable',

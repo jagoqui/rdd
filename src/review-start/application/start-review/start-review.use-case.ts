@@ -100,6 +100,10 @@ export const startReview = async (ports: ReviewStartPorts, request: StartReviewR
   if (!gate.allowed) {
     return toStartStopWire('rdd_disabled', { source: gate.source, continuation: gate.continuation });
   }
+  const mirror = await ports.mirror?.ensureFresh();
+  if (mirror?.kind === 'stale') {
+    return toStartStopWire('mirror_stale', { reason: mirror.reason });
+  }
   const prepared = await prepareCandidate(ports, request);
   if (prepared.kind === 'refused') {
     return toStartRefusedWire(prepared.reason);

@@ -22,25 +22,30 @@ const setup = () => {
 };
 
 describe('createRoutedRepositoryFs', () => {
-  it.each([ROOT, `${ROOT}/review-transactions/x.json`, `${ROOT}/`, `${ROOT}/a/../b`, '\\work\\.git\\rdd\\x'])(
-    'reads %s from the write-back channel, never from the mirror',
-    async (path) => {
-      const { fs, mirror, state } = setup();
+  it.each([
+    ROOT,
+    `${ROOT}/review-transactions/x.json`,
+    `${ROOT}/`,
+    `${ROOT}/a/../b`,
+    '\\work\\.git\\rdd\\x',
+    '/work/.git/RDD/x',
+    '/WORK/.git/Rdd',
+  ])('reads %s from the write-back channel, never from the mirror', async (path) => {
+    const { fs, mirror, state } = setup();
 
-      await expect(fs.readFile(path)).resolves.toEqual(bytes('state'));
-      await expect(fs.readFileIfExists(path)).resolves.toEqual(bytes('state'));
-      await fs.lstat(path);
-      await fs.readdir(path);
-      await fs.readlink(path);
+    await expect(fs.readFile(path)).resolves.toEqual(bytes('state'));
+    await expect(fs.readFileIfExists(path)).resolves.toEqual(bytes('state'));
+    await fs.lstat(path);
+    await fs.readdir(path);
+    await fs.readlink(path);
 
-      expect(state.readFile).toHaveBeenCalledTimes(1);
-      expect(mirror.readFile).not.toHaveBeenCalled();
-      expect(mirror.readFileIfExists).not.toHaveBeenCalled();
-      expect(mirror.lstat).not.toHaveBeenCalled();
-      expect(mirror.readdir).not.toHaveBeenCalled();
-      expect(mirror.readlink).not.toHaveBeenCalled();
-    },
-  );
+    expect(state.readFile).toHaveBeenCalledTimes(1);
+    expect(mirror.readFile).not.toHaveBeenCalled();
+    expect(mirror.readFileIfExists).not.toHaveBeenCalled();
+    expect(mirror.lstat).not.toHaveBeenCalled();
+    expect(mirror.readdir).not.toHaveBeenCalled();
+    expect(mirror.readlink).not.toHaveBeenCalled();
+  });
 
   it.each(['/work/src/a.ts', '/work/.git/HEAD', '/work/.git/rdd-other/x', `${ROOT}/../objects/ab`, '/work/.git'])(
     'reads %s from the mirror',

@@ -30,6 +30,28 @@ describe('createTunnelStoreLock', () => {
     await expect(channel.acquire(LOCK, 'exclusive', 1000)).resolves.toBeDefined();
   });
 
+  it('keeps the result of a committed operation when the release cannot reach the channel', async () => {
+    const channel = createFakeWriteBackChannel({
+      fail: (operation) => (operation === 'release' ? new Error('down') : undefined),
+    });
+    const lock = createTunnelStoreLock({ channel, lockPath: LOCK });
+
+    await expect(lock.withLock(async () => 'committed')).resolves.toBe('committed');
+  });
+
+  it('rethrows the failure of the operation, not the one of a release that cannot reach the channel', async () => {
+    const channel = createFakeWriteBackChannel({
+      fail: (operation) => (operation === 'release' ? new Error('down') : undefined),
+    });
+    const lock = createTunnelStoreLock({ channel, lockPath: LOCK });
+
+    await expect(
+      lock.withLock(async () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+  });
+
   it('asks for a lease of the configured ttl', async () => {
     let clock = 0;
     const channel = createFakeWriteBackChannel({ now: () => clock });

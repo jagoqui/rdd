@@ -5,7 +5,7 @@
 ## Cómo arranca el servidor
 
 ```text
-rdd-mcp [--workspace <dir>]
+rdd-mcp [--workspace <dir>] [--port <n> [--host <dirección>]]
 ```
 
 - `--workspace <dir>` fija el repositorio que se revisa. Sin esa opción, el servidor usa el directorio de trabajo del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)).
@@ -13,6 +13,8 @@ rdd-mcp [--workspace <dir>]
 - Ninguna herramienta acepta `cwd`: el workspace queda fijo al arrancar. Un `--cwd` dentro de `review` se rechaza con el código `flag_forbidden`.
 - Por `stdout` solo viaja el protocolo; los diagnósticos van a `stderr`.
 - `rdd-mcp --version` y `rdd-mcp --help` no abren el servidor.
+- `--port <n>` sustituye stdio por Streamable HTTP sin estado ([RF-T2](PRD.md#rf-t--transporte-y-despliegue)): `POST /mcp` y nada más (`GET` y `DELETE` responden 405, no hay sesión que retomar), y cada petición levanta su propio servidor sobre la misma raíz de composición. `--port 0` elige un puerto libre y el aviso `rdd-mcp: listening on http://<host>:<puerto>/mcp` sale por `stderr`.
+- Por defecto escucha solo en `127.0.0.1` y rechaza con 403 un `Host` u `Origin` que no sea de esa interfaz (defensa contra *DNS rebinding*). Con `--host` distinto de loopback es obligatoria la variable `RDD_HTTP_TOKEN`: toda petición debe llevar `Authorization: Bearer <token>` (401 si falta o no coincide) y, sin token, el servidor no arranca. El cuerpo se limita a 4 MiB (413).
 
 El servidor no necesita *sampling*, *roots* ni *elicitation* ([RF-T4](PRD.md#rf-t--transporte-y-despliegue)): un cliente que solo implemente herramientas completa el ciclo.
 

@@ -8,7 +8,7 @@ const createIo = () =>
     cwd: () => '/current/dir',
     stdout: vi.fn<(text: string) => void>(),
     stderr: vi.fn<(text: string) => void>(),
-    serve: vi.fn<(workspace: string) => Promise<void>>().mockResolvedValue(undefined),
+    serve: vi.fn<CliIo['serve']>().mockResolvedValue(undefined),
   }) satisfies CliIo;
 
 describe('runCli', () => {
@@ -46,6 +46,13 @@ describe('runCli', () => {
 
     expect(await runCli([], io)).toBe(0);
     expect(io.serve).toHaveBeenCalledWith('/current/dir');
+  });
+
+  it('hands the HTTP listen settings to serve', async () => {
+    const io = createIo();
+
+    expect(await runCli(['--port', '7777'], io)).toBe(0);
+    expect(io.serve).toHaveBeenCalledWith('/current/dir', { host: '127.0.0.1', port: 7777 });
   });
 
   it('rejects an unknown option with the usage on stderr', async () => {

@@ -4,21 +4,38 @@ import { homedir } from 'node:os';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
 import { createReviewServer } from '#compose-server.ts';
+import { startStreamableHttp } from '#http-entry/infrastructure/streamable-http-listener/streamable-http-listener.adapter.ts';
+import type { HttpListen } from '#server/presentation/cli/parse-cli-args/parse-cli-args.model.ts';
 import { runCli } from '#server/presentation/cli/run-cli/run-cli.ts';
 import packageJson from '../package.json' with { type: 'json' };
 
-const serve = async (workspace: string): Promise<void> => {
-  const server = createReviewServer({
-    workspace,
-    env: process.env,
-    homeDir: homedir(),
-    platform: process.platform,
-    fetch: globalThis.fetch,
-    packageName: packageJson.name,
-    packageVersion: packageJson.version,
-    entryFile: process.argv[1],
+const HTTP_TOKEN_ENV = 'RDD_HTTP_TOKEN';
+
+const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
+  // One composition root for both transports; over HTTP each request builds its own server (stateless, RF-T2).
+  const createServer = () =>
+    createReviewServer({
+      workspace,
+      env: process.env,
+      homeDir: homedir(),
+      platform: process.platform,
+      fetch: globalThis.fetch,
+      packageName: packageJson.name,
+      packageVersion: packageJson.version,
+      entryFile: process.argv[1],
+    });
+  if (http === undefined) {
+    await createServer().connect(new StdioServerTransport());
+    return;
+  }
+  const token = process.env[HTTP_TOKEN_ENV];
+  const handle = await startStreamableHttp({
+    ...http,
+    bearerToken: token === undefined || token === '' ? undefined : token,
+    createServer,
   });
-  await server.connect(new StdioServerTransport());
+  // Stdout stays free of protocol noise; the bound port goes to stderr so a launcher can read it.
+  process.stderr.write(`rdd-mcp: listening on http://${http.host}:${handle.port}/mcp\n`);
 };
 
 process.exitCode = await runCli(process.argv.slice(2), {

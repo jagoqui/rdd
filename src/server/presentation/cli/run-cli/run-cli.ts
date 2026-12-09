@@ -17,7 +17,8 @@ export const runCli = async (argv: ReadonlyArray<string>, io: CliIo): Promise<nu
       return 1;
     case 'serve':
       try {
-        await io.serve(command.workspace ?? io.cwd());
+        const workspace = command.workspace ?? io.cwd();
+        await (command.http === undefined ? io.serve(workspace) : io.serve(workspace, command.http));
         return 0;
       } catch {
         io.stderr(START_FAILURE_TEXT);

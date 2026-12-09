@@ -5,7 +5,7 @@
 ## Cómo arranca el servidor
 
 ```text
-rdd-mcp [--workspace <dir>]
+rdd-mcp [--workspace <dir>] [--port <n> [--host <dirección>]]
 ```
 
 - `--workspace <dir>` fija el repositorio que se revisa. Sin esa opción, el servidor usa el directorio de trabajo del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)).
@@ -13,8 +13,21 @@ rdd-mcp [--workspace <dir>]
 - Ninguna herramienta acepta `cwd`: el workspace queda fijo al arrancar. Un `--cwd` dentro de `review` se rechaza con el código `flag_forbidden`.
 - Por `stdout` solo viaja el protocolo; los diagnósticos van a `stderr`.
 - `rdd-mcp --version` y `rdd-mcp --help` no abren el servidor.
+- `--port <n>` sustituye stdio por Streamable HTTP sin estado ([RF-T2](PRD.md#rf-t--transporte-y-despliegue)): `POST /mcp` y nada más (`GET` y `DELETE` responden 405, no hay sesión que retomar), y cada petición levanta su propio servidor sobre la misma raíz de composición. `--port 0` elige un puerto libre y el aviso `rdd-mcp: listening on http://<host>:<puerto>/mcp` sale por `stderr`.
+- Por defecto escucha solo en `127.0.0.1` y rechaza con 403 un `Host` u `Origin` que no sea de esa interfaz (defensa contra *DNS rebinding*). Con `--host` distinto de loopback es obligatoria la variable `RDD_HTTP_TOKEN`: toda petición debe llevar `Authorization: Bearer <token>` (401 si falta o no coincide) y, sin token, el servidor no arranca. El cuerpo se limita a 4 MiB (413).
 
 El servidor no necesita *sampling*, *roots* ni *elicitation* ([RF-T4](PRD.md#rf-t--transporte-y-despliegue)): un cliente que solo implemente herramientas completa el ciclo.
+
+## Windows: bloqueos y escritura atómica
+
+Windows es obligatorio en modo local ([RF-T7](PRD.md#rf-t--transporte-y-despliegue)). El bloqueo del almacén es un archivo creado de forma exclusiva con el PID del dueño, que el [PRD](PRD.md) admite como alternativa a `flock`/`LockFileEx` en `LockPort`; no hay dependencia nativa (cumple las reglas de cadena de suministro). Para que se comporte igual en Windows:
+
+- Un archivo abierto por otro proceso o con borrado pendiente se informa allí como `EPERM`, `EACCES` o `EBUSY` y no como `EEXIST`: el bloqueo lo trata como contención y vuelve a intentar hasta su plazo. En Linux y macOS esos códigos siguen siendo errores.
+- El borrado del archivo de bloqueo y de sus marcadores se reintenta unos instantes (`EBUSY`/`EPERM` mientras otro proceso aún lo lee).
+- Windows no permite abrir un directorio para `fsync`, así que ese paso se omite allí (NTFS registra los metadatos en su diario). La publicación sigue siendo `link` del archivo ya sincronizado.
+- Un dueño muerto se detecta con `process.kill(pid, 0)`, que en Windows también distingue `ESRCH` de un proceso ajeno (`EPERM`).
+
+Límite conocido: `link` necesita un sistema de archivos con enlaces duros (NTFS); en FAT/exFAT o en algunos recursos de red falla con un error y no hay respaldo. La prueba real de todo esto es el trabajo `platform` de CI en `windows-latest`.
 
 ## Qué publica
 

@@ -34,10 +34,13 @@ export const createCapturePorts = async (requested: CapturePortsOptions): Promis
   const stateStore = createStateStore(requested, join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions'));
   return {
     store: createCaptureRecordStore(stateStore),
-    runner: createRoleRunner({
-      client: createOpenAiCompatibleChatClient({ fetch: requested.fetch }),
-      credentials: credentialsOf(requested),
-    }),
+    runner: createRoleRunner(
+      {
+        client: createOpenAiCompatibleChatClient({ fetch: requested.fetch }),
+        credentials: credentialsOf(requested),
+      },
+      requested.telemetry === undefined ? undefined : { sink: requested.telemetry, clock: requested.clock },
+    ),
     contexts: { read: (target, limits) => readCandidateContext({ trees }, target, limits) },
     changedLines: { read: (target) => readChangedLineIndex({ trees }, target) },
     tokens: { next: () => randomBytes(ACKNOWLEDGEMENT_TOKEN_BYTES).toString('hex') },

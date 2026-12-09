@@ -43,6 +43,7 @@ const USE_CASE_REASONS = [
   'authorization_mismatch',
   'gate_invalid',
   'contract_unsupported',
+  'workspace_unavailable',
 ];
 
 describe('toRefusalFailure', () => {

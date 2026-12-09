@@ -115,6 +115,10 @@ export const FAILURE_CATALOG = {
     message: 'The candidate changed since the target evidence was issued',
   },
   rdd_disabled: { ...STOPPED, message: 'RDD is turned off for this repository' },
+  workspace_unavailable: {
+    ...STOPPED,
+    message: 'This session has no active workspace connector, so nothing was read or changed',
+  },
   clone_mode_unavailable: { ...STOPPED, message: 'The clone-level mode cannot be read or written here' },
   clone_mode_revision_mismatch: {
     ...REJECTED,
@@ -187,6 +191,7 @@ export const REFUSAL_REASONS = [
   'target_evidence_invalid',
   'stale_target_identity',
   'rdd_disabled',
+  'workspace_unavailable',
   'clone_mode_unavailable',
   'clone_mode_revision_mismatch',
   'clone_mode_generation_exhausted',

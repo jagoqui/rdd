@@ -7,7 +7,7 @@
   "bump-patch-for-minor-pre-major": false,
   "packages": {
     ".": {
-      "package-name": "rdd-mcp",
+      "package-name": "@jagoqui/rdd",
       "changelog-path": "CHANGELOG.md"
     }
   }

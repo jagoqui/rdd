@@ -1,4 +1,13 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -39,6 +48,9 @@ describe('createNodeRepositoryFs', () => {
 
   it('rethrows any other error', async () => {
     await expect(fs.readFileIfExists(join(root, 'dir'))).rejects.toMatchObject({ code: 'EISDIR' });
+  });
+
+  it.skipIf(process.platform === 'win32')('rethrows a name that is too long for the file system', async () => {
     await expect(fs.lstat(tooLong)).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
   });
 
@@ -46,10 +58,14 @@ describe('createNodeRepositoryFs', () => {
     const file = await fs.lstat(join(root, 'dir', 'file.txt'));
     const native = statSync(join(root, 'dir', 'file.txt'), { bigint: true });
 
-    expect(file).toMatchObject({ kind: 'file', size: 7, ino: Number(native.ino & 0xffffffffn) });
+    const ino = process.platform === 'win32' ? 0 : Number(native.ino & 0xffffffffn);
+    expect(file).toMatchObject({ kind: 'file', size: 7, ino });
     expect(file?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
     expect((await fs.lstat(join(root, 'dir')))?.kind).toBe('directory');
     expect((await fs.lstat(join(root, 'link')))?.kind).toBe('symlink');
+  });
+
+  it.skipIf(process.platform === 'win32')('reports a device as another kind', async () => {
     expect((await fs.lstat('/dev/null'))?.kind).toBe('other');
   });
 
@@ -60,6 +76,45 @@ describe('createNodeRepositoryFs', () => {
 
     expect(statSync(join(root, 'made', 'deep')).isDirectory()).toBe(true);
     expect(readFileSync(target)).toEqual(Buffer.from([1, 2, 3]));
-    expect(statSync(target).mode & 0o777).toBe(0o444);
+    expect(statSync(target).mode & 0o777).toBe(process.platform === 'win32' ? 0o666 : 0o444);
+  });
+
+  it('leaves no temporary file behind when the destination cannot be replaced', async () => {
+    const blocked = join(root, 'blocked');
+    mkdirSync(blocked);
+
+    await expect(fs.writeFileAtomic(blocked, new Uint8Array([1]))).rejects.toThrow();
+
+    expect(readdirSync(root).filter((name) => name.startsWith('.tmp-'))).toEqual([]);
+  });
+
+  it('writes without the read-only attribute on Windows, which would block replacing the file later', async () => {
+    const windows = createNodeRepositoryFs('win32');
+    const target = join(root, 'windows', 'record.json');
+
+    await windows.writeFileAtomic(target, new Uint8Array([1]));
+    await windows.writeFileAtomic(target, new Uint8Array([2]));
+
+    expect(readFileSync(target)).toEqual(Buffer.from([2]));
+    expect(statSync(target).mode & 0o200).toBe(0o200);
+  });
+});
+
+describe('createNodeRepositoryFs stat on Windows', () => {
+  it('reports the fields git for Windows stores: no inode, owner or group, and the creation time as ctime', async () => {
+    const native = statSync(join(root, 'dir', 'file.txt'), { bigint: true });
+
+    const stat = await createNodeRepositoryFs('win32').lstat(join(root, 'dir', 'file.txt'));
+
+    expect(stat).toMatchObject({ ino: 0, uid: 0, gid: 0, dev: 0 });
+    expect(stat?.ctimeSec).toBe(Number(native.birthtimeNs / 1_000_000_000n));
+    expect(stat?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
+  });
+
+  it('reads a link target with the slashes git stores', async () => {
+    symlinkSync('dir\\file.txt', join(root, 'backslash-link'));
+
+    await expect(createNodeRepositoryFs('win32').readlink(join(root, 'backslash-link'))).resolves.toBe('dir/file.txt');
+    await expect(createNodeRepositoryFs('linux').readlink(join(root, 'backslash-link'))).resolves.toBe('dir\\file.txt');
   });
 });

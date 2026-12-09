@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import type { InMemoryFsContent } from '#testing/mocks/in-memory-fs-content.model.ts';
 
@@ -8,9 +10,17 @@ const missing = (path: string): Error => Object.assign(new Error(`ENOENT: ${path
 const toBytes = (content: string | Uint8Array): Uint8Array =>
   typeof content === 'string' ? encoder.encode(content) : content;
 
+// Keys are compared as resolved paths, so a test may write `/repo/.git` and still match what `node:path` builds on Windows.
+const byResolvedPath = <T>(record: Readonly<Record<string, T>> | undefined): Map<string, T> =>
+  new Map(Object.entries(record ?? {}).map(([path, value]) => [resolve(path), value]));
+
 export const createRepositoryFsMock = (content: InMemoryFsContent = {}) => {
+  const files = byResolvedPath(content.files);
+  const stats = byResolvedPath(content.stats);
+  const links = byResolvedPath(content.links);
+  const directories = byResolvedPath(content.directories);
   const readFileIfExists = async (path: string): Promise<Uint8Array | undefined> => {
-    const file = content.files?.[path];
+    const file = files.get(resolve(path));
     return file === undefined ? undefined : toBytes(file);
   };
   return {
@@ -22,10 +32,10 @@ export const createRepositoryFsMock = (content: InMemoryFsContent = {}) => {
       return file;
     }),
     readFileIfExists: vi.fn(readFileIfExists),
-    lstat: vi.fn(async (path: string) => content.stats?.[path]),
-    readlink: vi.fn(async (path: string) => content.links?.[path] ?? ''),
+    lstat: vi.fn(async (path: string) => stats.get(resolve(path))),
+    readlink: vi.fn(async (path: string) => links.get(resolve(path)) ?? ''),
     readdir: vi.fn(async (path: string) => {
-      const entries = content.directories?.[path];
+      const entries = directories.get(resolve(path));
       if (entries === undefined) {
         throw missing(path);
       }

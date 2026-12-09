@@ -14,6 +14,7 @@ import type { FileStoreLockOptions } from '#review-state/infrastructure/file-sto
 import { breakStaleLock } from '#review-state/infrastructure/lock-break/break-stale-lock/break-stale-lock.ts';
 import { createExclusiveFile } from '#review-state/infrastructure/lock-break/create-exclusive-file/create-exclusive-file.ts';
 import { parseLockOwner } from '#review-state/infrastructure/lock-owner/parse-lock-owner/parse-lock-owner.ts';
+import { RETRYING_REMOVE } from '#shared/infrastructure/windows-fs/windows-fs.ts';
 
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => {
@@ -53,7 +54,7 @@ export const createFileStoreLock = ({
   const release = async (token: string): Promise<void> => {
     const current = await fsp.readFile(lockPath, 'utf8').catch(() => undefined);
     if (current !== undefined && parseLockOwner(current)?.token === token) {
-      await fsp.rm(lockPath, { force: true });
+      await fsp.rm(lockPath, RETRYING_REMOVE);
     }
   };
 

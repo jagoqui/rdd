@@ -143,5 +143,6 @@ export const createReviewPorts = async (requested: ReviewPortsOptions): Promise<
     collect: createCollectPlanner(createCaptureRecordStore(stateStore)),
     consent: createConsentComposer(),
     tokens: createTokenSource(),
+    ...(options.remote === undefined ? {} : { mirror: options.remote.mirror }),
   };
 };

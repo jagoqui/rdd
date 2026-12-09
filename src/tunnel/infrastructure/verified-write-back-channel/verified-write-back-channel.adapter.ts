@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
 
 import type { WriteBackChannel } from '#shared/application/ports/write-back-channel.port.ts';
 import { confinePath } from '#tunnel/domain/confine-path/confine-path.ts';
@@ -11,9 +12,16 @@ const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes)
 // every hash the connector returns is checked against the bytes, and a write never lands on a symlink.
 export const createVerifiedWriteBackChannel = (channel: WriteBackChannel, root: string): WriteBackChannel => {
   const inside = (path: string): string => confinePath(root, path);
-  const refuseSymlink = async (path: string): Promise<void> => {
-    if ((await channel.stat(path))?.kind === 'symlink') {
-      throw new TunnelPathEscape(path);
+  // The target and every directory between it and the root: a symlinked ancestor redirects the write as surely as a
+  // symlinked target. The check is still stat-then-write; the connector owns the atomic half (L10).
+  const refuseSymlink = async (target: string): Promise<void> => {
+    const chain: Array<string> = [];
+    for (let path = target; path.length > root.length; path = posix.dirname(path)) {
+      chain.push(path);
+    }
+    const stats = await Promise.all(chain.map((path) => channel.stat(path)));
+    if (stats.some((entry) => entry?.kind === 'symlink')) {
+      throw new TunnelPathEscape(target);
     }
   };
   return {
@@ -37,7 +45,11 @@ export const createVerifiedWriteBackChannel = (channel: WriteBackChannel, root: 
       }
       return written;
     },
-    writeExclusive: async (path, bytes) => channel.writeExclusive(inside(path), bytes),
+    writeExclusive: async (path, bytes) => {
+      const target = inside(path);
+      await refuseSymlink(target);
+      return channel.writeExclusive(target, bytes);
+    },
     rename: async (from, to) => {
       const source = inside(from);
       const target = inside(to);

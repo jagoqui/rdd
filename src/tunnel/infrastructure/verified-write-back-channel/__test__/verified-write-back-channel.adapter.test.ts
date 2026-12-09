@@ -83,6 +83,51 @@ describe('createVerifiedWriteBackChannel: symlinks', () => {
     expect(rename).not.toHaveBeenCalled();
   });
 
+  const linkAt =
+    (linked: string): WriteBackChannel['stat'] =>
+    async (path) =>
+      path === linked ? link : { kind: 'directory', size: 0 };
+
+  it('refuses a write that goes through a symlinked directory below the root', async () => {
+    const writeAtomic = vi.fn(async () => ({ hash: HELLO_SHA }));
+    const writeExclusive = vi.fn(async () => true);
+    const channel = createVerifiedWriteBackChannel(
+      lying({ stat: linkAt(`${ROOT}/v2`), writeAtomic, writeExclusive }),
+      ROOT,
+    );
+
+    await expect(channel.writeAtomic(`${ROOT}/v2/x/a`, bytes('hello'))).rejects.toBeInstanceOf(TunnelPathEscape);
+    await expect(channel.writeExclusive(`${ROOT}/v2/x/a`, bytes('hello'))).rejects.toBeInstanceOf(TunnelPathEscape);
+
+    expect(writeAtomic).not.toHaveBeenCalled();
+    expect(writeExclusive).not.toHaveBeenCalled();
+  });
+
+  it('refuses an exclusive write onto a symlink', async () => {
+    const writeExclusive = vi.fn(async () => true);
+    const channel = createVerifiedWriteBackChannel(lying({ stat: async () => link, writeExclusive }), ROOT);
+
+    await expect(channel.writeExclusive(`${ROOT}/a`, bytes('1'))).rejects.toBeInstanceOf(TunnelPathEscape);
+    expect(writeExclusive).not.toHaveBeenCalled();
+  });
+
+  it('refuses a rename whose target sits under a symlinked directory', async () => {
+    const rename = vi.fn(async () => true);
+    const channel = createVerifiedWriteBackChannel(lying({ stat: linkAt(`${ROOT}/v2`), rename }), ROOT);
+
+    await expect(channel.rename(`${ROOT}/b`, `${ROOT}/v2/a`)).rejects.toBeInstanceOf(TunnelPathEscape);
+    expect(rename).not.toHaveBeenCalled();
+  });
+
+  it('removes a symlink itself, which only unlinks it', async () => {
+    const remove = vi.fn(async () => undefined);
+    const channel = createVerifiedWriteBackChannel(lying({ stat: async () => link, remove }), ROOT);
+
+    await channel.remove(`${ROOT}/a`);
+
+    expect(remove).toHaveBeenCalledWith(`${ROOT}/a`);
+  });
+
   it('writes and renames over a regular file or a free name', async () => {
     const inner = createFakeWriteBackChannel();
     const channel = createVerifiedWriteBackChannel(inner, ROOT);

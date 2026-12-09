@@ -60,6 +60,7 @@ export const createFakeWriteBackChannel = ({
         tree.put(target, bytes);
         return true;
       }),
+    rename: (from, to) => roundTrip('rename', from, (source) => tree.rename(source, normalize(to))),
     remove: (path) => roundTrip('remove', path, tree.remove),
     acquire: (path, mode, ttlMs) => roundTrip('acquire', path, (target) => leases.acquire(target, mode, ttlMs)),
     renew: (lease, ttlMs) => roundTrip('renew', lease.path, () => leases.renew(lease, ttlMs)),

@@ -65,6 +65,18 @@ describe('createFakeWriteBackChannel: files', () => {
     await expect(channel.remove('/s/never')).resolves.toBeUndefined();
   });
 
+  it('renames a file, replacing the target, and reports a missing source', async () => {
+    const channel = createFakeWriteBackChannel();
+    await channel.writeAtomic('/s/a', bytes('A'));
+    await channel.writeAtomic('/s/b', bytes('B'));
+
+    await expect(channel.rename('/s/a', '/s/sub/b')).resolves.toBe(true);
+    await expect(channel.rename('/s/a', '/s/other')).resolves.toBe(false);
+    expect(text((await channel.read('/s/sub/b'))?.bytes)).toBe('A');
+    await expect(channel.stat('/s/a')).resolves.toBeUndefined();
+    expect(text((await channel.read('/s/b'))?.bytes)).toBe('B');
+  });
+
   it('treats backslashes and a trailing separator as the same path', async () => {
     const channel = createFakeWriteBackChannel();
     await channel.writeAtomic('C:\\repo\\.git\\rdd\\f', bytes('w'));

@@ -6,5 +6,6 @@ export interface MemoryTree {
   readonly stat: (path: string) => ChannelEntry | undefined;
   readonly list: (path: string) => Array<string> | undefined;
   readonly mkdirp: (path: string) => void;
+  readonly rename: (from: string, to: string) => boolean;
   readonly remove: (path: string) => void;
 }

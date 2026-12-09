@@ -29,7 +29,7 @@ describe('createNodeRepositoryFs', () => {
   it('reads files, links and directories', async () => {
     await expect(fs.readFile(join(root, 'dir', 'file.txt'))).resolves.toEqual(Buffer.from('content'));
     await expect(fs.readFileIfExists(join(root, 'dir', 'file.txt'))).resolves.toEqual(Buffer.from('content'));
-    await expect(fs.readlink(join(root, 'link'))).resolves.toBe('dir/file.txt');
+    await expect(fs.readlink(join(root, 'link'))).resolves.toBe(join('dir', 'file.txt'));
     await expect(fs.readdir(join(root, 'dir'))).resolves.toEqual(['file.txt']);
   });
 
@@ -48,6 +48,9 @@ describe('createNodeRepositoryFs', () => {
 
   it('rethrows any other error', async () => {
     await expect(fs.readFileIfExists(join(root, 'dir'))).rejects.toMatchObject({ code: 'EISDIR' });
+  });
+
+  it.skipIf(process.platform === 'win32')('rethrows a name that is too long for the file system', async () => {
     await expect(fs.lstat(tooLong)).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
   });
 
@@ -59,6 +62,9 @@ describe('createNodeRepositoryFs', () => {
     expect(file?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
     expect((await fs.lstat(join(root, 'dir')))?.kind).toBe('directory');
     expect((await fs.lstat(join(root, 'link')))?.kind).toBe('symlink');
+  });
+
+  it.skipIf(process.platform === 'win32')('reports a device as another kind', async () => {
     expect((await fs.lstat('/dev/null'))?.kind).toBe('other');
   });
 
@@ -79,5 +85,16 @@ describe('createNodeRepositoryFs', () => {
     await expect(fs.writeFileAtomic(blocked, new Uint8Array([1]))).rejects.toThrow();
 
     expect(readdirSync(root).filter((name) => name.startsWith('.tmp-'))).toEqual([]);
+  });
+
+  it('writes without the read-only attribute on Windows, which would block replacing the file later', async () => {
+    const windows = createNodeRepositoryFs('win32');
+    const target = join(root, 'windows', 'record.json');
+
+    await windows.writeFileAtomic(target, new Uint8Array([1]));
+    await windows.writeFileAtomic(target, new Uint8Array([2]));
+
+    expect(readFileSync(target)).toEqual(Buffer.from([2]));
+    expect(statSync(target).mode & 0o200).toBe(0o200);
   });
 });

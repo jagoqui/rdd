@@ -11,6 +11,9 @@ const U32 = 0xffffffffn;
 const NS_PER_SEC = 1_000_000_000n;
 const MISSING_CODES = ['ENOENT', 'ENOTDIR'];
 const READ_ONLY_MODE = 0o444;
+// Windows has no permission bits: 0o444 only sets the read-only attribute, and a read-only file cannot be replaced by
+// a rename (EPERM). The records are never edited in place, so there the attribute buys nothing and breaks rewrites.
+const WRITABLE_MODE = 0o666;
 
 const fileKind = (stat: BigIntStats): FileKind => {
   if (stat.isSymbolicLink()) {
@@ -48,11 +51,16 @@ const undefinedWhenMissing = async <T>(run: () => Promise<T>): Promise<T | undef
   }
 };
 
-const writeFileAtomic = async (path: string, data: Uint8Array): Promise<void> => {
+const writeFileAtomic = async (
+  path: string,
+  data: Uint8Array,
+  mode: number,
+  platform: NodeJS.Platform,
+): Promise<void> => {
   const directory = dirname(path);
   await fsp.mkdir(directory, { recursive: true });
   const temporary = join(directory, `.tmp-${randomBytes(8).toString('hex')}`);
-  const handle = await fsp.open(temporary, 'wx', READ_ONLY_MODE);
+  const handle = await fsp.open(temporary, 'wx', mode);
   try {
     await handle.writeFile(data);
     await handle.sync();
@@ -60,14 +68,14 @@ const writeFileAtomic = async (path: string, data: Uint8Array): Promise<void> =>
     await handle.close();
   }
   try {
-    await renameReplacing(fsp.rename, temporary, path);
+    await renameReplacing(fsp.rename, temporary, path, platform);
   } catch (error) {
     await fsp.rm(temporary, { force: true });
     throw error;
   }
 };
 
-export const createNodeRepositoryFs = (): RepositoryFs => ({
+export const createNodeRepositoryFs = (platform: NodeJS.Platform = process.platform): RepositoryFs => ({
   readFile: (path) => fsp.readFile(path),
   readFileIfExists: (path) => undefinedWhenMissing(() => fsp.readFile(path)),
   lstat: (path) => undefinedWhenMissing(async () => toFileStat(await fsp.lstat(path, { bigint: true }))),
@@ -76,6 +84,7 @@ export const createNodeRepositoryFs = (): RepositoryFs => ({
   mkdir: async (path) => {
     await fsp.mkdir(path, { recursive: true });
   },
-  writeFileAtomic,
+  writeFileAtomic: (path, data) =>
+    writeFileAtomic(path, data, platform === 'win32' ? WRITABLE_MODE : READ_ONLY_MODE, platform),
   removeTree: (path) => fsp.rm(path, { recursive: true, force: true }),
 });

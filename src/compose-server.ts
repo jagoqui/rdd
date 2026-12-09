@@ -8,6 +8,7 @@ import { createServerIdentity } from '#compose-server-identity.ts';
 import { observeCommands } from '#compose-telemetry.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
 import { createVerbHandlers } from '#compose-verbs.ts';
+import { guardWorkspace } from '#compose-workspace-gate.ts';
 import { connectReviewer } from '#mcp-server/application/connect-reviewer/connect-reviewer.use-case.ts';
 import { elicitConsent } from '#mcp-server/application/elicit-consent/elicit-consent.use-case.ts';
 import { buildPublishedContract } from '#mcp-server/domain/published-contract/build-published-contract/build-published-contract.ts';
@@ -54,9 +55,12 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     identity: createServerIdentity(facts),
     credentials,
   };
-  const handlers = createVerbHandlers(options);
+  const handlers = guardWorkspace(createVerbHandlers(options), facts.connector);
   // A second table that records the elicitation channel: only the answer of a form the human filled in reaches it.
-  const elicitedHandlers = createVerbHandlers({ ...options, consentChannel: 'elicitation' });
+  const elicitedHandlers = guardWorkspace(
+    createVerbHandlers({ ...options, consentChannel: 'elicitation' }),
+    facts.connector,
+  );
   const contract = buildPublishedContract(loadPublishedAssets());
   const run = observeCommands(
     guardContractDigest((command) => runReviewCommand(handlers, command), contract.digest),

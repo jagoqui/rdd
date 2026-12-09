@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 import type { FileKind, FileStat } from '#shared/domain/file-stat/file-stat.model.ts';
 import { hasErrorCode } from '#shared/infrastructure/has-error-code/has-error-code.ts';
+import { renameReplacing } from '#shared/infrastructure/windows-fs/windows-fs.ts';
 
 const U32 = 0xffffffffn;
 const NS_PER_SEC = 1_000_000_000n;
@@ -58,7 +59,12 @@ const writeFileAtomic = async (path: string, data: Uint8Array): Promise<void> =>
   } finally {
     await handle.close();
   }
-  await fsp.rename(temporary, path);
+  try {
+    await renameReplacing(fsp.rename, temporary, path);
+  } catch (error) {
+    await fsp.rm(temporary, { force: true });
+    throw error;
+  }
 };
 
 export const createNodeRepositoryFs = (): RepositoryFs => ({

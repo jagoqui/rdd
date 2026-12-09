@@ -10,6 +10,8 @@ import { runCli } from '#server/presentation/cli/run-cli/run-cli.ts';
 import packageJson from '../package.json' with { type: 'json' };
 
 const HTTP_TOKEN_ENV = 'RDD_HTTP_TOKEN';
+// The wire identity stays `rdd-mcp`, as the binary, whatever the registry name of the package is (`@jagoqui/rdd`).
+const SERVER_NAME = 'rdd-mcp';
 
 const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
   // One composition root for both transports; over HTTP each request builds its own server (stateless, RF-T2).
@@ -20,7 +22,7 @@ const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
       homeDir: homedir(),
       platform: process.platform,
       fetch: globalThis.fetch,
-      packageName: packageJson.name,
+      packageName: SERVER_NAME,
       packageVersion: packageJson.version,
       entryFile: process.argv[1],
     });

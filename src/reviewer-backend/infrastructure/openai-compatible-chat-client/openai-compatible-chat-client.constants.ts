@@ -19,3 +19,9 @@ export const CHOICES_KEY = 'choices';
 export const MESSAGE_KEY = 'message';
 
 export const CONTENT_KEY = 'content';
+
+export const USAGE_KEY = 'usage';
+
+export const PROMPT_TOKENS_KEY = 'prompt_tokens';
+
+export const COMPLETION_TOKENS_KEY = 'completion_tokens';

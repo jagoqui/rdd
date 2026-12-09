@@ -38,19 +38,22 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     runner: facts.commandRunner ?? createNodeCommandRunner(),
   });
   const credentials = createLayeredReviewerCredentials([createEnvReviewerCredentials(facts.env), keychain]);
+  // RF-O: content-free telemetry; the sink is a no-op unless a collector endpoint is configured.
+  const sink = createOtlpHttpSink({ env: facts.env, fetch: facts.fetch });
+  const clock = createSystemClock();
+  const telemetry = { sink, clock };
   const options = {
     fs: createNodeRepositoryFs(),
     writer: createNodeExclusiveFileWriter(),
     env: facts.env,
     homeDir: facts.homeDir,
     worktree: resolve(facts.workspace),
-    clock: createSystemClock(),
+    clock,
+    telemetry: sink,
     fetch: facts.fetch,
     identity: createServerIdentity(facts),
     credentials,
   };
-  // RF-O: content-free verb telemetry; the sink is a no-op unless a collector endpoint is configured.
-  const telemetry = { sink: createOtlpHttpSink({ env: facts.env, fetch: facts.fetch }), clock: options.clock };
   const handlers = createVerbHandlers(options);
   // A second table that records the elicitation channel: only the answer of a form the human filled in reaches it.
   const elicitedHandlers = createVerbHandlers({ ...options, consentChannel: 'elicitation' });

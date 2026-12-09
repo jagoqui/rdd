@@ -1,5 +1,10 @@
-import { toLogsPayload, toMetricsPayload } from '#telemetry/domain/otlp-payload/to-otlp-payload.ts';
-import type { TelemetryEvent } from '#telemetry/domain/telemetry-event/telemetry-event.model.ts';
+import {
+  toLogsPayload,
+  toMetricsPayload,
+  toRoleLogsPayload,
+  toRoleMetricsPayload,
+} from '#telemetry/domain/otlp-payload/to-otlp-payload.ts';
+import type { RoleTelemetryEvent, TelemetryEvent } from '#telemetry/domain/telemetry-event/telemetry-event.model.ts';
 
 const event: TelemetryEvent = {
   verb: 'start',
@@ -57,5 +62,71 @@ describe('toMetricsPayload', () => {
         { key: 'rdd.reason', value: { stringValue: 'reviewer_credential_missing' } },
       ],
     });
+  });
+});
+
+const roleEvent: RoleTelemetryEvent = {
+  role: 'lens',
+  backend: 'llm_api',
+  model: 'gpt-5.1',
+  outcome: 'ok',
+  contextBytes: 2048,
+  inputTokens: 120,
+  outputTokens: 30,
+  durationMs: 900,
+  startedAt: new Date('2026-12-08T10:00:00.000Z'),
+};
+
+describe('role payloads', () => {
+  it('maps the role run to one OTLP log record with every content-free field', () => {
+    const [record] = toRoleLogsPayload(roleEvent).resourceLogs[0]?.scopeLogs[0]?.logRecords ?? [];
+
+    expect(record?.body).toEqual({ stringValue: 'rdd.role' });
+    expect(record?.severityText).toBe('INFO');
+    expect(record?.attributes).toEqual([
+      { key: 'rdd.role', value: { stringValue: 'lens' } },
+      { key: 'rdd.backend', value: { stringValue: 'llm_api' } },
+      { key: 'rdd.model', value: { stringValue: 'gpt-5.1' } },
+      { key: 'rdd.outcome', value: { stringValue: 'ok' } },
+      { key: 'rdd.context_bytes', value: { intValue: '2048' } },
+      { key: 'rdd.tokens.input', value: { intValue: '120' } },
+      { key: 'rdd.tokens.output', value: { intValue: '30' } },
+      { key: 'rdd.duration_ms', value: { intValue: '900' } },
+    ]);
+  });
+
+  it('omits tokens and reason that are not known and reports a failure as WARN', () => {
+    const { inputTokens: _i, outputTokens: _o, ...rest } = roleEvent;
+    const [record] =
+      toRoleLogsPayload({ ...rest, outcome: 'error', reason: 'timeout' }).resourceLogs[0]?.scopeLogs[0]?.logRecords ??
+      [];
+
+    expect(record?.severityText).toBe('WARN');
+    expect(record?.attributes.map(({ key }) => key)).toEqual([
+      'rdd.role',
+      'rdd.backend',
+      'rdd.model',
+      'rdd.outcome',
+      'rdd.reason',
+      'rdd.context_bytes',
+      'rdd.duration_ms',
+    ]);
+  });
+
+  it('maps duration, context bytes and each token count to its own gauge', () => {
+    const metrics = toRoleMetricsPayload(roleEvent).resourceMetrics[0]?.scopeMetrics[0]?.metrics ?? [];
+
+    expect(metrics.map(({ name, unit, gauge }) => [name, unit, gauge.dataPoints[0]?.asInt])).toEqual([
+      ['rdd.role.duration', 'ms', '900'],
+      ['rdd.role.context_bytes', 'By', '2048'],
+      ['rdd.role.tokens.input', '{token}', '120'],
+      ['rdd.role.tokens.output', '{token}', '30'],
+    ]);
+    expect(metrics[0]?.gauge.dataPoints[0]?.attributes.map(({ key }) => key)).toEqual([
+      'rdd.role',
+      'rdd.backend',
+      'rdd.model',
+      'rdd.outcome',
+    ]);
   });
 });

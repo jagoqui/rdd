@@ -2,6 +2,7 @@ import type { ReviewerCredentials } from '#reviewer-backend/application/ports/re
 import type { Clock } from '#shared/application/ports/clock.port.ts';
 import type { ExclusiveFileWriter } from '#shared/application/ports/exclusive-file-writer.port.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
+import type { TelemetrySink } from '#telemetry/application/ports/telemetry-sink.port.ts';
 
 export interface ReviewPortsOptions {
   readonly fs: RepositoryFs;
@@ -16,4 +17,6 @@ export interface ReviewPortsOptions {
 
 export interface CapturePortsOptions extends ReviewPortsOptions {
   readonly fetch: typeof fetch;
+  // RF-O: where role runs are reported; absent means nothing is reported.
+  readonly telemetry?: TelemetrySink;
 }

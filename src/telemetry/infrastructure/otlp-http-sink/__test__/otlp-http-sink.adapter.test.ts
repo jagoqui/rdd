@@ -57,4 +57,37 @@ describe('createOtlpHttpSink', () => {
     expect(() => sink.emit(event)).not.toThrow();
     await new Promise((done) => setImmediate(done));
   });
+
+  it('posts a role event as one logs and one metrics payload', () => {
+    const { calls, sink } = setup({ OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4318' });
+
+    sink.emitRole({
+      role: 'lens',
+      backend: 'llm_api',
+      model: 'gpt-5.1',
+      outcome: 'ok',
+      contextBytes: 10,
+      durationMs: 5,
+      startedAt: new Date(0),
+    });
+
+    expect(calls.map(({ url }) => url)).toEqual(['http://collector:4318/v1/logs', 'http://collector:4318/v1/metrics']);
+    expect(String(calls[0]?.init.body)).toContain('rdd.role');
+  });
+
+  it('reports no role event without a collector', () => {
+    const { calls, sink } = setup({});
+
+    sink.emitRole({
+      role: 'lens',
+      backend: 'llm_api',
+      model: 'm',
+      outcome: 'ok',
+      contextBytes: 1,
+      durationMs: 1,
+      startedAt: new Date(0),
+    });
+
+    expect(calls).toEqual([]);
+  });
 });

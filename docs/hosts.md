@@ -18,6 +18,17 @@ rdd-mcp [--workspace <dir>] [--port <n> [--host <dirección>]]
 
 El servidor no necesita *sampling*, *roots* ni *elicitation* ([RF-T4](PRD.md#rf-t--transporte-y-despliegue)): un cliente que solo implemente herramientas completa el ciclo.
 
+## Windows: bloqueos y escritura atómica
+
+Windows es obligatorio en modo local ([RF-T7](PRD.md#rf-t--transporte-y-despliegue)). El bloqueo del almacén es un archivo creado de forma exclusiva con el PID del dueño, que el [PRD](PRD.md) admite como alternativa a `flock`/`LockFileEx` en `LockPort`; no hay dependencia nativa (cumple las reglas de cadena de suministro). Para que se comporte igual en Windows:
+
+- Un archivo abierto por otro proceso o con borrado pendiente se informa allí como `EPERM`, `EACCES` o `EBUSY` y no como `EEXIST`: el bloqueo lo trata como contención y vuelve a intentar hasta su plazo. En Linux y macOS esos códigos siguen siendo errores.
+- El borrado del archivo de bloqueo y de sus marcadores se reintenta unos instantes (`EBUSY`/`EPERM` mientras otro proceso aún lo lee).
+- Windows no permite abrir un directorio para `fsync`, así que ese paso se omite allí (NTFS registra los metadatos en su diario). La publicación sigue siendo `link` del archivo ya sincronizado.
+- Un dueño muerto se detecta con `process.kill(pid, 0)`, que en Windows también distingue `ESRCH` de un proceso ajeno (`EPERM`).
+
+Límite conocido: `link` necesita un sistema de archivos con enlaces duros (NTFS); en FAT/exFAT o en algunos recursos de red falla con un error y no hay respaldo. La prueba real de todo esto es el trabajo `platform` de CI en `windows-latest`.
+
 ## Qué publica
 
 | Elemento | Nombre |

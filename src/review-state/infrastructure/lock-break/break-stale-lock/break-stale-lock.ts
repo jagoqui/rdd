@@ -6,6 +6,7 @@ import type {
 } from '#review-state/infrastructure/lock-break/break-stale-lock/break-stale-lock.model.ts';
 import { createExclusiveFile } from '#review-state/infrastructure/lock-break/create-exclusive-file/create-exclusive-file.ts';
 import { readDeadOwnerText } from '#review-state/infrastructure/lock-owner/read-dead-owner-text/read-dead-owner-text.ts';
+import { RETRYING_REMOVE } from '#shared/infrastructure/windows-fs/windows-fs.ts';
 
 const claimBreakRights = async (
   request: BreakRequest,
@@ -24,7 +25,7 @@ const removeIfUnchanged = async ({ lockPath, clock }: BreakRequest, staleText: s
   if ((await readDeadOwnerText(lockPath, clock)) !== staleText) {
     return false;
   }
-  await fsp.rm(lockPath, { force: true });
+  await fsp.rm(lockPath, RETRYING_REMOVE);
   return true;
 };
 
@@ -42,7 +43,7 @@ export const breakStaleLock = async (request: BreakRequest): Promise<boolean> =>
     removed = await removeIfUnchanged(request, staleText);
   } finally {
     const markers = removed ? [claim.marker, ...claim.abandoned] : [claim.marker];
-    await Promise.all(markers.map((marker) => fsp.rm(marker, { force: true })));
+    await Promise.all(markers.map((marker) => fsp.rm(marker, RETRYING_REMOVE)));
   }
   return removed;
 };

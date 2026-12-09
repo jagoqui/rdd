@@ -71,7 +71,9 @@ export const createTunnelStoreLock = ({
         return result;
       } finally {
         stopRenewing();
-        await channel.release(lease);
+        // The lease expires on its own, so a release that cannot reach the channel must not turn a committed
+        // operation into a failure, nor replace the error of one that failed.
+        await channel.release(lease).catch(() => undefined);
       }
     },
   };

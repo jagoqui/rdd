@@ -1,30 +1,47 @@
 import {
-  isCreateContention,
+  isAccessDenied,
   isDirectorySyncUnsupported,
+  isNameTaken,
   RETRYING_REMOVE,
 } from '#shared/infrastructure/windows-fs/windows-fs.ts';
 
 const failure = (code: string): Error => Object.assign(new Error(code), { code });
 
-describe('isCreateContention', () => {
-  it('treats EEXIST as contention on every platform', () => {
-    expect(isCreateContention(failure('EEXIST'), 'linux')).toBe(true);
-    expect(isCreateContention(failure('EEXIST'), 'win32')).toBe(true);
+describe('isNameTaken', () => {
+  it('treats EEXIST as a taken name on every platform', () => {
+    expect(isNameTaken(failure('EEXIST'), 'linux')).toBe(true);
+    expect(isNameTaken(failure('EEXIST'), 'win32')).toBe(true);
   });
 
-  it.each(['EPERM', 'EACCES', 'EBUSY'])('treats %s as contention only on Windows', (code) => {
-    expect(isCreateContention(failure(code), 'win32')).toBe(true);
-    expect(isCreateContention(failure(code), 'linux')).toBe(false);
-    expect(isCreateContention(failure(code), 'darwin')).toBe(false);
+  it('treats EBUSY as a taken name only on Windows', () => {
+    expect(isNameTaken(failure('EBUSY'), 'win32')).toBe(true);
+    expect(isNameTaken(failure('EBUSY'), 'linux')).toBe(false);
   });
 
   it('never hides other failures or non-errors', () => {
-    expect(isCreateContention(failure('ENOENT'), 'win32')).toBe(false);
-    expect(isCreateContention('EPERM', 'win32')).toBe(false);
+    expect(isNameTaken(failure('ENOENT'), 'win32')).toBe(false);
+    expect(isNameTaken('EEXIST', 'win32')).toBe(false);
   });
 
   it('reads the running platform by default', () => {
-    expect(isCreateContention(failure('EEXIST'))).toBe(true);
+    expect(isNameTaken(failure('EEXIST'))).toBe(true);
+  });
+});
+
+describe('isAccessDenied', () => {
+  it.each(['EPERM', 'EACCES'])('reports %s only on Windows', (code) => {
+    expect(isAccessDenied(failure(code), 'win32')).toBe(true);
+    expect(isAccessDenied(failure(code), 'linux')).toBe(false);
+    expect(isAccessDenied(failure(code), 'darwin')).toBe(false);
+  });
+
+  it('ignores other codes and non-errors', () => {
+    expect(isAccessDenied(failure('EBUSY'), 'win32')).toBe(false);
+    expect(isAccessDenied('EPERM', 'win32')).toBe(false);
+  });
+
+  it('reads the running platform by default', () => {
+    expect(isAccessDenied(failure('EPERM'))).toBe(process.platform === 'win32');
   });
 });
 

@@ -2,7 +2,10 @@ import { posix } from 'node:path';
 import type { RoutedRepositoryFsOptions } from '#mirror/infrastructure/routed-repository-fs/routed-repository-fs.model.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
 
-const normalize = (path: string): string => posix.normalize(path.replaceAll('\\', '/')).replace(/\/+$/u, '');
+// Compared without case: Windows paths ignore it, and sending a differently cased spelling of the state subtree to
+// the channel (where it does not exist) is the safe side; the mirror never holds RDD state.
+const normalize = (path: string): string =>
+  posix.normalize(path.replaceAll('\\', '/')).replace(/\/+$/u, '').toLowerCase();
 
 const readOnly = (operation: string, path: string): Error =>
   Object.assign(new Error(`EROFS: ${operation} ${path}: the gateway mirror is read-only`), { code: 'EROFS' });

@@ -1,5 +1,11 @@
+export interface HttpListen {
+  readonly host: string;
+  readonly port: number;
+}
+
 export type CliCommand =
   | { readonly kind: 'version' }
   | { readonly kind: 'help' }
-  | { readonly kind: 'serve'; readonly workspace: string | undefined }
+  // `http` is absent for the default stdio transport.
+  | { readonly kind: 'serve'; readonly workspace: string | undefined; readonly http?: HttpListen }
   | { readonly kind: 'error'; readonly message: string };

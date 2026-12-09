@@ -99,3 +99,15 @@ describe('createNodeRepositoryFs', () => {
     expect(statSync(target).mode & 0o200).toBe(0o200);
   });
 });
+
+describe('createNodeRepositoryFs stat on Windows', () => {
+  it('reports the fields git for Windows stores: no inode, owner or group, and the creation time as ctime', async () => {
+    const native = statSync(join(root, 'dir', 'file.txt'), { bigint: true });
+
+    const stat = await createNodeRepositoryFs('win32').lstat(join(root, 'dir', 'file.txt'));
+
+    expect(stat).toMatchObject({ ino: 0, uid: 0, gid: 0, dev: 0 });
+    expect(stat?.ctimeSec).toBe(Number(native.birthtimeNs / 1_000_000_000n));
+    expect(stat?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
+  });
+});

@@ -4,6 +4,7 @@ import { ElicitationCompleteNotificationSchema, ElicitRequestSchema } from '@mod
 
 import { sandbox } from '#__test__/compose-review.harness.ts';
 import { createReviewServer } from '#compose-server.ts';
+import type { WorkspaceConnector } from '#mirror/application/ports/workspace-connector.port.ts';
 import type { CommandRunner } from '#reviewer-backend/application/ports/command-runner.port.ts';
 
 interface ElicitationAnswer {
@@ -21,6 +22,8 @@ interface ConnectOptions {
   // The native-command seam of the OS keychain; the default runs nothing, so a test never touches the real keychain.
   readonly commandRunner?: CommandRunner;
   readonly platform?: NodeJS.Platform;
+  // A gateway session's connector probe; absent means local stdio, which always has its workspace.
+  readonly connector?: WorkspaceConnector;
   // Replaces the default fetch, which rejects every call; a telemetry test uses it to see what leaves the process.
   readonly fetch?: typeof fetch;
 }
@@ -63,6 +66,7 @@ export const connect = async (workspace: string, options: ConnectOptions = {}) =
     env,
     homeDir: sandbox.makeTempDir('rdd-home-'),
     platform: options.platform ?? 'linux',
+    ...(options.connector === undefined ? {} : { connector: options.connector }),
     commandRunner: options.commandRunner ?? NO_KEYCHAIN,
     fetch: options.fetch ?? vi.fn().mockRejectedValue(new TypeError('no network in this test')),
     packageName: 'rdd-mcp',

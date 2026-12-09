@@ -20,8 +20,14 @@ export type ReviewerChatFailure =
   | 'response_malformed'
   | 'response_empty';
 
+// What the backend says it counted; absent when it did not report usable numbers.
+export interface ReviewerChatUsage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+}
+
 export type ReviewerChatOutcome =
-  | { readonly kind: 'completed'; readonly content: string }
+  | { readonly kind: 'completed'; readonly content: string; readonly usage?: ReviewerChatUsage }
   | { readonly kind: 'failed'; readonly reason: ReviewerChatFailure };
 
 export interface ReviewerChatClient {

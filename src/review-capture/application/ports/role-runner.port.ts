@@ -7,8 +7,13 @@ export interface RoleRunRequest {
   readonly prompt: string;
 }
 
+export interface RoleRunUsage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+}
+
 export type RoleRunOutcome =
-  | { readonly kind: 'completed'; readonly content: string }
+  | { readonly kind: 'completed'; readonly content: string; readonly usage?: RoleRunUsage }
   | { readonly kind: 'failed'; readonly reason: string };
 
 export interface RoleRunner {

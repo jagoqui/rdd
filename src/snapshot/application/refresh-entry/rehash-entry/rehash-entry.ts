@@ -41,8 +41,9 @@ const readFileBlob = async (context: RefreshContext, target: RehashTarget): Prom
 // `git add -u` for one path whose stat data changed: read, convert to the stored form, hash.
 export const rehashEntry = async (context: RefreshContext, target: RehashTarget): Promise<CandidateEntry> => {
   context.counters.rehashed += 1;
-  const useSymlink = target.stat.kind === 'symlink' && context.settings.symlinks;
-  const blob = useSymlink ? await readSymlinkBlob(context, target) : await readFileBlob(context, target);
+  // git index_path reads the link whenever lstat reports one: core.symlinks only decides how checkout writes it.
+  const blob =
+    target.stat.kind === 'symlink' ? await readSymlinkBlob(context, target) : await readFileBlob(context, target);
   const oid = hashObject('blob', blob.content);
   const stage0 = target.stage0;
   if (stage0 === undefined || stage0.intentToAdd || oid !== stage0.oid) {

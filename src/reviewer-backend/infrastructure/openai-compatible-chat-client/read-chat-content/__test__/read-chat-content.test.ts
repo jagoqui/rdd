@@ -44,4 +44,37 @@ describe('readChatContent', () => {
   ])('reports response_malformed for %s', (_label, body) => {
     expect(readChatContent(body)).toEqual({ kind: 'failed', reason: 'response_malformed' });
   });
+
+  describe('token usage', () => {
+    const bodyWithUsage = (usageJson: string): string =>
+      `{"choices":[{"message":{"content":"ok"}}],"usage":${usageJson}}`;
+
+    it('reads the input and output token counts the backend reports', () => {
+      const usage = '{"prompt_tokens":120,"completion_tokens":30,"total_tokens":150}';
+
+      expect(readChatContent(bodyWithUsage(usage))).toEqual({
+        kind: 'completed',
+        content: 'ok',
+        usage: { inputTokens: 120, outputTokens: 30 },
+      });
+    });
+
+    it.each([
+      ['not an object', '"many"'],
+      ['null', 'null'],
+      ['missing a count', '{"prompt_tokens":5}'],
+      ['negative', '{"prompt_tokens":-1,"completion_tokens":2}'],
+      ['fractional', '{"prompt_tokens":1.5,"completion_tokens":2}'],
+      ['not numbers', '{"prompt_tokens":"5","completion_tokens":"2"}'],
+    ])('reports no usage when it is %s, and the content still completes', (_name, usageJson) => {
+      expect(readChatContent(bodyWithUsage(usageJson))).toEqual({ kind: 'completed', content: 'ok' });
+    });
+
+    it('reports no usage when the body has none', () => {
+      expect(readChatContent('{"choices":[{"message":{"content":"ok"}}]}')).toEqual({
+        kind: 'completed',
+        content: 'ok',
+      });
+    });
+  });
 });

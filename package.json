@@ -1,7 +1,6 @@
 {
-  "name": "rdd-mcp",
+  "name": "@jagoqui/rdd",
   "version": "0.0.0",
-  "private": true,
   "description": "Receipt-driven review MCP server",
   "license": "UNLICENSED",
   "type": "module",
@@ -17,8 +16,11 @@
   },
   "packageManager": "pnpm@12.26.0",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jagoqui/rdd.git"
   },
   "scripts": {
     "build": "tsdown",

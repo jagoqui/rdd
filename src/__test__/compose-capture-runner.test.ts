@@ -39,4 +39,34 @@ describe('createRoleRunner', () => {
     });
     expect(runReviewerRole).not.toHaveBeenCalled();
   });
+
+  it('reports the run to the telemetry sink with names, size and tokens only, and still returns the outcome', async () => {
+    vi.mocked(normalizeBaseUrl).mockReturnValue({ kind: 'valid', baseUrl: 'https://llm.example/v1' });
+    const outcome = { kind: 'completed' as const, content: 'RAW ANSWER', usage: { inputTokens: 7, outputTokens: 3 } };
+    vi.mocked(runReviewerRole).mockResolvedValue(outcome);
+    const emitted: Array<object> = [];
+    const telemetry = {
+      sink: { emit: () => undefined, emitRole: (event: object) => emitted.push(event) },
+      clock: { now: () => new Date(0) },
+    };
+
+    await expect(createRoleRunner(ports, telemetry).run({ reviewer, role: 'refuter', prompt: 'héllo' })).resolves.toBe(
+      outcome,
+    );
+    expect(emitted).toEqual([
+      {
+        role: 'refuter',
+        backend: 'llm_api',
+        model: 'b',
+        outcome: 'ok',
+        contextBytes: 6,
+        inputTokens: 7,
+        outputTokens: 3,
+        durationMs: 0,
+        startedAt: new Date(0),
+      },
+    ]);
+    expect(JSON.stringify(emitted)).not.toContain('RAW ANSWER');
+    expect(JSON.stringify(emitted)).not.toContain('llm.example');
+  });
 });

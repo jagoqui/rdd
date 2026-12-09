@@ -20,7 +20,7 @@ describe('resolveGitDir', () => {
 
     await expect(resolveIn({ stats: { [DOT_GIT]: createFileStat({ kind: 'directory' }) } })).resolves.toBe(DOT_GIT);
     await expect(resolveIn(gitFile)).resolves.toBe(resolve(WORKTREE, '../wt-git'));
-    await expect(resolveIn(gitFile)).resolves.toBe('/abs/git');
+    await expect(resolveIn(gitFile)).resolves.toBe(resolve('/abs/git'));
     await expect(resolveIn({})).resolves.toBeUndefined();
     await expect(resolveIn({ stats: { [DOT_GIT]: createFileStat({ kind: 'other' }) } })).resolves.toBeUndefined();
     expect(parseGitdirFile).toHaveBeenCalledWith('gitdir: x');
@@ -35,7 +35,7 @@ describe('resolveGitDir', () => {
         stats: { [DOT_GIT]: symlink, '/real/.git': createFileStat({ kind: 'directory' }) },
         links: { [DOT_GIT]: '/real/.git' },
       }),
-    ).resolves.toBe('/real/.git');
+    ).resolves.toBe(resolve('/real/.git'));
     await expect(
       resolveIn({
         stats: { [DOT_GIT]: symlink, '/real/gitfile': file },

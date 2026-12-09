@@ -64,7 +64,8 @@ describe('assess against real git repositories', () => {
     });
   });
 
-  it('flags an executable-mode change as permissions evidence', async () => {
+  // Windows has no executable bit and git runs there with core.fileMode=false.
+  it.skipIf(process.platform === 'win32')('flags an executable-mode change as permissions evidence', async () => {
     const worktree = newRepository();
     write(worktree, 'src/a.ts', 'export const a = 1;\n');
     chmodSync(join(worktree, 'src/a.ts'), 0o755);

@@ -57,7 +57,7 @@ export const fieldOf = (source: unknown, key: string): unknown =>
 export const textValue = (source: unknown, key: string): string => {
   const value = fieldOf(source, key);
   if (typeof value !== 'string') {
-    throw new TypeError(`expected a string field ${key}`);
+    throw new TypeError(`expected a string field ${key} in ${JSON.stringify(source)}`);
   }
   return value;
 };

@@ -1,4 +1,7 @@
-import type { ReviewerChatFailure } from '#reviewer-backend/application/ports/reviewer-chat-client.port.ts';
+import type {
+  ReviewerChatFailure,
+  ReviewerChatUsage,
+} from '#reviewer-backend/application/ports/reviewer-chat-client.port.ts';
 
 export interface OpenAiCompatibleChatClientOptions {
   readonly fetch: typeof fetch;
@@ -12,7 +15,7 @@ export interface ChatRequest {
 }
 
 export type ChatContentReading =
-  | { readonly kind: 'completed'; readonly content: string }
+  | { readonly kind: 'completed'; readonly content: string; readonly usage?: ReviewerChatUsage }
   | { readonly kind: 'failed'; readonly reason: Extract<ReviewerChatFailure, 'response_malformed' | 'response_empty'> };
 
 export type HttpStatusFailure = Extract<

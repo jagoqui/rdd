@@ -1,0 +1,9 @@
+export const SCOPE_NAME = 'rdd-mcp';
+export const SERVICE_NAME = 'rdd-mcp';
+export const EVENT_NAME = 'rdd.verb';
+export const DURATION_METRIC = 'rdd.verb.duration';
+export const ROLE_EVENT_NAME = 'rdd.role';
+export const ROLE_DURATION_METRIC = 'rdd.role.duration';
+export const ROLE_CONTEXT_BYTES_METRIC = 'rdd.role.context_bytes';
+export const ROLE_INPUT_TOKENS_METRIC = 'rdd.role.tokens.input';
+export const ROLE_OUTPUT_TOKENS_METRIC = 'rdd.role.tokens.output';

@@ -105,12 +105,14 @@ describe('rehashEntry', () => {
     expect(fs.readFile).not.toHaveBeenCalled();
   });
 
-  it('reads a symlink as a file when core.symlinks is false', async () => {
+  it('still hashes the link target of a real symlink when core.symlinks is false, like git', async () => {
     const { context, fs } = contextWithFile({ settings: createCheckinSettings({ symlinks: false }) });
+    fs.readlink.mockResolvedValue('target.txt');
 
-    await rehashEntry(context, target({ stat: createFileStat({ kind: 'symlink' }) }));
+    const entry = await rehashEntry(context, target({ stat: createFileStat({ kind: 'symlink' }) }));
 
-    expect(fs.readFile).toHaveBeenCalledWith('/repo/a.txt');
+    expect(entry.mode).toBe(0o120000);
+    expect(fs.readFile).not.toHaveBeenCalled();
   });
 });
 

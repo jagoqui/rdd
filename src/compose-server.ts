@@ -2,11 +2,14 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { composeRemote } from '#compose-remote.ts';
 import type { ServerFacts } from '#compose-server.model.ts';
 import { guardContractDigest } from '#compose-server-contract-digest.ts';
 import { createServerIdentity } from '#compose-server-identity.ts';
+import { observeCommands } from '#compose-telemetry.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
 import { createVerbHandlers } from '#compose-verbs.ts';
+import { guardWorkspace } from '#compose-workspace-gate.ts';
 import { connectReviewer } from '#mcp-server/application/connect-reviewer/connect-reviewer.use-case.ts';
 import { elicitConsent } from '#mcp-server/application/elicit-consent/elicit-consent.use-case.ts';
 import { buildPublishedContract } from '#mcp-server/domain/published-contract/build-published-contract/build-published-contract.ts';
@@ -24,6 +27,7 @@ import { createOsKeychainCredentialStore } from '#reviewer-backend/infrastructur
 import { createNodeExclusiveFileWriter } from '#shared/infrastructure/node-exclusive-file-writer/node-exclusive-file-writer.adapter.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { createSystemClock } from '#shared/infrastructure/system-clock/system-clock.adapter.ts';
+import { createOtlpHttpSink } from '#telemetry/infrastructure/otlp-http-sink/otlp-http-sink.adapter.ts';
 
 const CONNECT_TOKEN_BYTES = 32;
 
@@ -36,22 +40,35 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     runner: facts.commandRunner ?? createNodeCommandRunner(),
   });
   const credentials = createLayeredReviewerCredentials([createEnvReviewerCredentials(facts.env), keychain]);
+  // RF-O: content-free telemetry; the sink is a no-op unless a collector endpoint is configured.
+  const sink = createOtlpHttpSink({ env: facts.env, fetch: facts.fetch });
+  const clock = createSystemClock();
+  const telemetry = { sink, clock };
+  const remote = facts.remote === undefined ? undefined : composeRemote(facts.remote);
   const options = {
-    fs: createNodeRepositoryFs(),
-    writer: createNodeExclusiveFileWriter(),
+    fs: remote?.fs ?? createNodeRepositoryFs(),
+    writer: remote?.writer ?? createNodeExclusiveFileWriter(),
+    ...(remote === undefined ? {} : { remote: remote.remote }),
     env: facts.env,
     homeDir: facts.homeDir,
     worktree: resolve(facts.workspace),
-    clock: createSystemClock(),
+    clock,
+    telemetry: sink,
     fetch: facts.fetch,
     identity: createServerIdentity(facts),
     credentials,
   };
-  const handlers = createVerbHandlers(options);
+  const handlers = guardWorkspace(createVerbHandlers(options), facts.connector);
   // A second table that records the elicitation channel: only the answer of a form the human filled in reaches it.
-  const elicitedHandlers = createVerbHandlers({ ...options, consentChannel: 'elicitation' });
+  const elicitedHandlers = guardWorkspace(
+    createVerbHandlers({ ...options, consentChannel: 'elicitation' }),
+    facts.connector,
+  );
   const contract = buildPublishedContract(loadPublishedAssets());
-  const run = guardContractDigest((command) => runReviewCommand(handlers, command), contract.digest);
+  const run = observeCommands(
+    guardContractDigest((command) => runReviewCommand(handlers, command), contract.digest),
+    telemetry,
+  );
   // The elicitor needs the SDK server that is built with `run`, so it reads it back lazily.
   let server: McpServer | undefined;
   server = createMcpServer({
@@ -60,7 +77,7 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     run: connectReviewer({
       run: elicitConsent({
         run,
-        runElicited: (command) => runReviewCommand(elicitedHandlers, command),
+        runElicited: observeCommands((command) => runReviewCommand(elicitedHandlers, command), telemetry),
         elicit: createFormConsentElicitor(() => server?.server),
       }),
       connect: createLoopbackConnectPage({

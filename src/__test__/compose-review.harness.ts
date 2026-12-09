@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -150,7 +150,8 @@ export const readRecord = (worktree: string, lineage: string): unknown =>
   JSON.parse(readFileSync(join(transactionsDir(worktree), 'v2', lineage, 'review-state.json'), 'utf8'));
 
 export const writeConsumptionFact = (worktree: string, identity: string): void => {
-  const root = sandbox.git(worktree, ['rev-parse', '--show-toplevel']).trim();
+  // Production keys the fact by the native real path; git prints `D:/x` on Windows.
+  const root = realpathSync(sandbox.git(worktree, ['rev-parse', '--show-toplevel']).trim());
   const repository = `sha256:${createHash('sha256').update(root).digest('hex')}`;
   const key = createHash('sha256').update(`${repository}\n${identity}`).digest('hex');
   write(

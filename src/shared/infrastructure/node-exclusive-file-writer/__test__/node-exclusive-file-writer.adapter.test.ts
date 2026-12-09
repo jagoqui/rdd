@@ -39,7 +39,10 @@ describe('createNodeExclusiveFileWriter', () => {
 
     await expect(
       writer.writeFileExclusive(join(directory, 'x'.repeat(300)), new Uint8Array([1])),
-    ).rejects.toMatchObject({ code: 'ENAMETOOLONG' });
+    ).rejects.toMatchObject({
+      // Windows reports a name past its limit as a missing path.
+      code: process.platform === 'win32' ? 'ENOENT' : 'ENAMETOOLONG',
+    });
     expect(readdirSync(directory)).toEqual([]);
   });
 

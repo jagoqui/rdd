@@ -25,20 +25,26 @@ const fileKind = (stat: BigIntStats): FileKind => {
   return stat.isDirectory() ? 'directory' : 'other';
 };
 
-// git stores stat fields truncated to 32 bits in the index; the same truncation keeps them comparable.
-const toFileStat = (stat: BigIntStats): FileStat => ({
-  kind: fileKind(stat),
-  mode: Number(stat.mode),
-  size: Number(stat.size & U32),
-  ino: Number(stat.ino & U32),
-  uid: Number(stat.uid & U32),
-  gid: Number(stat.gid & U32),
-  dev: Number(stat.dev & U32),
-  mtimeSec: Number((stat.mtimeNs / NS_PER_SEC) & U32),
-  mtimeNsec: Number(stat.mtimeNs % NS_PER_SEC),
-  ctimeSec: Number((stat.ctimeNs / NS_PER_SEC) & U32),
-  ctimeNsec: Number(stat.ctimeNs % NS_PER_SEC),
-});
+// Git for Windows fills its stat from the Win32 file attributes: inode, owner and group are always 0 and the "ctime"
+// is the creation time. Node reports a file index and the change time there, which would never match the index.
+const toFileStat = (stat: BigIntStats, platform: NodeJS.Platform): FileStat => {
+  const isWindows = platform === 'win32';
+  const changedNs = isWindows ? stat.birthtimeNs : stat.ctimeNs;
+  return {
+    kind: fileKind(stat),
+    mode: Number(stat.mode),
+    // git stores stat fields truncated to 32 bits in the index; the same truncation keeps them comparable.
+    size: Number(stat.size & U32),
+    ino: isWindows ? 0 : Number(stat.ino & U32),
+    uid: isWindows ? 0 : Number(stat.uid & U32),
+    gid: isWindows ? 0 : Number(stat.gid & U32),
+    dev: isWindows ? 0 : Number(stat.dev & U32),
+    mtimeSec: Number((stat.mtimeNs / NS_PER_SEC) & U32),
+    mtimeNsec: Number(stat.mtimeNs % NS_PER_SEC),
+    ctimeSec: Number((changedNs / NS_PER_SEC) & U32),
+    ctimeNsec: Number(changedNs % NS_PER_SEC),
+  };
+};
 
 const undefinedWhenMissing = async <T>(run: () => Promise<T>): Promise<T | undefined> => {
   try {
@@ -78,7 +84,7 @@ const writeFileAtomic = async (
 export const createNodeRepositoryFs = (platform: NodeJS.Platform = process.platform): RepositoryFs => ({
   readFile: (path) => fsp.readFile(path),
   readFileIfExists: (path) => undefinedWhenMissing(() => fsp.readFile(path)),
-  lstat: (path) => undefinedWhenMissing(async () => toFileStat(await fsp.lstat(path, { bigint: true }))),
+  lstat: (path) => undefinedWhenMissing(async () => toFileStat(await fsp.lstat(path, { bigint: true }), platform)),
   readlink: (path) => fsp.readlink(path),
   readdir: (path) => fsp.readdir(path),
   mkdir: async (path) => {

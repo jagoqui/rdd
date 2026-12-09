@@ -24,7 +24,7 @@ describe('followSymlinks', () => {
     const stats = { '/w/.git': symlink, '/w/hop': symlink, '/real/git': directory, '/other': directory };
 
     await expect(follow('/w/.git', { stats, links: { '/w/.git': '/real/git' } })).resolves.toEqual({
-      path: '/real/git',
+      path: resolve('/real/git'),
       stat: directory,
     });
     await expect(follow('/w/.git', { stats, links: { '/w/.git': '../real/git' } })).resolves.toEqual({
@@ -32,7 +32,7 @@ describe('followSymlinks', () => {
       stat: directory,
     });
     await expect(follow('/w/.git', { stats, links: { '/w/.git': 'hop', '/w/hop': '/other' } })).resolves.toEqual({
-      path: '/other',
+      path: resolve('/other'),
       stat: directory,
     });
   });

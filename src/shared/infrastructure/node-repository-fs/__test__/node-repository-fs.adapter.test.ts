@@ -110,4 +110,11 @@ describe('createNodeRepositoryFs stat on Windows', () => {
     expect(stat?.ctimeSec).toBe(Number(native.birthtimeNs / 1_000_000_000n));
     expect(stat?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
   });
+
+  it('reads a link target with the slashes git stores', async () => {
+    symlinkSync('dir\\file.txt', join(root, 'backslash-link'));
+
+    await expect(createNodeRepositoryFs('win32').readlink(join(root, 'backslash-link'))).resolves.toBe('dir/file.txt');
+    await expect(createNodeRepositoryFs('linux').readlink(join(root, 'backslash-link'))).resolves.toBe('dir\\file.txt');
+  });
 });

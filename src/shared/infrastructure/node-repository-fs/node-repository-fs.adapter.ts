@@ -85,7 +85,11 @@ export const createNodeRepositoryFs = (platform: NodeJS.Platform = process.platf
   readFile: (path) => fsp.readFile(path),
   readFileIfExists: (path) => undefinedWhenMissing(() => fsp.readFile(path)),
   lstat: (path) => undefinedWhenMissing(async () => toFileStat(await fsp.lstat(path, { bigint: true }), platform)),
-  readlink: (path) => fsp.readlink(path),
+  readlink: async (path) => {
+    const target = await fsp.readlink(path);
+    // libuv writes link targets with backslashes on Windows; git stores and compares them with slashes.
+    return platform === 'win32' ? target.replaceAll('\\', '/') : target;
+  },
   readdir: (path) => fsp.readdir(path),
   mkdir: async (path) => {
     await fsp.mkdir(path, { recursive: true });

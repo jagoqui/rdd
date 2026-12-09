@@ -1,4 +1,4 @@
-# rdd-mcp
+# RDD (`@jagoqui/rdd`)
 
 Receipt-driven review (RDD) as an MCP server. It freezes the candidate change of a git worktree, gives it a
 content-addressed identity, and runs the review lifecycle over that identity. The product definition lives in
@@ -16,19 +16,23 @@ Status: phase F1 (local P0 core) is feature-complete. `rdd-mcp` is an MCP server
 
 ## Run without installing
 
-The package ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd-mcp` binary. It is not
-published yet (`"private": true`) until the registry decision of PRD RF-T3 is applied. Once it is, it runs with:
+The package is `@jagoqui/rdd` and ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd-mcp`
+binary. While the repository is private it is published to GitHub Packages (PRD RF-T3); the scope maps to that
+registry in `.npmrc`, and installing needs a token with `read:packages` in `NODE_AUTH_TOKEN`. A release is
+published by the `publish` job of `.github/workflows/release-please.yml` when the release pull request is merged.
+Moving to an Azure Artifacts feed later only changes the scope mapping and the registry URL. With access, it runs
+with:
 
 ```sh
-npx rdd-mcp --help
-pnpm dlx rdd-mcp --workspace <repository>
+npx @jagoqui/rdd --help
+pnpm dlx @jagoqui/rdd --workspace <repository>
 ```
 
-Until then, try the packed tarball:
+Without registry access, try the packed tarball:
 
 ```sh
 pnpm build && pnpm pack
-pnpm dlx ./rdd-mcp-0.0.0.tgz --help
+pnpm dlx ./jagoqui-rdd-0.0.0.tgz --help
 ```
 
 ## Develop

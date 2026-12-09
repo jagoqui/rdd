@@ -3,6 +3,10 @@
   "extends": ["./config/biome/biome.json"],
   "overrides": [
     {
+      "includes": ["package.json"],
+      "formatter": { "enabled": false }
+    },
+    {
       "includes": ["src/**", "scripts/**"],
       "plugins": ["./config/biome/plugins/no-deep-relative-imports.grit"]
     }

@@ -41,6 +41,16 @@ export const createMemoryTree = (): MemoryTree => {
       ensureParents(path);
       directories.add(path);
     },
+    rename: (from, to) => {
+      const bytes = files.get(from);
+      if (bytes === undefined) {
+        return false;
+      }
+      ensureParents(to);
+      files.set(to, bytes);
+      files.delete(from);
+      return true;
+    },
     remove: (path) => {
       const prefix = `${path}/`;
       files.delete(path);

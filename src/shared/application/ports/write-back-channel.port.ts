@@ -8,7 +8,7 @@ export interface ChannelRead {
 }
 
 export interface ChannelEntry {
-  readonly kind: 'file' | 'directory';
+  readonly kind: 'file' | 'directory' | 'symlink';
   readonly size: number;
 }
 
@@ -28,6 +28,8 @@ export interface WriteBackChannel {
   readonly writeAtomic: (path: string, bytes: Uint8Array) => Promise<{ readonly hash: string }>;
   // Creates the file only when the path is free, as one atomic connector operation; false when it already exists.
   readonly writeExclusive: (path: string, bytes: Uint8Array) => Promise<boolean>;
+  // Moves a file within the state subtree, replacing the target atomically; false when the source is missing.
+  readonly rename: (from: string, to: string) => Promise<boolean>;
   // Removes a file or a whole directory tree; a missing path is not an error.
   readonly remove: (path: string) => Promise<void>;
   // Undefined when the lease is held by someone else; the lease expires on its own after `ttlMs`.

@@ -1,4 +1,5 @@
 import type { StoreLock } from '#review-state/application/ports/store-lock.port.ts';
+import { ReviewStoreLockLost } from '#review-state/domain/review-store-lock-lost/review-store-lock-lost.error.ts';
 import { ReviewStoreLockTimeout } from '#review-state/domain/review-store-lock-timeout/review-store-lock-timeout.error.ts';
 import {
   DEFAULT_LOCK_POLL_MS,
@@ -13,14 +14,22 @@ const defaultSleep = (ms: number): Promise<void> =>
     setTimeout(resolve, ms);
   });
 
-// `StoreLock` as an exclusive lease on the user's machine. It does not renew the lease, so an operation that outlives
-// `ttlMs` loses the lock: renewal belongs to the write-back client (F2 T7).
+const defaultEvery = (tick: () => void, ms: number): (() => void) => {
+  const timer = setInterval(tick, ms);
+  timer.unref();
+  return () => clearInterval(timer);
+};
+
+// `StoreLock` as an exclusive lease on the user's machine, renewed while the operation runs. When a renewal is
+// refused or the tunnel fails, the lock is lost: the operation cannot be undone, so it ends with ReviewStoreLockLost.
 export const createTunnelStoreLock = ({
   channel,
   lockPath,
   ttlMs = DEFAULT_LEASE_TTL_MS,
   timeoutMs = DEFAULT_LOCK_TIMEOUT_MS,
   pollMs = DEFAULT_LOCK_POLL_MS,
+  renewEveryMs = Math.max(1, Math.floor(ttlMs / 3)),
+  every = defaultEvery,
   sleep = defaultSleep,
   now = Date.now,
 }: TunnelStoreLockOptions): StoreLock => {
@@ -43,9 +52,25 @@ export const createTunnelStoreLock = ({
   return {
     withLock: async (operation) => {
       const lease = await acquire();
+      let lost = false;
+      const stopRenewing = every(() => {
+        channel.renew(lease, ttlMs).then(
+          (renewed) => {
+            lost ||= !renewed;
+          },
+          () => {
+            lost = true;
+          },
+        );
+      }, renewEveryMs);
       try {
-        return await operation();
+        const result = await operation();
+        if (lost) {
+          throw new ReviewStoreLockLost(lockPath);
+        }
+        return result;
       } finally {
+        stopRenewing();
         await channel.release(lease);
       }
     },

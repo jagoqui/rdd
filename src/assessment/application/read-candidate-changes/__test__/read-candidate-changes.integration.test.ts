@@ -126,8 +126,11 @@ describe('readCandidateChanges against the git oracle', () => {
 
     expect(edit?.oldSize).toBe(Buffer.byteLength('one\ntwo\nthree\nfour\n'));
     expect(new TextDecoder().decode(await edit?.readNew())).toBe('one\nTWO\nthree\nfour\nfive\n');
-    expect(modeOnly?.stat).toMatchObject({ modeOnly: true, additions: 0, deletions: 0 });
-    expect(await modeOnly?.readOld()).toEqual(await modeOnly?.readNew());
+    if (process.platform !== 'win32') {
+      // Windows has no executable bit, so git there records no mode-only change.
+      expect(modeOnly?.stat).toMatchObject({ modeOnly: true, additions: 0, deletions: 0 });
+      expect(await modeOnly?.readOld()).toEqual(await modeOnly?.readNew());
+    }
   });
 
   it('finds nothing between identical trees', async () => {

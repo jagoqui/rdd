@@ -58,7 +58,8 @@ describe('createNodeRepositoryFs', () => {
     const file = await fs.lstat(join(root, 'dir', 'file.txt'));
     const native = statSync(join(root, 'dir', 'file.txt'), { bigint: true });
 
-    expect(file).toMatchObject({ kind: 'file', size: 7, ino: Number(native.ino & 0xffffffffn) });
+    const ino = process.platform === 'win32' ? 0 : Number(native.ino & 0xffffffffn);
+    expect(file).toMatchObject({ kind: 'file', size: 7, ino });
     expect(file?.mtimeSec).toBe(Number(native.mtimeNs / 1_000_000_000n));
     expect((await fs.lstat(join(root, 'dir')))?.kind).toBe('directory');
     expect((await fs.lstat(join(root, 'link')))?.kind).toBe('symlink');
@@ -75,7 +76,7 @@ describe('createNodeRepositoryFs', () => {
 
     expect(statSync(join(root, 'made', 'deep')).isDirectory()).toBe(true);
     expect(readFileSync(target)).toEqual(Buffer.from([1, 2, 3]));
-    expect(statSync(target).mode & 0o777).toBe(0o444);
+    expect(statSync(target).mode & 0o777).toBe(process.platform === 'win32' ? 0o666 : 0o444);
   });
 
   it('leaves no temporary file behind when the destination cannot be replaced', async () => {

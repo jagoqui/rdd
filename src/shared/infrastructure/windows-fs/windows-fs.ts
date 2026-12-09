@@ -19,3 +19,34 @@ export const isDirectorySyncUnsupported = (error: unknown, platform: NodeJS.Plat
 
 // A reader that still holds the file makes a Windows delete fail with EBUSY or EPERM for a moment; Node retries those.
 export const RETRYING_REMOVE = { force: true, maxRetries: 5, retryDelay: 40 } as const;
+
+// Replacing a file that a reader still has open fails on Windows with EPERM, EACCES or EBUSY until the reader lets go,
+// which takes a few milliseconds. POSIX replaces an open file without complaint, so a failure there is real.
+const RENAME_ATTEMPTS = 6;
+const RENAME_DELAY_MS = 25;
+const RENAME_RETRY_CODES: ReadonlyArray<string> = ['EPERM', 'EACCES', 'EBUSY'];
+
+const pause = (milliseconds: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+
+export const renameReplacing = async (
+  rename: (from: string, to: string) => Promise<void>,
+  from: string,
+  to: string,
+  platform: NodeJS.Platform = process.platform,
+  sleep: (milliseconds: number) => Promise<void> = pause,
+): Promise<void> => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await rename(from, to);
+      return;
+    } catch (error) {
+      if (platform !== 'win32' || !hasErrorCode(error, RENAME_RETRY_CODES) || attempt >= RENAME_ATTEMPTS) {
+        throw error;
+      }
+      await sleep(RENAME_DELAY_MS * attempt);
+    }
+  }
+};

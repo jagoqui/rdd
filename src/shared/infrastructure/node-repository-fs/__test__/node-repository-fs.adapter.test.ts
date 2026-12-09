@@ -1,4 +1,13 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -61,5 +70,14 @@ describe('createNodeRepositoryFs', () => {
     expect(statSync(join(root, 'made', 'deep')).isDirectory()).toBe(true);
     expect(readFileSync(target)).toEqual(Buffer.from([1, 2, 3]));
     expect(statSync(target).mode & 0o777).toBe(0o444);
+  });
+
+  it('leaves no temporary file behind when the destination cannot be replaced', async () => {
+    const blocked = join(root, 'blocked');
+    mkdirSync(blocked);
+
+    await expect(fs.writeFileAtomic(blocked, new Uint8Array([1]))).rejects.toThrow();
+
+    expect(readdirSync(root).filter((name) => name.startsWith('.tmp-'))).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -41,7 +42,12 @@ describe('E2 smoke: the gateway session over Streamable HTTP', () => {
           packageName: 'rdd-mcp',
           packageVersion: '1.2.3',
           entryFile: undefined,
-          remote: { mirror: createNodeRepositoryFs(), channel, gateway, stateRoot: join(worktree, '.git', 'rdd') },
+          remote: {
+            mirror: createNodeRepositoryFs(),
+            channel,
+            gateway,
+            stateRoot: join(realpathSync(worktree), '.git', 'rdd'),
+          },
         }),
     });
     try {

@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -40,7 +41,8 @@ export const connectE2 = async (
 ) => {
   const backend = recordedBackend(replies);
   const channel = createFakeWriteBackChannel(channelOptions);
-  const stateRoot = join(worktree, '.git', 'rdd');
+  // The engine works on the canonical worktree path; /var is a symlink to /private/var on macOS.
+  const stateRoot = join(realpathSync(worktree), '.git', 'rdd');
   const server = createReviewServer({
     workspace: worktree,
     env: REVIEWER_ENV,

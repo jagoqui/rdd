@@ -42,7 +42,7 @@ export const connectE2 = async (
   const backend = recordedBackend(replies);
   const channel = createFakeWriteBackChannel(channelOptions);
   // The engine works on the canonical worktree path; /var is a symlink to /private/var on macOS.
-  const stateRoot = join(realpathSync(worktree), '.git', 'rdd');
+  const stateRoot = join(realpathSync.native(worktree), '.git', 'rdd');
   const server = createReviewServer({
     workspace: worktree,
     env: REVIEWER_ENV,

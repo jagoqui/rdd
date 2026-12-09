@@ -36,7 +36,14 @@ export const expectFreezeMatchesOracle = async (
   const oracle = oracleFreeze(sandbox, worktree);
   const oracleDigest = pathsDigest(oracle.paths);
   expect(result.baseTree).toBe(oracle.baseTree);
-  const context = `${sandbox.git(worktree, ['config', '--get-regexp', '^core[.]'])}\n${sandbox.git(worktree, ['ls-files', '-s'])}`;
+  const objects = join(sandbox.gitCommonDir(worktree), 'rdd', 'objects');
+  const tree = (id: string, env: Record<string, string> = {}) =>
+    sandbox.git(worktree, ['ls-tree', '-r', id], { env }).trim();
+  const context = [
+    sandbox.git(worktree, ['config', '--get-regexp', '^core[.]']),
+    `ours:\n${tree(result.candidateTree, { GIT_ALTERNATE_OBJECT_DIRECTORIES: objects })}`,
+    `oracle:\n${tree(oracle.candidateTree)}`,
+  ].join('\n');
   expect(result.candidateTree, context).toBe(oracle.candidateTree);
   expect(result.paths).toEqual(oracle.paths);
   expect(result.pathsDigest).toBe(oracleDigest);

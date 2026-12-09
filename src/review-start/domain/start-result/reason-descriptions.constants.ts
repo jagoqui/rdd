@@ -14,6 +14,8 @@ export const STOP_DESCRIPTIONS: Readonly<Record<StopReasonCode, string>> = {
   target_mismatch: 'The target evidence does not match the target frozen by this review.',
   reviewer_backend_unavailable:
     'No reviewer backend is usable; configure the provider endpoint, the models and the credential, then ask again.',
+  mirror_stale:
+    'The workspace mirror is behind the worktree and no sync arrived; nothing was frozen. Sync the mirror and ask again.',
   lens_context_budget_exceeded:
     'The candidate is too large for one reviewer prompt and its context cannot be truncated; review a smaller candidate.',
   correction_context_budget_exceeded:

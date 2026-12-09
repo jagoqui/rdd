@@ -46,7 +46,7 @@ describe('E2 smoke: the gateway session over Streamable HTTP', () => {
             mirror: createNodeRepositoryFs(),
             channel,
             gateway,
-            stateRoot: join(realpathSync(worktree), '.git', 'rdd'),
+            stateRoot: join(realpathSync.native(worktree), '.git', 'rdd'),
           },
         }),
     });
@@ -69,19 +69,4 @@ describe('E2 smoke: the gateway session over Streamable HTTP', () => {
       await handle.close();
     }
   });
-});
-
-// TEMP-DIAG: print the error the failure envelope hides.
-vi.mock('#review-command/domain/failure-envelope/failure-code-of-error/failure-code-of-error.ts', async (original) => {
-  const actual =
-    await original<
-      typeof import('#review-command/domain/failure-envelope/failure-code-of-error/failure-code-of-error.ts')
-    >();
-  return {
-    ...actual,
-    failureCodeOfError: (error: unknown) => {
-      process.stderr.write(`TEMP-DIAG ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
-      return actual.failureCodeOfError(error);
-    },
-  };
 });

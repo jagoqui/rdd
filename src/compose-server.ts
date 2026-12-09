@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { composeRemote } from '#compose-remote.ts';
 import type { ServerFacts } from '#compose-server.model.ts';
 import { guardContractDigest } from '#compose-server-contract-digest.ts';
 import { createServerIdentity } from '#compose-server-identity.ts';
@@ -43,9 +44,11 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
   const sink = createOtlpHttpSink({ env: facts.env, fetch: facts.fetch });
   const clock = createSystemClock();
   const telemetry = { sink, clock };
+  const remote = facts.remote === undefined ? undefined : composeRemote(facts.remote);
   const options = {
-    fs: createNodeRepositoryFs(),
-    writer: createNodeExclusiveFileWriter(),
+    fs: remote?.fs ?? createNodeRepositoryFs(),
+    writer: remote?.writer ?? createNodeExclusiveFileWriter(),
+    ...(remote === undefined ? {} : { remote: remote.remote }),
     env: facts.env,
     homeDir: facts.homeDir,
     worktree: resolve(facts.workspace),

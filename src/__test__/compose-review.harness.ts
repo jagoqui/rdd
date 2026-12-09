@@ -151,7 +151,7 @@ export const readRecord = (worktree: string, lineage: string): unknown =>
 
 export const writeConsumptionFact = (worktree: string, identity: string): void => {
   // Production keys the fact by the native real path; git prints `D:/x` on Windows.
-  const root = realpathSync(sandbox.git(worktree, ['rev-parse', '--show-toplevel']).trim());
+  const root = realpathSync.native(sandbox.git(worktree, ['rev-parse', '--show-toplevel']).trim());
   const repository = `sha256:${createHash('sha256').update(root).digest('hex')}`;
   const key = createHash('sha256').update(`${repository}\n${identity}`).digest('hex');
   write(

@@ -36,7 +36,8 @@ export const expectFreezeMatchesOracle = async (
   const oracle = oracleFreeze(sandbox, worktree);
   const oracleDigest = pathsDigest(oracle.paths);
   expect(result.baseTree).toBe(oracle.baseTree);
-  expect(result.candidateTree).toBe(oracle.candidateTree);
+  const context = `${sandbox.git(worktree, ['config', '--get-regexp', '^core[.]'])}\n${sandbox.git(worktree, ['ls-files', '-s'])}`;
+  expect(result.candidateTree, context).toBe(oracle.candidateTree);
   expect(result.paths).toEqual(oracle.paths);
   expect(result.pathsDigest).toBe(oracleDigest);
   expect(result.identity).toBe(

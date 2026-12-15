@@ -35,6 +35,28 @@ pnpm build && pnpm pack
 pnpm dlx ./jagoqui-rdd-0.0.0.tgz --help
 ```
 
+## Configure the reviewer
+
+A review needs a reviewer backend: the server calls an LLM API itself to run the review lenses. Without a
+credential, `review_capabilities` reports `reviewer_backends: llm-api, credential: missing` and `review start`
+stops with `reviewer_backend_unavailable` (`reviewer_backend_not_configured`).
+
+The server reads these variables from its own process environment:
+
+| Variable                        | Required | Purpose                                               |
+| ------------------------------- | -------- | ----------------------------------------------------- |
+| `RDD_REVIEWER_API_KEY`          | yes      | Credential for the reviewer LLM API (a secret).       |
+| `RDD_REVIEWER_BASE_URL`         | no       | Base URL of the provider endpoint.                    |
+| `RDD_REVIEWER_MODEL`            | no       | Model used by default for the reviewers.              |
+| `RDD_REVIEWER_REASONING_EFFORT` | no       | Reasoning effort passed along with the default model. |
+
+Blank values are ignored. Pass the key through the MCP client's `env` block, never through a file in the
+repository. The review workspace is the working directory the client launches the server in.
+
+```sh
+claude mcp add rdd-mcp -e GH_TOKEN=<token> -e RDD_REVIEWER_API_KEY=<key> -- npx -y @jagoqui/rdd
+```
+
 ## Develop
 
 ```sh

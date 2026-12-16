@@ -1,8 +1,10 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { createNodeCommandRunner } from '#reviewer-backend/infrastructure/node-command-runner/node-command-runner.adapter.ts';
+import { keychainCommandsFor } from '#reviewer-backend/infrastructure/os-keychain-credential-store/keychain-commands.ts';
 import { createOsKeychainCredentialStore } from '#reviewer-backend/infrastructure/os-keychain-credential-store/os-keychain-credential-store.adapter.ts';
 
 const SECRET = 'sk-real-dpapi-4242';
@@ -38,5 +40,22 @@ describe.runIf(process.platform === 'win32')('createOsKeychainCredentialStore wi
     expect(sealed.length).toBeGreaterThan(SECRET.length);
     expect(sealed).not.toContain(SECRET);
     await expect(store.apiKey()).resolves.toBe(SECRET);
+  });
+
+  // The runner reports only an exit code, so a failure of the store hides PowerShell's own message. This runs the very
+  // same write command directly and puts stderr and the exit status in the assertion, so a CI log names the cause.
+  it('runs the write command with a clean exit and no stderr', () => {
+    const command = keychainCommandsFor('win32')?.write(SECRET);
+    const result = spawnSync(command?.file ?? '', command?.args ?? [], {
+      input: command?.stdin,
+      encoding: 'utf8',
+      windowsHide: true,
+    });
+
+    expect({ status: result.status, stderr: result.stderr, error: result.error?.message }).toEqual({
+      status: 0,
+      stderr: '',
+      error: undefined,
+    });
   });
 });

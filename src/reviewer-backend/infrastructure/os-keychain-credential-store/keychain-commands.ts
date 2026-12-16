@@ -37,13 +37,18 @@ const SECURITY: KeychainCommands = {
 // secret goes through stdin and the sealed text is kept under %APPDATA%; the arguments carry only this fixed script.
 const DPAPI_PATH = `(Join-Path (Join-Path $env:APPDATA '${DPAPI_DIRECTORY}') '${DPAPI_FILE}')`;
 const POWERSHELL_FLAGS = ['-NoProfile', '-NonInteractive', '-Command'] as const;
+// Windows PowerShell 5.1 started from PowerShell 7 inherits its PSModulePath and then cannot load its own security
+// module ("the module could not be loaded"), so the path is reset to the machine default before any cmdlet resolves.
+const RESET_MODULE_PATH = "$env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')";
 const DPAPI_WRITE_SCRIPT = [
+  RESET_MODULE_PATH,
   "$ErrorActionPreference = 'Stop'",
   `$path = ${DPAPI_PATH}`,
   'New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null',
   '[Console]::In.ReadToEnd().Trim() | ConvertTo-SecureString -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -NoNewline -Path $path',
 ].join('; ');
 const DPAPI_READ_SCRIPT = [
+  RESET_MODULE_PATH,
   "$ErrorActionPreference = 'Stop'",
   `$secure = Get-Content -Raw -Path ${DPAPI_PATH} | ConvertTo-SecureString`,
   '[Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))',

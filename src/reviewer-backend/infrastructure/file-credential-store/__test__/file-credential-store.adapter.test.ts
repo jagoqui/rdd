@@ -6,7 +6,8 @@ import { createFileCredentialStore } from '#reviewer-backend/infrastructure/file
 
 const SECRET = 'sk-sentinel-4242';
 
-describe('createFileCredentialStore', () => {
+// Linux-only store: it relies on POSIX mode bits and '/' separated paths, neither of which Windows provides.
+describe.skipIf(process.platform === 'win32')('createFileCredentialStore', () => {
   let root = '';
 
   beforeEach(async () => {
@@ -76,7 +77,7 @@ describe('createFileCredentialStore', () => {
   });
 });
 
-describe('createFileCredentialStore hardening', () => {
+describe.skipIf(process.platform === 'win32')('createFileCredentialStore hardening', () => {
   let root = '';
 
   beforeEach(async () => {

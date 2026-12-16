@@ -181,16 +181,20 @@ describe('RF-T6: what stays as it was', () => {
     expect(JSON.stringify(result)).not.toContain('connect_url');
   });
 
-  it('on Linux without secret-tool, keeps the key in the owner-only fallback file and reads it back', async () => {
-    const client = await connect(changedRepository(), { env: WITHOUT_KEY });
-    const url = connectUrlOf(await callReview(client, START));
+  // Linux-only: the owner-only fallback file is not used on Windows, which seals the key with DPAPI instead.
+  it.skipIf(process.platform === 'win32')(
+    'on Linux without secret-tool, keeps the key in the owner-only fallback file and reads it back',
+    async () => {
+      const client = await connect(changedRepository(), { env: WITHOUT_KEY });
+      const url = connectUrlOf(await callReview(client, START));
 
-    const saved = await submitKey(url, SECRET);
+      const saved = await submitKey(url, SECRET);
 
-    expect(saved.status).toBe(200);
-    expect(await saved.text()).not.toContain(SECRET);
-    expect(await credentialConfigured(client)).toBe('configured');
-  });
+      expect(saved.status).toBe(200);
+      expect(await saved.text()).not.toContain(SECRET);
+      expect(await credentialConfigured(client)).toBe('configured');
+    },
+  );
 
   it('on a platform without a keychain command, says so on the page and stores nothing', async () => {
     const keychain = createFakeSecretTool();

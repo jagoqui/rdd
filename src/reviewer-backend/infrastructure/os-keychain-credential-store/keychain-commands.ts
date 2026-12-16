@@ -1,4 +1,6 @@
 import {
+  DPAPI_DIRECTORY,
+  DPAPI_FILE,
   KEYCHAIN_ACCOUNT,
   KEYCHAIN_LABEL,
   KEYCHAIN_SERVICE,
@@ -30,10 +32,33 @@ const SECURITY: KeychainCommands = {
   accepts: (secret) => !QUOTE_OR_BACKSLASH.test(secret),
 };
 
-// Windows has no native command that reads a stored secret back (`cmdkey` only writes), so it has no entry.
+// Windows has no command-line credential reader (`cmdkey` only writes), so the key is sealed with DPAPI through the
+// PowerShell that ships with every Windows: `ConvertFrom-SecureString` encrypts for the current user and machine. The
+// secret goes through stdin and the sealed text is kept under %APPDATA%; the arguments carry only this fixed script.
+const DPAPI_PATH = `(Join-Path (Join-Path $env:APPDATA '${DPAPI_DIRECTORY}') '${DPAPI_FILE}')`;
+const POWERSHELL_FLAGS = ['-NoProfile', '-NonInteractive', '-Command'] as const;
+const DPAPI_WRITE_SCRIPT = [
+  "$ErrorActionPreference = 'Stop'",
+  `$path = ${DPAPI_PATH}`,
+  'New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null',
+  '[Console]::In.ReadToEnd().Trim() | ConvertTo-SecureString -AsPlainText -Force | ConvertFrom-SecureString | Set-Content -NoNewline -Path $path',
+].join('; ');
+const DPAPI_READ_SCRIPT = [
+  "$ErrorActionPreference = 'Stop'",
+  `$secure = Get-Content -Raw -Path ${DPAPI_PATH} | ConvertTo-SecureString`,
+  '[Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))',
+].join('; ');
+
+const DPAPI: KeychainCommands = {
+  read: { file: 'powershell.exe', args: [...POWERSHELL_FLAGS, DPAPI_READ_SCRIPT] },
+  write: (secret) => ({ file: 'powershell.exe', args: [...POWERSHELL_FLAGS, DPAPI_WRITE_SCRIPT], stdin: secret }),
+  accepts: () => true,
+};
+
 const COMMANDS_BY_PLATFORM: ReadonlyMap<NodeJS.Platform, KeychainCommands> = new Map([
   ['linux', SECRET_TOOL],
   ['darwin', SECURITY],
+  ['win32', DPAPI],
 ]);
 
 export const keychainCommandsFor = (platform: NodeJS.Platform): KeychainCommands | undefined =>

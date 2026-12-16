@@ -53,6 +53,12 @@ The server reads these variables from its own process environment:
 Blank values are ignored. Pass the key through the MCP client's `env` block, never through a file in the
 repository. The review workspace is the working directory the client launches the server in.
 
+The key can also be saved once through the local connection page. The server runs the system's own command, so the
+package installs nothing extra: macOS uses `security` (built in), Windows seals the key with DPAPI through the
+PowerShell that ships with it, and Linux uses `secret-tool` (`libsecret-tools` on Debian and Ubuntu). When Linux has
+no secret service, the key goes to an owner-only file (`~/.config/rdd-mcp/reviewer-api-key`, mode `0600`) instead. The
+environment variable always takes precedence. See [docs/hosts.md](docs/hosts.md#dónde-se-guarda-la-credencial-entorno-o-llavero-del-sistema).
+
 ```sh
 claude mcp add rdd-mcp -e GH_TOKEN=<token> -e RDD_REVIEWER_API_KEY=<key> -- npx -y @jagoqui/rdd
 ```

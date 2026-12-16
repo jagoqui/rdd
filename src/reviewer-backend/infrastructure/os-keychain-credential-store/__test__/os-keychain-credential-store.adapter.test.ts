@@ -135,7 +135,7 @@ describe('createOsKeychainCredentialStore on darwin', () => {
 });
 
 describe('createOsKeychainCredentialStore on a platform without a native read command', () => {
-  it.each<NodeJS.Platform>(['win32', 'freebsd'])('reports %s as unsupported and runs nothing', async (platform) => {
+  it.each<NodeJS.Platform>(['freebsd'])('reports %s as unsupported and runs nothing', async (platform) => {
     const runner = runnerReplying();
     const store = createOsKeychainCredentialStore({ platform, runner });
 
@@ -143,5 +143,40 @@ describe('createOsKeychainCredentialStore on a platform without a native read co
     await expect(store.apiKey()).resolves.toBeUndefined();
 
     expect(runner.run).not.toHaveBeenCalled();
+  });
+});
+
+describe('createOsKeychainCredentialStore on win32', () => {
+  it('stores through PowerShell DPAPI with the secret on stdin only, then reads it back to confirm', async () => {
+    const runner = runnerReplying(exited(), exited(`${SECRET}\r\n`));
+
+    await expect(createOsKeychainCredentialStore({ platform: 'win32', runner }).save(SECRET)).resolves.toEqual({
+      kind: 'saved',
+    });
+
+    const write = runner.run.mock.calls[0]?.[0];
+    const read = runner.run.mock.calls[1]?.[0];
+    expect(write?.file).toBe('powershell.exe');
+    expect(write?.args.slice(0, 3)).toEqual(['-NoProfile', '-NonInteractive', '-Command']);
+    expect(write?.args.join(' ')).toContain('ConvertFrom-SecureString');
+    expect(write?.stdin).toBe(SECRET);
+    expect(read?.file).toBe('powershell.exe');
+    expect(read?.args.join(' ')).toContain('ConvertTo-SecureString');
+    expect(JSON.stringify(runner.run.mock.calls.map(([{ args }]) => args))).not.toContain(SECRET);
+  });
+
+  it('reads the stored key back through PowerShell', async () => {
+    const runner = runnerReplying(exited(`${SECRET}\r\n`));
+
+    await expect(createOsKeychainCredentialStore({ platform: 'win32', runner }).apiKey()).resolves.toBe(SECRET);
+  });
+
+  it('reports a PowerShell that cannot store as unavailable', async () => {
+    const runner = runnerReplying({ kind: 'not_started' });
+
+    await expect(createOsKeychainCredentialStore({ platform: 'win32', runner }).save(SECRET)).resolves.toEqual({
+      kind: 'failed',
+      reason: 'keychain_unavailable',
+    });
   });
 });

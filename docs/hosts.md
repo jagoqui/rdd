@@ -18,6 +18,29 @@ rdd-mcp [--workspace <dir>] [--port <n> [--host <dirección>]]
 
 El servidor no necesita *sampling*, *roots* ni *elicitation* ([RF-T4](PRD.md#rf-t--transporte-y-despliegue)): un cliente que solo implemente herramientas completa el ciclo.
 
+## Modos de confianza del listener HTTP
+
+RDD funciona solo, sin ningún gateway: `stdio` es el camino normal para Claude Code, VS Code y Copilot, y el listener HTTP también arranca por sí mismo. Lo que RDD **no** hace es autenticar usuarios. Esa responsabilidad es del entorno que lo aloja (por ejemplo el `mcp-gateway`, o un proxy inverso con autenticación), y RDD solo ofrece tres modos de confianza explícitos:
+
+| Modo | Cómo se activa | Quién puede llamar | Para qué sirve |
+|---|---|---|---|
+| Loopback sin token | `--port <n>` sin `RDD_HTTP_TOKEN` | Cualquier proceso de la misma máquina que pase el guard de `Host` y `Origin` | Pruebas, desarrollo y clientes locales. No es una frontera de autenticación: cualquier proceso local puede llamar |
+| Bearer estático | `RDD_HTTP_TOKEN=<secreto>` (obligatorio si `--host` no es loopback) | Quien presente `Authorization: Bearer <secreto>` | El salto entre un gateway o proxy y RDD, o una red de confianza |
+| Identidad de usuario (OAuth) | No la implementa RDD | La valida lo que esté delante | Se pone delante un servidor de recursos OAuth (gateway o proxy). Debe validar firma, emisor, expiración y que el `aud` sea este servidor |
+
+Reglas que RDD mantiene en cualquier modo:
+
+- **No confía en cabeceras de identidad.** No lee `X-User`, `X-Forwarded-*` ni equivalentes: no hay identidad de usuario dentro del motor. Si un gateway necesita pasar identidad o ACL, lo hace por los puertos (`SettingsPort`, `AuthorityStorePort`, `LockPort`) y no por cabeceras que RDD interprete.
+- **No guarda estado de sesión ni usa `Mcp-Session-Id`.** Cada petición es independiente, así que un identificador de sesión nunca sirve como prueba de identidad.
+- **No reenvía el bearer del cliente a ningún destino.** La credencial del revisor es otra (`RDD_REVIEWER_API_KEY`) y no viaja por esta cabecera.
+- **El workspace lo fija el arranque**, nunca el cliente, también por HTTP.
+
+Límites conocidos del listener:
+
+- Habla `http` plano: el TLS lo pone quien esté delante. No expongas `--host` fuera de loopback sin un terminador TLS.
+- El guard de `Host` solo acepta el valor con el que se enlazó `--host`. Detrás de un proxy que reescribe el `Host` a otro nombre público, RDD responde 403.
+- El bearer estático no tiene scopes ni caducidad. Rotarlo es cambiar la variable y reiniciar.
+
 ## Windows: bloqueos y escritura atómica
 
 Windows es obligatorio en modo local ([RF-T7](PRD.md#rf-t--transporte-y-despliegue)). El bloqueo del almacén es un archivo creado de forma exclusiva con el PID del dueño, que el [PRD](PRD.md) admite como alternativa a `flock`/`LockFileEx` en `LockPort`; no hay dependencia nativa (cumple las reglas de cadena de suministro). Para que se comporte igual en Windows:
@@ -105,6 +128,23 @@ El único backend es `llm-api`. Se configura con variables de entorno del proces
 | `RDD_REVIEWER_REASONING_EFFORT` | Esfuerzo de razonamiento, si el modelo lo admite |
 
 `RDD_REVIEWER_ALLOWED_ENDPOINTS` no se lee del entorno: una lista de endpoints permitidos fijada por esa vía se ignora.
+
+### Dónde se guarda la credencial: entorno o llavero del sistema
+
+El servidor busca la credencial primero en `RDD_REVIEWER_API_KEY` y, si no está, en el llavero del sistema operativo. Si no hay ninguna, la página de conexión local la captura una vez (*elicitation* en modo URL) y la guarda en el llavero. La variable de entorno siempre gana si ambas existen.
+
+El llavero **no es una dependencia del paquete**: RDD ejecuta el comando que trae el sistema, para que `npx -y @jagoqui/rdd` no compile nada. Lo que cada sistema ofrece:
+
+| Sistema | Qué usa RDD | Estado |
+|---|---|---|
+| macOS | `security` | Viene con el sistema |
+| Linux | `secret-tool` (paquete `libsecret-tools` en Debian y Ubuntu) | No siempre está instalado, por ejemplo en servidores o instalaciones mínimas. Requiere una sesión de escritorio con servicio de secretos |
+| Linux, sin `secret-tool` o sin servicio de secretos | Archivo `$XDG_CONFIG_HOME/rdd-mcp/reviewer-api-key` (por defecto `~/.config/rdd-mcp/reviewer-api-key`) | Respaldo: texto plano legible solo por su dueño (carpeta `0700`, archivo `0600`), como hace `gh` con su token. Un archivo legible por otros usuarios no se lee |
+| Windows | `powershell.exe` con DPAPI | Viene con el sistema. La credencial se cifra para el usuario y la máquina actuales y queda en `%APPDATA%\rdd-mcp\reviewer-api-key.dpapi`; otro usuario o equipo no puede descifrarla |
+
+El respaldo de archivo solo entra cuando el llavero falla (falta el comando o no responde); si el llavero guarda la credencial, el archivo no se crea. Con otros sistemas el servidor sigue funcionando: la página de conexión lo avisa y no guarda nada, y la credencial debe venir de la variable de entorno.
+
+El secreto nunca viaja por los argumentos del comando: `secret-tool`, `security -i` y PowerShell lo reciben por la entrada estándar. En macOS, una credencial con comillas dobles o con barra invertida se rechaza en lugar de escaparse.
 
 ### La capa de entorno del revisor es de confianza del usuario
 

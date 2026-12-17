@@ -5,18 +5,36 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
 import { createReviewServer } from '#compose-server.ts';
 import { startStreamableHttp } from '#http-entry/infrastructure/streamable-http-listener/streamable-http-listener.adapter.ts';
+import { loadRemoteConnection } from '#remote-connector/application/load-remote-connection/load-remote-connection.use-case.ts';
+import { createDynamicImportConnectorLoader } from '#remote-connector/infrastructure/dynamic-import-connector-loader/dynamic-import-connector-loader.adapter.ts';
+import { formatConnectorRefusal } from '#remote-connector/presentation/format-connector-refusal/format-connector-refusal.ts';
 import type { HttpListen } from '#server/presentation/cli/parse-cli-args/parse-cli-args.model.ts';
 import { runCli } from '#server/presentation/cli/run-cli/run-cli.ts';
 import packageJson from '../package.json' with { type: 'json' };
 
 const HTTP_TOKEN_ENV = 'RDD_HTTP_TOKEN';
+// Optional: absolute path or file URL of a module that connects this server to a gateway session. Absent means local.
+const REMOTE_CONNECTOR_ENV = 'RDD_REMOTE_CONNECTOR';
 // The wire identity stays `rdd-mcp`, as the binary, whatever the registry name of the package is (`@jagoqui/rdd`).
 const SERVER_NAME = 'rdd-mcp';
 
 const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
+  // Created once, before the transport opens, and shared by every server the transport builds. A reference that
+  // cannot be honored stops the start: falling back to local state would write it where the caller expects a remote one.
+  const outcome = await loadRemoteConnection({
+    reference: process.env[REMOTE_CONNECTOR_ENV],
+    context: { workspace, env: process.env },
+    loader: createDynamicImportConnectorLoader(),
+  });
+  if (outcome.kind === 'refused') {
+    process.stderr.write(formatConnectorRefusal(outcome));
+    throw new Error(outcome.reason);
+  }
+  const connection = outcome.kind === 'remote' ? outcome.connection : undefined;
   // One composition root for both transports; over HTTP each request builds its own server (stateless, RF-T2).
   const createServer = () =>
     createReviewServer({
+      ...(connection === undefined ? {} : { remote: connection.remote, connector: connection.connector }),
       workspace,
       env: process.env,
       homeDir: homedir(),

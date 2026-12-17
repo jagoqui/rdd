@@ -15,8 +15,7 @@ import {
 import type { ValidatorCheckParse, ValidatorRegression } from '#review-capture/domain/validator/validator.model.ts';
 
 type RegressionsParse =
-  | { readonly kind: 'parsed'; readonly regressions: ReadonlyArray<ValidatorRegression> }
-  | RoleRejection;
+  { readonly kind: 'parsed'; readonly regressions: ReadonlyArray<ValidatorRegression> } | RoleRejection;
 
 const parseRegressions = (value: unknown, check: string): RegressionsParse => {
   if (value === undefined) {

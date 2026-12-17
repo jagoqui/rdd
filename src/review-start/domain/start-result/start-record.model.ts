@@ -5,12 +5,7 @@ export type ReviewLens = 'risk' | 'resilience' | 'readability' | 'reliability';
 export type TargetKind = 'current-changes' | 'base-diff' | 'fix-diff';
 
 export type RecordStatus =
-  | 'reviewing'
-  | 'correction_required'
-  | 'validating'
-  | 'escalated'
-  | 'approved'
-  | 'invalidated';
+  'reviewing' | 'correction_required' | 'validating' | 'escalated' | 'approved' | 'invalidated';
 
 export interface ReviewedTarget {
   readonly kind: TargetKind;

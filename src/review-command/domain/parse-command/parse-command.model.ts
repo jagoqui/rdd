@@ -20,5 +20,4 @@ export interface CommandRejection {
 }
 
 export type ParsedCommand =
-  | { readonly kind: 'parsed'; readonly verb: VerbName; readonly flags: CommandFlags }
-  | CommandRejection;
+  { readonly kind: 'parsed'; readonly verb: VerbName; readonly flags: CommandFlags } | CommandRejection;

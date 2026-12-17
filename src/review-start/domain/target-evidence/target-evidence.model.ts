@@ -8,5 +8,4 @@ export interface TargetEvidence {
 }
 
 export type ParsedTargetEvidence =
-  | { readonly kind: 'parsed'; readonly evidence: TargetEvidence }
-  | { readonly kind: 'invalid' };
+  { readonly kind: 'parsed'; readonly evidence: TargetEvidence } | { readonly kind: 'invalid' };

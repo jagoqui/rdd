@@ -2,11 +2,7 @@ import type { InvalidateField } from '#review-invalidate/domain/invalidate-reque
 import type { InvalidatedWire } from '#review-invalidate/domain/invalidated-wire/invalidated-wire.model.ts';
 
 export type InvalidateRefusalReason =
-  | 'rdd_disabled'
-  | 'request_invalid'
-  | 'authority_absent'
-  | 'revision_stale'
-  | 'not_pristine';
+  'rdd_disabled' | 'request_invalid' | 'authority_absent' | 'revision_stale' | 'not_pristine';
 
 export type InvalidateOutcome =
   | { readonly kind: 'invalidated'; readonly wire: InvalidatedWire }

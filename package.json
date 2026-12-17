@@ -1,6 +1,6 @@
 {
   "name": "@jagoqui/rdd",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Receipt-driven review MCP server",
   "license": "UNLICENSED",
   "type": "module",

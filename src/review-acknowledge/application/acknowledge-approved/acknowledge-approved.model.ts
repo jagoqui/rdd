@@ -3,10 +3,7 @@ import type { AcknowledgedWire } from '#review-acknowledge/domain/acknowledged-w
 import type { AcknowledgementRefusal } from '#review-acknowledge/domain/judge-acknowledgement/judge-acknowledgement.model.ts';
 
 export type AcknowledgeRefusalReason =
-  | 'request_invalid'
-  | 'authority_absent'
-  | 'revision_stale'
-  | AcknowledgementRefusal;
+  'request_invalid' | 'authority_absent' | 'revision_stale' | AcknowledgementRefusal;
 
 export type AcknowledgeOutcome =
   | { readonly kind: 'acknowledged'; readonly wire: AcknowledgedWire }

@@ -27,9 +27,7 @@ export interface ReferenceToken {
 }
 
 export type PathReference =
-  | { readonly kind: 'none' }
-  | { readonly kind: 'path'; readonly path: string }
-  | { readonly kind: 'malformed' };
+  { readonly kind: 'none' } | { readonly kind: 'path'; readonly path: string } | { readonly kind: 'malformed' };
 
 export interface FindingScopeInput {
   readonly findings: ReadonlyArray<LensFinding>;

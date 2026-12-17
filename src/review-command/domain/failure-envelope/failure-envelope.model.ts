@@ -8,17 +8,10 @@ export type FailurePhase = 'preflight' | 'pre_native' | 'native_running' | 'nati
 export type FailureMutationOutcome = 'not_started' | 'unknown' | 'committed';
 
 export type FailureAuthorityApplicability =
-  | 'current_target'
-  | 'unrelated'
-  | 'ambiguous'
-  | 'corrupted'
-  | 'not_evaluated';
+  'current_target' | 'unrelated' | 'ambiguous' | 'corrupted' | 'not_evaluated';
 
 export type FailureReplayability =
-  | 'not_replayable'
-  | 'exact_replay_safe'
-  | 'status_required'
-  | 'manual_action_required';
+  'not_replayable' | 'exact_replay_safe' | 'status_required' | 'manual_action_required';
 
 export type FailureNextAction =
   | 'correct_request'

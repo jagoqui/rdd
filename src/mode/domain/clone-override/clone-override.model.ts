@@ -33,10 +33,7 @@ export interface CloneChangeRequest {
 }
 
 export type CloneChangeRefusal =
-  | 'clone_mode_unavailable'
-  | 'clone_mode_revision_mismatch'
-  | 'clone_mode_generation_exhausted'
-  | 'rdd_disabled';
+  'clone_mode_unavailable' | 'clone_mode_revision_mismatch' | 'clone_mode_generation_exhausted' | 'rdd_disabled';
 
 export type CloneChangePlan =
   | { readonly kind: 'refuse'; readonly reason: CloneChangeRefusal }

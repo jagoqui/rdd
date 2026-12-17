@@ -52,7 +52,6 @@ export type RefuterAdmission =
   | { readonly kind: 'rejected'; readonly reason: RejectionReason; readonly detail: string };
 
 export type RefuterParse =
-  | { readonly kind: 'parsed'; readonly verdicts: ReadonlyArray<RefuterVerdict> }
-  | RoleRejection;
+  { readonly kind: 'parsed'; readonly verdicts: ReadonlyArray<RefuterVerdict> } | RoleRejection;
 
 export type RefuterVerdictParse = { readonly kind: 'parsed'; readonly verdict: RefuterVerdict } | RoleRejection;

@@ -12,8 +12,7 @@ export interface RoleBinding {
 }
 
 export type LensBindingOutcome =
-  | { readonly kind: 'bound'; readonly lens: ReviewLens; readonly order: number }
-  | Rejection;
+  { readonly kind: 'bound'; readonly lens: ReviewLens; readonly order: number } | Rejection;
 
 export interface SlotSubject {
   readonly lineage: string;

@@ -7,8 +7,7 @@ import { renderEvidenceBlock } from '#review-capture/domain/role-prompt/render-e
 import { renderManifestLine } from '#review-capture/domain/role-prompt/render-manifest-line/render-manifest-line.ts';
 
 type PreparedRefuterPrompt =
-  | { readonly kind: 'ready'; readonly prompt: string }
-  | { readonly kind: 'refused'; readonly reason: CaptureRefusal };
+  { readonly kind: 'ready'; readonly prompt: string } | { readonly kind: 'refused'; readonly reason: CaptureRefusal };
 
 export const prepareRefuterPrompt = async (
   { contexts, schemas, limits }: Pick<CapturePorts, 'contexts' | 'schemas' | 'limits'>,

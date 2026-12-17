@@ -74,11 +74,9 @@ export interface ValidatorVerdict {
 export type ValidatorParse = { readonly kind: 'parsed'; readonly verdict: ValidatorVerdict } | RoleRejection;
 export type ValidatorCheckParse = { readonly kind: 'parsed'; readonly check: ValidatorCheck } | RoleRejection;
 export type ValidatorInspectionParse =
-  | { readonly kind: 'parsed'; readonly inspection: ValidatorInspection }
-  | RoleRejection;
+  { readonly kind: 'parsed'; readonly inspection: ValidatorInspection } | RoleRejection;
 export type ValidatorRegressionParse =
-  | { readonly kind: 'parsed'; readonly regression: ValidatorRegression }
-  | RoleRejection;
+  { readonly kind: 'parsed'; readonly regression: ValidatorRegression } | RoleRejection;
 export type ValidatorFollowUpParse = { readonly kind: 'parsed'; readonly followUp: ValidatorFollowUp } | RoleRejection;
 
 export interface AdmitValidatorInput {

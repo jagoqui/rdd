@@ -29,7 +29,7 @@ const setup = ({ module, error }: { module?: unknown; error?: unknown } = {}) =>
     return module;
   });
   const runWith = (reference: string | undefined) =>
-    loadRemoteConnection({ reference, context: CONTEXT, loader: { load } });
+    loadRemoteConnection({ reference, platform: 'linux', context: CONTEXT, loader: { load } });
   const run = (reference: string | undefined = REFERENCE) => runWith(reference);
   return { load, run, runWith };
 };

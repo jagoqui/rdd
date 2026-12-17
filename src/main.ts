@@ -23,6 +23,7 @@ const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
   // cannot be honored stops the start: falling back to local state would write it where the caller expects a remote one.
   const outcome = await loadRemoteConnection({
     reference: process.env[REMOTE_CONNECTOR_ENV],
+    platform: process.platform,
     context: { workspace, env: process.env },
     loader: createDynamicImportConnectorLoader(),
   });

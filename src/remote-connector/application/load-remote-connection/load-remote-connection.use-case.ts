@@ -38,10 +38,11 @@ const factoryOf = (module: unknown): Factory | undefined => {
 // back to local state would write it where the caller expects a remote one (fail closed).
 export const loadRemoteConnection = async ({
   reference,
+  platform,
   context,
   loader,
 }: LoadRemoteConnectionRequest): Promise<LoadRemoteConnectionOutcome> => {
-  const parsed = parseConnectorReference(reference);
+  const parsed = parseConnectorReference(reference, platform);
   if (parsed.kind === 'absent') {
     return { kind: 'local' };
   }

@@ -10,6 +10,8 @@ export interface ConnectorContext {
 export interface LoadRemoteConnectionRequest {
   // The value of `RDD_REMOTE_CONNECTOR`.
   readonly reference: string | undefined;
+  // The platform that will load the module; it decides what an absolute path is.
+  readonly platform: NodeJS.Platform;
   readonly context: ConnectorContext;
   readonly loader: ConnectorModuleLoader;
 }

@@ -35,6 +35,37 @@ pnpm build && pnpm pack
 pnpm dlx ./jagoqui-rdd-0.0.0.tgz --help
 ```
 
+## Run in a container
+
+`Containerfile` builds the server from source, so it needs no registry access. It works with Podman and Docker:
+
+```sh
+podman build -f Containerfile -t rdd-mcp .   # or: docker build -f Containerfile -t rdd-mcp .
+```
+
+An MCP client launches it over stdio, with the repository mounted at `/workspace` (the `:Z` suffix is for SELinux
+hosts; drop it elsewhere). The image runs as the non-root `node` user, so the mounted directory must be writable by
+that user:
+
+```json
+{
+  "mcpServers": {
+    "rdd": {
+      "command": "podman",
+      "args": ["run", "--rm", "-i", "-v", "/path/to/repo:/workspace:Z", "rdd-mcp"]
+    }
+  }
+}
+```
+
+The reviewer settings (see below) go in with `-e NAME` flags. The image has no gateway, registry or network
+dependency of its own.
+
+Streamable HTTP is the same image with other arguments (`--host`, `--port`, and `RDD_HTTP_TOKEN`, which a
+non-loopback host requires). Run it with `--init` so that `SIGTERM` stops it at once. Known limit: the `Host` guard
+accepts only the bind address, so a client that reaches a container published on `localhost` is refused with 403;
+use stdio in a container until the guard learns a separate list of allowed hosts.
+
 ## Configure the reviewer
 
 A review needs a reviewer backend: the server calls an LLM API itself to run the review lenses. Without a

@@ -8,8 +8,7 @@ export type ModeSource = 'default' | ModeLevel;
 export type ReportedLevelValue = '' | ModeValue;
 
 export type ModeDecision =
-  | { readonly effective: 'on'; readonly source: ModeSource }
-  | { readonly effective: 'off'; readonly source: ModeLevel };
+  { readonly effective: 'on'; readonly source: ModeSource } | { readonly effective: 'off'; readonly source: ModeLevel };
 
 export interface ModeLevelsReport {
   readonly schema: typeof RDD_MODE_STATUS_SCHEMA;

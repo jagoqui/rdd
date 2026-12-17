@@ -17,12 +17,7 @@ export interface LoadRemoteConnectionRequest {
 }
 
 export type ConnectorRefusalReason =
-  | 'not_absolute'
-  | 'unsupported_url'
-  | 'load_failed'
-  | 'export_missing'
-  | 'factory_failed'
-  | 'connection_invalid';
+  'not_absolute' | 'unsupported_url' | 'load_failed' | 'export_missing' | 'factory_failed' | 'connection_invalid';
 
 export type LoadRemoteConnectionOutcome =
   | { readonly kind: 'local' }

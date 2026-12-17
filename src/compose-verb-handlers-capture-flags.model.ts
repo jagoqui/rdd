@@ -1,11 +1,7 @@
 import type { ReviewLens } from '#review-capture/domain/review-lens/review-lens.model.ts';
 
 export type CaptureVerbName =
-  | 'capture-result'
-  | 'capture-refuter'
-  | 'capture-correction-plan'
-  | 'capture-validation'
-  | 'capture-unachievable';
+  'capture-result' | 'capture-refuter' | 'capture-correction-plan' | 'capture-validation' | 'capture-unachievable';
 
 export interface InvalidFlag {
   readonly kind: 'invalid';

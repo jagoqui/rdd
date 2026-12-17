@@ -2,8 +2,7 @@ import type { CaptureRecord, CaptureUpdate } from '#review-capture/domain/captur
 import type { LensSlotRequest } from '#review-capture/domain/role-binding/role-binding.model.ts';
 
 export type UnachievableIntent =
-  | { readonly kind: 'declare'; readonly reason: string; readonly detail?: string }
-  | { readonly kind: 'withdraw' };
+  { readonly kind: 'declare'; readonly reason: string; readonly detail?: string } | { readonly kind: 'withdraw' };
 
 export interface UnachievablePlanInput {
   readonly record: CaptureRecord;

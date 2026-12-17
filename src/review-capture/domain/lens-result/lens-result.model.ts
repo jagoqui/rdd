@@ -43,8 +43,7 @@ export type LocationOutcome =
   | { readonly kind: 'invalid'; readonly reason: LocationErrorReason };
 
 export type ExtractOutcome =
-  | { readonly kind: 'extracted'; readonly json: string; readonly value: Record<string, unknown> }
-  | Rejection;
+  { readonly kind: 'extracted'; readonly json: string; readonly value: Record<string, unknown> } | Rejection;
 
 export interface JsonCandidate {
   readonly start: number;

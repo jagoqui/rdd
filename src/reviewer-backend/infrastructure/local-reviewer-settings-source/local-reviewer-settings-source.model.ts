@@ -9,6 +9,4 @@ export interface LocalReviewerSettingsSourceOptions {
 }
 
 export type JsonFileReading =
-  | { readonly kind: 'absent' }
-  | { readonly kind: 'invalid' }
-  | { readonly kind: 'valid'; readonly value: unknown };
+  { readonly kind: 'absent' } | { readonly kind: 'invalid' } | { readonly kind: 'valid'; readonly value: unknown };

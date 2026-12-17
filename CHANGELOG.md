@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/jagoqui/rdd/compare/v1.0.0...v1.1.0) (2026-12-17)
+
+
+### Features
+
+* **reviewer-backend:** add Windows DPAPI store and Linux file fallback for the API key ([#18](https://github.com/jagoqui/rdd/issues/18)) ([6be673c](https://github.com/jagoqui/rdd/commit/6be673cecb6c2a3d393e502ee6d9a925852692b5))
+
 ## 1.0.0 (2026-12-09)
 
 

@@ -63,6 +63,27 @@ environment variable always takes precedence. See [docs/hosts.md](docs/hosts.md#
 claude mcp add rdd-mcp -e GH_TOKEN=<token> -e RDD_REVIEWER_API_KEY=<key> -- npx -y @jagoqui/rdd
 ```
 
+## Connect to a gateway (optional)
+
+By default the server reviews the worktree it runs in. It needs no gateway, and any MCP client can use it over stdio
+or HTTP. A gateway that keeps the repository on another machine can plug in a connector: a module that gives the
+server a mirror of the repository, a write-back channel for the review state and a probe that says whether the
+workspace is reachable. RDD defines the shape of that session, not the protocol behind it, and imports no gateway code.
+
+Set `RDD_REMOTE_CONNECTOR` to the **absolute path** (or `file:` URL) of an ES module that exports
+`createRemoteConnection({ workspace, env })`. It returns `{ remote, connector }` with the same shapes as the ports in
+`src/compose-server.model.ts` (`RemoteSession`) and `src/mirror/application/ports/workspace-connector.port.ts`.
+
+| Situation                                              | Result                                                                |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| Variable not set                                       | Local server, exactly as without this feature.                        |
+| Relative path, bare name, or a URL that is not `file:` | The server does not start: a module is never resolved by name.        |
+| Module missing, throws, or returns an incomplete shape | The server does not start (it never falls back to local state).       |
+
+The module runs with the server's rights, so point it only at code you trust. On refusal, stderr carries the reason
+and, for the problems RDD itself finds, what is wrong (for example `connection_invalid`: `remote.channel.acquire`);
+the message of the module is never printed.
+
 ## Develop
 
 ```sh

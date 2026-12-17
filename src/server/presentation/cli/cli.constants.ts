@@ -14,6 +14,7 @@ Options:
 
 Environment:
   RDD_HTTP_TOKEN     Bearer token every HTTP request must carry (required off loopback)
+  RDD_REMOTE_CONNECTOR  Absolute path or file URL of a module that connects the server to a gateway session
 `;
 
 export const START_FAILURE_TEXT = `${CLI_NAME}: the server failed to start\n`;

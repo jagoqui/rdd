@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/jagoqui/rdd/compare/v1.2.0...v1.2.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** override vulnerable transitive qs, minimatch and katex ([#27](https://github.com/jagoqui/rdd/issues/27)) ([193a294](https://github.com/jagoqui/rdd/commit/193a2942c925846661124ec02b35ddf4846c20cd))
+
 ## [1.2.0](https://github.com/jagoqui/rdd/compare/v1.1.0...v1.2.0) (2026-12-17)
 
 

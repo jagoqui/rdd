@@ -9,3 +9,7 @@ allowBuilds: {}
 permissions:
   tsdown:
     skills: false
+overrides:
+  "typed-rest-client>qs": 6.17.1
+  "@stryker-mutator/core>minimatch": 11.0.10
+  "micromark-extension-math>katex": 0.18.2

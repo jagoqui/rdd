@@ -1,0 +1,11 @@
+.git
+.github
+.sinergia
+node_modules
+dist
+coverage
+reports
+.stryker-tmp
+odd
+docs
+*.tgz

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/jagoqui/rdd/compare/v1.1.0...v1.2.0) (2026-12-17)
+
+
+### Features
+
+* **container:** add Containerfile built from source with CI smoke test ([#22](https://github.com/jagoqui/rdd/issues/22)) ([ae831e5](https://github.com/jagoqui/rdd/commit/ae831e5b8e6f453604dcf228ff661a7f58aa98f6))
+* **server:** load an optional remote connector from RDD_REMOTE_CONNECTOR ([#21](https://github.com/jagoqui/rdd/issues/21)) ([00d47c3](https://github.com/jagoqui/rdd/commit/00d47c3cf1af0f937ec0f2b27a61fe7e42d475cd))
+
 ## [1.1.0](https://github.com/jagoqui/rdd/compare/v1.0.0...v1.1.0) (2026-12-17)
 
 

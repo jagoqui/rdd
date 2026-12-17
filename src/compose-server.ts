@@ -21,6 +21,9 @@ import { createUrlConnectionElicitor } from '#mcp-server/infrastructure/url-conn
 import { createMcpServer } from '#mcp-server/presentation/create-mcp-server/create-mcp-server.ts';
 import { runReviewCommand } from '#review-command/application/run-review-command/run-review-command.use-case.ts';
 import { createEnvReviewerCredentials } from '#reviewer-backend/infrastructure/env-reviewer-credentials/env-reviewer-credentials.adapter.ts';
+import { createFallbackCredentialStore } from '#reviewer-backend/infrastructure/fallback-credential-store/fallback-credential-store.adapter.ts';
+import { createFileCredentialStore } from '#reviewer-backend/infrastructure/file-credential-store/file-credential-store.adapter.ts';
+import { reviewerKeyFilePath } from '#reviewer-backend/infrastructure/file-credential-store/reviewer-key-file-path.ts';
 import { createLayeredReviewerCredentials } from '#reviewer-backend/infrastructure/layered-reviewer-credentials/layered-reviewer-credentials.adapter.ts';
 import { createNodeCommandRunner } from '#reviewer-backend/infrastructure/node-command-runner/node-command-runner.adapter.ts';
 import { createOsKeychainCredentialStore } from '#reviewer-backend/infrastructure/os-keychain-credential-store/os-keychain-credential-store.adapter.ts';
@@ -35,10 +38,18 @@ const CONNECT_TOKEN_BYTES = 32;
 // The workspace is only resolved to a path here; the ports normalize it to the worktree root on the first call.
 export const createReviewServer = (facts: ServerFacts): McpServer => {
   // D8: the key comes from the environment first, then from the OS keychain; one object serves every composition site.
-  const keychain = createOsKeychainCredentialStore({
+  const osKeychain = createOsKeychainCredentialStore({
     platform: facts.platform,
     runner: facts.commandRunner ?? createNodeCommandRunner(),
   });
+  // Linux without a secret service falls back to an owner-only file; macOS and Windows have a native store.
+  const keychain =
+    facts.platform === 'linux'
+      ? createFallbackCredentialStore(
+          osKeychain,
+          createFileCredentialStore({ path: reviewerKeyFilePath(facts.env, facts.homeDir) }),
+        )
+      : osKeychain;
   const credentials = createLayeredReviewerCredentials([createEnvReviewerCredentials(facts.env), keychain]);
   // RF-O: content-free telemetry; the sink is a no-op unless a collector endpoint is configured.
   const sink = createOtlpHttpSink({ env: facts.env, fetch: facts.fetch });

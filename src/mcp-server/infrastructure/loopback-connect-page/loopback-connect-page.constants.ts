@@ -15,7 +15,7 @@ export const SECURITY_HEADERS = {
 
 export const FAILURE_MESSAGES = {
   unsupported_platform:
-    'This operating system has no supported keychain command, so nothing was stored. Set RDD_REVIEWER_API_KEY in the environment of the MCP server instead.',
+    'This operating system has no supported credential store, so nothing was stored. Set RDD_REVIEWER_API_KEY in the environment of the MCP server instead.',
   keychain_unavailable:
     'The operating system keychain could not be reached, so nothing was stored. Check that it is available and try again.',
   secret_not_storable:

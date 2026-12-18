@@ -17,6 +17,10 @@ jobs:
       - id: release
         uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
+          # Pull requests opened with the default GITHUB_TOKEN do not start the
+          # ci workflow on their own. Set RELEASE_PLEASE_TOKEN (a PAT or GitHub
+          # App token with contents and pull-requests write) to run ci on them.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 

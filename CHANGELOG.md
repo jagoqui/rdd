@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/jagoqui/rdd/compare/v1.2.1...v1.3.0) (2026-12-18)
+
+
+### Features
+
+* **http:** add --allowed-host for clients that reach the server by another name ([#29](https://github.com/jagoqui/rdd/issues/29)) ([7867bca](https://github.com/jagoqui/rdd/commit/7867bca71cf76bc4d190736260096083c7a2a35c))
+
 ## [1.2.1](https://github.com/jagoqui/rdd/compare/v1.2.0...v1.2.1) (2026-12-17)
 
 

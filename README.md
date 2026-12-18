@@ -62,9 +62,15 @@ The reviewer settings (see below) go in with `-e NAME` flags. The image has no g
 dependency of its own.
 
 Streamable HTTP is the same image with other arguments (`--host`, `--port`, and `RDD_HTTP_TOKEN`, which a
-non-loopback host requires). Run it with `--init` so that `SIGTERM` stops it at once. Known limit: the `Host` guard
-accepts only the bind address, so a client that reaches a container published on `localhost` is refused with 403;
-use stdio in a container until the guard learns a separate list of allowed hosts.
+non-loopback host requires). Run it with `--init` so that `SIGTERM` stops it at once. The `Host` and `Origin` guard
+accepts the bind address (and the loopback names on a loopback bind), so a container that listens on `0.0.0.0` and is
+published on `localhost` needs `--allowed-host` to name the hostnames its clients use, comma separated and without a
+port:
+
+```sh
+docker run --rm --init -p 127.0.0.1:3000:3000 -e RDD_HTTP_TOKEN -v /path/to/repo:/workspace \
+  rdd-mcp --workspace /workspace --host 0.0.0.0 --port 3000 --allowed-host localhost
+```
 
 ## Configure the reviewer
 

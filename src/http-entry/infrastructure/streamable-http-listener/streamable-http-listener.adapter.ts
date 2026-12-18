@@ -44,11 +44,11 @@ const readBody = async (request: IncomingMessage): Promise<Body> => {
   }
 };
 
-const policyFor = (host: string, bearerToken: string | undefined): HttpGuardPolicy => {
-  const loopback = LOOPBACK_HOSTNAMES.includes(host);
+const policyFor = (options: StreamableHttpOptions): HttpGuardPolicy => {
+  const loopback = LOOPBACK_HOSTNAMES.includes(options.host);
   return {
-    allowedHostnames: new Set(loopback ? LOOPBACK_HOSTNAMES : [host]),
-    bearerToken,
+    allowedHostnames: new Set([...(loopback ? LOOPBACK_HOSTNAMES : [options.host]), ...(options.allowedHosts ?? [])]),
+    bearerToken: options.bearerToken,
   };
 };
 
@@ -89,7 +89,7 @@ const serveRequest = async (
 
 // Stdout is not involved: the only output is the HTTP response, and a failure never carries error text.
 export const startStreamableHttp = async (options: StreamableHttpOptions): Promise<StreamableHttpHandle> => {
-  const policy = policyFor(options.host, options.bearerToken);
+  const policy = policyFor(options);
   if (!LOOPBACK_HOSTNAMES.includes(options.host) && options.bearerToken === undefined) {
     throw new Error(NON_LOOPBACK_WITHOUT_TOKEN);
   }

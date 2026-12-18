@@ -37,4 +37,38 @@ describe('parseCliArgs Streamable HTTP options', () => {
       message: "option '--port' was given more than once",
     });
   });
+
+  it('collects a comma separated list of allowed hosts, lower-cased', () => {
+    expect(
+      parseCliArgs(['--port', '7777', '--host', '0.0.0.0', '--allowed-host', 'Localhost,rdd.example.test']),
+    ).toEqual({
+      kind: 'serve',
+      workspace: undefined,
+      http: { host: '0.0.0.0', port: 7777, allowedHosts: ['localhost', 'rdd.example.test'] },
+    });
+  });
+
+  it('refuses allowed hosts without a port, because stdio has no interface', () => {
+    expect(parseCliArgs(['--allowed-host', 'localhost'])).toEqual({
+      kind: 'error',
+      message: "option '--allowed-host' needs '--port'",
+    });
+  });
+
+  it.each([['localhost:3000'], ['http://localhost'], ['a b'], ['host/path'], ['ok,'], ['']])(
+    'refuses %j as an allowed host',
+    (value) => {
+      expect(parseCliArgs(['--port', '1', `--allowed-host=${value}`])).toEqual({
+        kind: 'error',
+        message: "option '--allowed-host' needs a comma separated list of hostnames, without port or path",
+      });
+    },
+  );
+
+  it('refuses allowed hosts given twice', () => {
+    expect(parseCliArgs(['--port', '1', '--allowed-host', 'a', '--allowed-host=b'])).toEqual({
+      kind: 'error',
+      message: "option '--allowed-host' was given more than once",
+    });
+  });
 });

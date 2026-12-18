@@ -1,6 +1,8 @@
 export interface HttpListen {
   readonly host: string;
   readonly port: number;
+  // Extra hostnames (no port) the Host and Origin guard accepts beside the bind address.
+  readonly allowedHosts?: ReadonlyArray<string>;
 }
 
 export type CliCommand =

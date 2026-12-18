@@ -1,11 +1,12 @@
 import type { CliCommand } from '#server/presentation/cli/parse-cli-args/parse-cli-args.model.ts';
 
-const VALUE_FLAGS = ['--workspace', '--port', '--host'] as const;
+const VALUE_FLAGS = ['--workspace', '--port', '--host', '--allowed-host'] as const;
 type ValueFlag = (typeof VALUE_FLAGS)[number];
 const NEEDS: Record<ValueFlag, string> = {
   '--workspace': 'a directory',
   '--port': 'a port number between 0 and 65535',
   '--host': 'an address',
+  '--allowed-host': 'a comma separated list of hostnames, without port or path',
 };
 const VERSION_FLAGS: ReadonlyArray<string> = ['--version', '-v'];
 const HELP_FLAGS: ReadonlyArray<string> = ['--help', '-h'];
@@ -28,15 +29,43 @@ const portOf = (text: string): number | undefined => {
   return /^\d+$/.test(text) && port <= MAX_PORT ? port : undefined;
 };
 
+// A bare hostname (or bracketed IPv6) with no port, scheme, path or whitespace; undefined when the entry is not one.
+const hostnameOf = (entry: string): string | undefined => {
+  try {
+    const hostname = new URL(`http://${entry}`).hostname;
+    return hostname === entry.toLowerCase() ? hostname : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const allowedHostsOf = (text: string): ReadonlyArray<string> | undefined => {
+  const hostnames = text.split(',').map(hostnameOf);
+  return hostnames.every((hostname) => hostname !== undefined) ? hostnames : undefined;
+};
+
+const needsPort = (values: Partial<Record<ValueFlag, string>>): CliCommand | undefined => {
+  const orphan = (['--host', '--allowed-host'] as const).find((flag) => values[flag] !== undefined);
+  return orphan === undefined ? undefined : error(`option '${orphan}' needs '--port'`);
+};
+
 const serve = (values: Partial<Record<ValueFlag, string>>): CliCommand => {
   const workspace = values['--workspace'];
   if (values['--port'] === undefined) {
-    return values['--host'] === undefined ? { kind: 'serve', workspace } : error("option '--host' needs '--port'");
+    return needsPort(values) ?? { kind: 'serve', workspace };
   }
   const port = portOf(values['--port']);
-  return port === undefined
-    ? error(`option '--port' needs ${NEEDS['--port']}`)
-    : { kind: 'serve', workspace, http: { host: values['--host'] ?? DEFAULT_HTTP_HOST, port } };
+  if (port === undefined) {
+    return error(`option '--port' needs ${NEEDS['--port']}`);
+  }
+  const host = values['--host'] ?? DEFAULT_HTTP_HOST;
+  if (values['--allowed-host'] === undefined) {
+    return { kind: 'serve', workspace, http: { host, port } };
+  }
+  const allowedHosts = allowedHostsOf(values['--allowed-host']);
+  return allowedHosts === undefined
+    ? error(`option '--allowed-host' needs ${NEEDS['--allowed-host']}`)
+    : { kind: 'serve', workspace, http: { host, port, allowedHosts } };
 };
 
 export const parseCliArgs = (argv: ReadonlyArray<string>): CliCommand => {

@@ -1,5 +1,6 @@
 import { buildCollectTransition } from '#review-start/domain/start-result/collect-transition/build-collect-transition.ts';
 import type { ReviewedTarget } from '#review-start/domain/start-result/start-record.model.ts';
+import { toForecast } from '#review-start/domain/start-result/to-forecast/to-forecast.ts';
 import { toTargetWire } from '#review-start/domain/start-result/to-target-wire/to-target-wire.ts';
 
 vi.mock('#review-start/domain/start-result/to-target-wire/to-target-wire.ts');
@@ -41,6 +42,7 @@ describe('buildCollectTransition', () => {
       lineage_id: 'review-0123456789abcdef',
       revision: REVISION,
       target: { kind: 'current-changes', identity: target.identity },
+      forecast: toForecast('collect', 'reviewer_results_required'),
       inputs: [
         {
           role: 'lens',

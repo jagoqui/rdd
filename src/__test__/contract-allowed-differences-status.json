@@ -26,13 +26,22 @@
     },
     {
       "fixtures": ["status-v5"],
-      "reason": "the status wire is the reduced rdd.review-status/v1 (target, inputs, revision); the reference envelope fields are not emitted",
-      "differences": ["missing forecast"]
+      "reason": "the status wire is the reduced rdd.review-status/v1; its forecast keeps the reference shape (one step, horizon) but describes this scenario's own head",
+      "differences": [
+        "forecast.horizon +partial",
+        "forecast.horizon -terminal",
+        "forecast.steps[].description +Reviewer results are required for the current revision.",
+        "forecast.steps[].description -Manual intervention is required to proceed",
+        "forecast.steps[].kind +collect",
+        "forecast.steps[].kind -stop",
+        "forecast.steps[].reason_code +reviewer_results_required",
+        "forecast.steps[].reason_code -manual_intervention_required"
+      ]
     },
     {
       "fixtures": ["status"],
       "reason": "the status wire is the reduced rdd.review-status/v1 (target, inputs, revision); the reference envelope fields are not emitted",
-      "differences": ["missing receipt"]
+      "differences": ["extra forecast", "missing receipt"]
     },
     {
       "fixtures": ["status", "status-v5"],

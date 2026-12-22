@@ -88,6 +88,21 @@ export interface ReasonWire {
   readonly detail?: string;
 }
 
+export type ForecastKind = 'execute' | 'collect' | 'stop';
+
+export interface ForecastStepWire {
+  readonly step: 1;
+  readonly kind: ForecastKind;
+  readonly reason_code: string;
+  readonly description: string;
+}
+
+// Descriptive only: a client routes from the transition, never from the forecast.
+export interface ForecastWire {
+  readonly horizon: 'partial' | 'terminal';
+  readonly steps: readonly [ForecastStepWire];
+}
+
 export interface StatusExecuteWire {
   readonly schema: typeof STATUS_SCHEMA_ID;
   readonly action: 'execute';
@@ -95,6 +110,7 @@ export interface StatusExecuteWire {
   readonly target: TargetWire;
   readonly lineage_id?: string;
   readonly revision?: string;
+  readonly forecast: ForecastWire;
   readonly next_transition: ExecuteTransitionWire;
 }
 
@@ -105,6 +121,7 @@ export interface StatusStopWire {
   readonly target?: TargetWire;
   readonly lineage_id?: string;
   readonly revision?: string;
+  readonly forecast: ForecastWire;
   readonly stop: StopDetailWire;
 }
 
@@ -122,6 +139,7 @@ export interface StatusCollectWire {
   readonly lineage_id: string;
   readonly revision: string;
   readonly target: TargetWire;
+  readonly forecast: ForecastWire;
   readonly inputs: ReadonlyArray<CollectInputWire>;
 }
 

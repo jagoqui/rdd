@@ -1,4 +1,9 @@
-import type { RefusalReasonCode, StopReasonCode } from '#review-start/domain/start-result/start-result.model.ts';
+import type {
+  CollectReasonCode,
+  ExecuteReasonCode,
+  RefusalReasonCode,
+  StopReasonCode,
+} from '#review-start/domain/start-result/start-result.model.ts';
 
 export const STOP_DESCRIPTIONS: Readonly<Record<StopReasonCode, string>> = {
   rdd_disabled: 'RDD is turned off for this repository; enable it and ask again.',
@@ -49,4 +54,19 @@ export const REFUSAL_DESCRIPTIONS: Readonly<Record<RefusalReasonCode, string>> =
   focus_unknown: 'The focus is not a known lens.',
   stale_target_identity: 'The candidate changed since the target evidence was issued; run the status again.',
   target_evidence_invalid: 'The target evidence is malformed.',
+};
+
+export const EXECUTE_DESCRIPTIONS: Readonly<Record<ExecuteReasonCode, string>> = {
+  fresh_target_ready: 'The target is unreviewed and ready for the initial review start.',
+  review_status_required: 'Ask the status again to learn the next step of this review.',
+  approved_acknowledgement_required: 'The review is approved; acknowledging it burns its authority.',
+};
+
+export const COLLECT_DESCRIPTIONS: Readonly<Record<CollectReasonCode, string>> = {
+  reviewer_results_required: 'Reviewer results are required for the current revision.',
+  provider_refuter_required: 'A refuter result is required for the severe findings of this revision.',
+  correction_plan_required: 'A correction plan is required to resolve the review findings.',
+  targeted_validation_required: 'A targeted validation run is required for the correction plan.',
+  targeted_validation_inconclusive_recapture_required:
+    'The targeted validation produced no verdict and consumed no correction attempt; restore validator access to the frozen candidate and capture it again.',
 };

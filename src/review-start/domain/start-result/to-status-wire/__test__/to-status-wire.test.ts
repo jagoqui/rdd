@@ -4,6 +4,7 @@ import {
 } from '#review-start/domain/start-result/reason-descriptions.constants.ts';
 import type { ReviewedTarget } from '#review-start/domain/start-result/start-record.model.ts';
 import type { ExecuteTransitionWire } from '#review-start/domain/start-result/start-result.model.ts';
+import { toForecast } from '#review-start/domain/start-result/to-forecast/to-forecast.ts';
 import {
   toStatusExecuteWire,
   toStatusRefusedWire,
@@ -32,6 +33,7 @@ describe('toStatusExecuteWire', () => {
       action: 'execute',
       reason_code: 'fresh_target_ready',
       target: { kind: 'current-changes', identity: target.identity },
+      forecast: toForecast('execute', 'fresh_target_ready'),
       next_transition: transition,
     });
   });
@@ -51,6 +53,7 @@ describe('toStatusStopWire', () => {
       action: 'stop',
       reason_code: 'target_already_acknowledged',
       target: { kind: 'current-changes', identity: target.identity },
+      forecast: toForecast('stop', 'target_already_acknowledged'),
       stop: { description: STOP_DESCRIPTIONS.target_already_acknowledged },
     });
   });

@@ -2,6 +2,7 @@ import { DEV_NULL } from '#review-capture/domain/patch/patch.constants.ts';
 import type { FileChange } from '#review-capture/domain/patch/patch.model.ts';
 import { quotePath } from '#review-capture/domain/patch/quote-path/quote-path.ts';
 import { renderHunk } from '#review-capture/domain/patch/render-hunk/render-hunk.ts';
+import { matchBy } from '#shared/domain/match-kind/match-kind.ts';
 
 const absentId = (id: string): string => '0'.repeat(id.length);
 
@@ -18,36 +19,40 @@ const indexLine = (oldId: string, newId: string, mode: string | undefined): Read
 const oldPathOf = (change: FileChange): string => (change.status === 'renamed' ? change.oldPath : change.path);
 
 const detailLines = (change: FileChange): ReadonlyArray<string> => {
-  switch (change.status) {
-    case 'added':
-      return [`new file mode ${change.newMode}`, ...indexLine(absentId(change.newId), change.newId, undefined)];
-    case 'deleted':
-      return [`deleted file mode ${change.oldMode}`, ...indexLine(change.oldId, absentId(change.oldId), undefined)];
-    case 'modified':
-      return [
-        ...modeChange(change.oldMode, change.newMode),
-        ...indexLine(change.oldId, change.newId, change.oldMode === change.newMode ? change.newMode : undefined),
-      ];
-    case 'renamed':
-      return [
-        ...modeChange(change.oldMode, change.newMode),
-        `similarity index ${change.similarity}%`,
-        `rename from ${quotePath(change.oldPath)}`,
-        `rename to ${quotePath(change.path)}`,
-        ...indexLine(change.oldId, change.newId, change.oldMode === change.newMode ? change.newMode : undefined),
-      ];
-  }
+  return matchBy('status', change, {
+    added: (added): ReadonlyArray<string> => [
+      `new file mode ${added.newMode}`,
+      ...indexLine(absentId(added.newId), added.newId, undefined),
+    ],
+    deleted: (deleted) => [
+      `deleted file mode ${deleted.oldMode}`,
+      ...indexLine(deleted.oldId, absentId(deleted.oldId), undefined),
+    ],
+    modified: (modified) => [
+      ...modeChange(modified.oldMode, modified.newMode),
+      ...indexLine(
+        modified.oldId,
+        modified.newId,
+        modified.oldMode === modified.newMode ? modified.newMode : undefined,
+      ),
+    ],
+    renamed: (renamed) => [
+      ...modeChange(renamed.oldMode, renamed.newMode),
+      `similarity index ${renamed.similarity}%`,
+      `rename from ${quotePath(renamed.oldPath)}`,
+      `rename to ${quotePath(renamed.path)}`,
+      ...indexLine(renamed.oldId, renamed.newId, renamed.oldMode === renamed.newMode ? renamed.newMode : undefined),
+    ],
+  });
 };
 
 const hasContentChange = (change: FileChange): boolean => {
-  switch (change.status) {
-    case 'added':
-    case 'deleted':
-      return true;
-    case 'modified':
-    case 'renamed':
-      return change.oldId !== change.newId;
-  }
+  return matchBy('status', change, {
+    added: (): boolean => true,
+    deleted: () => true,
+    modified: ({ oldId, newId }) => oldId !== newId,
+    renamed: ({ oldId, newId }) => oldId !== newId,
+  });
 };
 
 const bodyOf = (change: FileChange, oldLabel: string, newLabel: string): string => {

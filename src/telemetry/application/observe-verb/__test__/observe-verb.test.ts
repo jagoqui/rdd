@@ -4,7 +4,11 @@ import type { TelemetryEvent } from '#telemetry/domain/telemetry-event/telemetry
 const setup = () => {
   const events: Array<TelemetryEvent> = [];
   let tick = 0;
-  const clock = { now: () => new Date(1000 + tick++ * 25) };
+  const nextTick = (): number => {
+    tick += 1;
+    return tick - 1;
+  };
+  const clock = { now: () => new Date(1000 + nextTick() * 25) };
   return {
     events,
     ports: { sink: { emit: (event: TelemetryEvent) => events.push(event), emitRole: () => undefined }, clock },

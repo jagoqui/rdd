@@ -4,6 +4,7 @@ import { readAdmittedVerdicts } from '#review-capture/domain/refuter/read-admitt
 import { readAdmittedFindings } from '#review-capture/domain/review-finding/read-admitted-findings/read-admitted-findings.ts';
 import type { ReviewFinding } from '#review-capture/domain/review-finding/review-finding.model.ts';
 import type { ReviewLens } from '#review-capture/domain/review-lens/review-lens.model.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 interface SettleLensPhaseInput {
   readonly lenses: ReadonlyArray<ReviewLens>;
@@ -32,17 +33,13 @@ export const settleLensPhase = ({ lenses, capture, acknowledgementToken }: Settl
     return { status: 'escalated', capture };
   }
   const outcome = reduceLensPhase({ findings, verdicts: readVerdicts(capture) });
-  switch (outcome.kind) {
-    case 'approved':
-      return { status: 'approved', capture, acknowledgementToken };
-    case 'escalated':
-      return { status: 'escalated', capture };
-    case 'refuter_required':
-      return { status: 'reviewing', capture };
-    case 'correction_required':
-      return {
-        status: 'correction_required',
-        capture: { ...capture, phaseEpoch: capture.phaseEpoch + 1, fixFindingIds: outcome.fixFindingIds },
-      };
-  }
+  return matchKind(outcome, {
+    approved: (): CaptureUpdate => ({ status: 'approved', capture, acknowledgementToken }),
+    escalated: () => ({ status: 'escalated', capture }),
+    refuter_required: () => ({ status: 'reviewing', capture }),
+    correction_required: ({ fixFindingIds }) => ({
+      status: 'correction_required',
+      capture: { ...capture, phaseEpoch: capture.phaseEpoch + 1, fixFindingIds },
+    }),
+  });
 };

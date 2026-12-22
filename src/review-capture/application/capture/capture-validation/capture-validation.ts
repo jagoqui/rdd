@@ -19,6 +19,7 @@ import { MAX_VALIDATOR_ATTEMPTS } from '#review-capture/domain/reduction/settle-
 import type { ValidationOutcome } from '#review-capture/domain/reduction/settle-validation/settle-validation.model.ts';
 import { settleValidation } from '#review-capture/domain/reduction/settle-validation/settle-validation.ts';
 import { admitValidatorResult } from '#review-capture/domain/validator/admit-validator-result/admit-validator-result.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 type Binding =
   | { readonly kind: 'bound'; readonly proposedLines: number }
@@ -69,14 +70,11 @@ const commitOutcome = (
       return binding;
     }
     const settlement = settleValidation({ capture: fresh.capture, outcome, acknowledgementToken });
-    switch (settlement.kind) {
-      case 'update':
-        return { kind: 'next', update: settlement.update };
-      case 'unchanged':
-        return settlement;
-      case 'exhausted':
-        return { kind: 'refused', reason: 'validator_attempts_exhausted' };
-    }
+    return matchKind(settlement, {
+      update: ({ update }) => ({ kind: 'next', update }),
+      unchanged: (unchanged) => unchanged,
+      exhausted: () => ({ kind: 'refused', reason: 'validator_attempts_exhausted' }),
+    });
   });
 };
 

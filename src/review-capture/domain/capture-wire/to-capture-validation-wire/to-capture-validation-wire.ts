@@ -4,23 +4,19 @@ import { toRecordedWire } from '#review-capture/domain/capture-wire/to-recorded-
 import { toRefusedWire } from '#review-capture/domain/capture-wire/to-refused-wire/to-refused-wire.ts';
 import { toRejectedWire } from '#review-capture/domain/capture-wire/to-rejected-wire/to-rejected-wire.ts';
 import { toUnavailableWire } from '#review-capture/domain/capture-wire/to-unavailable-wire/to-unavailable-wire.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 const OPERATION = CAPTURE_OPERATION_IDS.validation;
 
 export const toCaptureValidationWire = (lineage: string, outcome: ValidationCaptureOutcome): CaptureWire => {
-  switch (outcome.kind) {
-    case 'captured':
-      return toRecordedWire(OPERATION, 'captured', lineage, outcome.record);
-    case 'inconclusive':
-      return {
-        ...toRecordedWire(OPERATION, 'inconclusive', lineage, outcome.record),
-        validator_attempts: outcome.record.capture.validatorAttempts.length,
-      };
-    case 'rejected':
-      return toRejectedWire(OPERATION, lineage, outcome.rejection.reason);
-    case 'refused':
-      return toRefusedWire(OPERATION, lineage, outcome.reason);
-    case 'unavailable':
-      return toUnavailableWire(OPERATION, lineage, outcome.reason);
-  }
+  return matchKind(outcome, {
+    captured: ({ record }): CaptureWire => toRecordedWire(OPERATION, 'captured', lineage, record),
+    inconclusive: ({ record }) => ({
+      ...toRecordedWire(OPERATION, 'inconclusive', lineage, record),
+      validator_attempts: record.capture.validatorAttempts.length,
+    }),
+    rejected: ({ rejection }) => toRejectedWire(OPERATION, lineage, rejection.reason),
+    refused: ({ reason }) => toRefusedWire(OPERATION, lineage, reason),
+    unavailable: ({ reason }) => toUnavailableWire(OPERATION, lineage, reason),
+  });
 };

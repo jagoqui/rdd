@@ -27,14 +27,10 @@ const readSchema = async ({ run, schemaNames }: ResourcePorts, uri: string): Pro
 // Schema bodies always come through the `schema` verb, so the resource and the verb cannot drift apart.
 export const readResource = async (ports: ResourcePorts, uri: string): Promise<ResourceOutcome> => {
   const { contract } = ports;
-  switch (uri) {
-    case ORCHESTRATOR_URI:
-      return found(uri, 'text/markdown', contract.orchestrator);
-    case VERIFICATION_GATE_URI:
-      return found(uri, 'text/markdown', contract.verificationGate);
-    case DIGEST_URI:
-      return found(uri, 'text/plain', contract.digest);
-    default:
-      return readSchema(ports, uri);
-  }
+  const fixed = new Map([
+    [ORCHESTRATOR_URI, { mimeType: 'text/markdown', text: contract.orchestrator }],
+    [VERIFICATION_GATE_URI, { mimeType: 'text/markdown', text: contract.verificationGate }],
+    [DIGEST_URI, { mimeType: 'text/plain', text: contract.digest }],
+  ]).get(uri);
+  return fixed === undefined ? readSchema(ports, uri) : found(uri, fixed.mimeType, fixed.text);
 };

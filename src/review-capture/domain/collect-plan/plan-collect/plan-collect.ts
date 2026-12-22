@@ -73,13 +73,7 @@ const planReviewing = (record: CaptureRecord): CollectPlan => {
   };
 };
 
-export const planCollect = (record: CaptureRecord): CollectPlan | undefined => {
-  switch (record.status) {
-    case 'reviewing':
-      return planReviewing(record);
-    case 'correction_required':
-      return planCorrection(record);
-    default:
-      return undefined;
-  }
-};
+const PLANNERS: Readonly<Partial<Record<CaptureRecord['status'], (record: CaptureRecord) => CollectPlan | undefined>>> =
+  { reviewing: planReviewing, correction_required: planCorrection };
+
+export const planCollect = (record: CaptureRecord): CollectPlan | undefined => PLANNERS[record.status]?.(record);

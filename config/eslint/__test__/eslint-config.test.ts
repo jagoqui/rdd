@@ -76,3 +76,23 @@ describe('eslint configuration', () => {
     ]);
   });
 });
+
+describe('eslint configuration: control flow', () => {
+  it('rejects switch statements in source and in config files', async () => {
+    const code =
+      "export const exampleUnit = (value: string): number => {\n  switch (value) {\n    case 'a':\n      return 1;\n    default:\n      return 2;\n  }\n};\n";
+    await expect(ruleIdsFor(DOMAIN_UNIT, code)).resolves.toEqual(['no-restricted-syntax']);
+    await expect(
+      ruleIdsFor('scripts/example.mjs', code.replace(': string', '').replace(': number', '')),
+    ).resolves.toEqual(['no-restricted-syntax']);
+  });
+
+  it('rejects increment and decrement operators', async () => {
+    await expect(
+      ruleIdsFor(
+        DOMAIN_UNIT,
+        'export const exampleUnit = (): number => {\n  let tick = 0;\n  tick++;\n  return tick;\n};\n',
+      ),
+    ).resolves.toEqual(['no-plusplus']);
+  });
+});

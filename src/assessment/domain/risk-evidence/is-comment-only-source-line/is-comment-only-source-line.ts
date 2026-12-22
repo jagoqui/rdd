@@ -52,16 +52,13 @@ const isSlashComment = (trimmed: string): boolean => {
   );
 };
 
+const COMMENT_CHECKS: Readonly<Record<CommentSyntax, (trimmed: string) => boolean>> = {
+  hash: (trimmed) => trimmed.startsWith(HASH_MARKER),
+  dash: (trimmed) => trimmed.startsWith(DASH_MARKER),
+  slash: isSlashComment,
+};
+
 export const isCommentOnlySourceLine = (path: string, line: string): boolean => {
-  const trimmed = line.trim();
-  switch (commentSyntaxFor(path)) {
-    case 'hash':
-      return trimmed.startsWith(HASH_MARKER);
-    case 'dash':
-      return trimmed.startsWith(DASH_MARKER);
-    case 'slash':
-      return isSlashComment(trimmed);
-    default:
-      return false;
-  }
+  const syntax = commentSyntaxFor(path);
+  return syntax === undefined ? false : COMMENT_CHECKS[syntax](line.trim());
 };

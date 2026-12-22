@@ -5,6 +5,7 @@ import { parseAcknowledgeRequest } from '#review-acknowledge/domain/acknowledge-
 import { toAcknowledgedWire } from '#review-acknowledge/domain/acknowledged-wire/to-acknowledged-wire/to-acknowledged-wire.ts';
 import type { ApprovedAuthorityState } from '#review-acknowledge/domain/approved-authority/approved-authority.model.ts';
 import { judgeAcknowledgement } from '#review-acknowledge/domain/judge-acknowledgement/judge-acknowledgement.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 // The corrected candidate carries its own identity (PRD A4): the frozen fix-diff, and the current-changes identity
 // that STATUS and ASSESS compute for the corrected worktree. All of them must read as consumed once the lineage is gone.
@@ -42,14 +43,10 @@ export const acknowledgeApproved = async (
     );
     return undefined;
   });
-  switch (outcome.kind) {
-    case 'discarded':
-      return { kind: 'acknowledged', wire: toAcknowledgedWire(outcome.record) };
-    case 'refused':
-      return { kind: 'refused', reason: outcome.refusal };
-    case 'stale':
-      return { kind: 'refused', reason: 'revision_stale' };
-    case 'missing':
-      return { kind: 'refused', reason: 'authority_absent' };
-  }
+  return matchKind(outcome, {
+    discarded: ({ record }): AcknowledgeOutcome => ({ kind: 'acknowledged', wire: toAcknowledgedWire(record) }),
+    refused: ({ refusal }) => ({ kind: 'refused', reason: refusal }),
+    stale: () => ({ kind: 'refused', reason: 'revision_stale' }),
+    missing: () => ({ kind: 'refused', reason: 'authority_absent' }),
+  });
 };

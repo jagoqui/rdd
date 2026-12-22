@@ -33,8 +33,12 @@ export const requestFor = (suffix = 'c', overrides: Partial<StartRequest> = {}):
 
 export const newStore = (dir = sandbox.makeTempDir('rdd-review-state-'), timeoutMs = 10_000) => {
   let tick = 0;
+  const nextTick = (): number => {
+    tick += 1;
+    return tick - 1;
+  };
   const lock = createFileStoreLock({ lockPath: join(dir, 'v2', 'LOCK'), timeoutMs, pollMs: 2 });
-  const clock = { now: () => new Date(Date.UTC(2026, 11, 6, 10, 0, tick++)) };
+  const clock = { now: () => new Date(Date.UTC(2026, 11, 6, 10, 0, nextTick())) };
   const store: ReviewStateStore = createLocalReviewStateStore({
     fs: createNodeRepositoryFs(),
     lock,

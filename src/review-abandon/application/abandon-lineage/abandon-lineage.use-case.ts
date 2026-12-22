@@ -5,6 +5,7 @@ import { parseAbandonRequest } from '#review-abandon/domain/abandon-request/pars
 import { toAbandonedWire } from '#review-abandon/domain/abandoned-wire/to-abandoned-wire/to-abandoned-wire.ts';
 import { toAbandonmentRecord } from '#review-abandon/domain/abandonment-record/to-abandonment-record/to-abandonment-record.ts';
 import { judgeAbandonment } from '#review-abandon/domain/judge-abandonment/judge-abandonment.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 // The terminal record is published before the lineage is removed, so a crash after the removal never loses the trace.
 export const abandonLineage = async (
@@ -24,14 +25,10 @@ export const abandonLineage = async (
     await terminal.record(toAbandonmentRecord(authority.state, request, clock.now().toISOString()));
     return undefined;
   });
-  switch (outcome.kind) {
-    case 'discarded':
-      return { kind: 'abandoned', wire: toAbandonedWire(request.lineage, request.reason) };
-    case 'refused':
-      return { kind: 'refused', reason: 'authorization_mismatch', binding: outcome.refusal.binding };
-    case 'stale':
-      return { kind: 'refused', reason: 'revision_stale' };
-    case 'missing':
-      return { kind: 'refused', reason: 'authority_absent' };
-  }
+  return matchKind(outcome, {
+    discarded: (): AbandonOutcome => ({ kind: 'abandoned', wire: toAbandonedWire(request.lineage, request.reason) }),
+    refused: ({ refusal }) => ({ kind: 'refused', reason: 'authorization_mismatch', binding: refusal.binding }),
+    stale: () => ({ kind: 'refused', reason: 'revision_stale' }),
+    missing: () => ({ kind: 'refused', reason: 'authority_absent' }),
+  });
 };

@@ -19,6 +19,7 @@ export type CandidateResolution =
 export interface CandidateRequest {
   readonly baseRef?: string;
   readonly committedOnly: boolean;
+  readonly workspaceOverlay?: boolean;
   readonly projection?: 'workspace' | 'staged';
 }
 

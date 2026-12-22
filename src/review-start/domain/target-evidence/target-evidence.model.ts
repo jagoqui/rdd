@@ -1,4 +1,4 @@
-export type TargetEvidenceKind = 'current-changes' | 'base-diff' | 'fix-diff';
+export type TargetEvidenceKind = 'current-changes' | 'base-diff' | 'fix-diff' | 'base-workspace-overlay';
 
 export interface TargetEvidence {
   readonly kind: TargetEvidenceKind;

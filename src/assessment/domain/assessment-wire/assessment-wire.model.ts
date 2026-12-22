@@ -17,7 +17,7 @@ export interface WireReason {
 }
 
 export interface WireCandidate {
-  readonly kind: 'current-changes' | 'base-diff';
+  readonly kind: 'current-changes' | 'base-diff' | 'base-workspace-overlay';
   readonly base_ref?: string;
   readonly consumed: boolean;
 }

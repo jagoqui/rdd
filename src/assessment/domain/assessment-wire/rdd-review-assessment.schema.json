@@ -37,7 +37,7 @@
       "additionalProperties": false,
       "required": ["kind", "consumed"],
       "properties": {
-        "kind": { "enum": ["current-changes", "base-diff"] },
+        "kind": { "enum": ["current-changes", "base-diff", "base-workspace-overlay"] },
         "base_ref": { "type": "string", "minLength": 1 },
         "consumed": { "type": "boolean" }
       }

@@ -36,7 +36,7 @@ export const parseTargetEvidence = (token: string): ParsedTargetEvidence => {
   const pathsDigest = digestParts.join(':');
   if (
     version !== TARGET_EVIDENCE_VERSION ||
-    (kind !== 'current-changes' && kind !== 'base-diff') ||
+    (kind !== 'current-changes' && kind !== 'base-diff' && kind !== 'base-workspace-overlay') ||
     !isTree(baseTree) ||
     !isTree(candidateTree) ||
     !TARGET_EVIDENCE_DIGEST_PATTERN.test(pathsDigest)

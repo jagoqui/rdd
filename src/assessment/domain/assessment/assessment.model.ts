@@ -5,7 +5,7 @@ export type RiskLevel = 'passive' | 'medium' | 'high';
 
 export type ReviewDueReason = 'high_risk' | 'under_budget' | 'passive' | 'already_reviewed';
 
-export type CandidateKind = 'current-changes' | 'base-diff';
+export type CandidateKind = 'current-changes' | 'base-diff' | 'base-workspace-overlay';
 
 export interface AssessmentCandidate {
   readonly kind: CandidateKind;

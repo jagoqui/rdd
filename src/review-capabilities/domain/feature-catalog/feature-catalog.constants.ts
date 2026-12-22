@@ -14,7 +14,7 @@ export const MANDATORY_FEATURES: ReadonlyArray<Feature> = [
 ];
 
 export const OPTIONAL_FEATURES: ReadonlyArray<Feature> = [
-  off('base_ref_workspace_overlay', ['immutable_snapshot', 'restart_safe_projection']),
+  on('base_ref_workspace_overlay', ['immutable_snapshot', 'restart_safe_projection']),
   off('bounded_process_waits', ['uniform_failure_envelope']),
   off('classified_authority_repair', ['native_next_transition', 'uniform_failure_envelope']),
   on('native_frozen_candidate_context', ['immutable_snapshot']),

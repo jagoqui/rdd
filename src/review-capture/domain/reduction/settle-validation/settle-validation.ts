@@ -4,6 +4,7 @@ import type {
   SettleValidationInput,
   ValidationSettlement,
 } from '#review-capture/domain/reduction/settle-validation/settle-validation.model.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 const settleAttempt = (capture: RecordCapture, attemptDigest: string): ValidationSettlement => {
   if (capture.validatorAttempts.includes(attemptDigest)) {
@@ -26,27 +27,21 @@ export const settleValidation = ({
   outcome,
   acknowledgementToken,
 }: SettleValidationInput): ValidationSettlement => {
-  switch (outcome.kind) {
-    case 'inconclusive':
-      return settleAttempt(capture, outcome.attemptDigest);
-    case 'over_budget':
-      return {
-        kind: 'update',
-        update: { status: 'escalated', capture: { ...capture, correction: outcome.correction } },
-      };
-    case 'verdict': {
-      const settled = {
-        ...capture,
-        admittedRoles: [...capture.admittedRoles, outcome.role],
-        correction: outcome.correction,
-      };
+  return matchKind(outcome, {
+    inconclusive: ({ attemptDigest }): ValidationSettlement => settleAttempt(capture, attemptDigest),
+    over_budget: ({ correction }) => ({
+      kind: 'update',
+      update: { status: 'escalated', capture: { ...capture, correction } },
+    }),
+    verdict: ({ role, correction, outcome: verdict }) => {
+      const settled = { ...capture, admittedRoles: [...capture.admittedRoles, role], correction };
       return {
         kind: 'update',
         update:
-          outcome.outcome === 'passed'
+          verdict === 'passed'
             ? { status: 'approved', capture: settled, acknowledgementToken }
             : { status: 'escalated', capture: settled },
       };
-    }
-  }
+    },
+  });
 };

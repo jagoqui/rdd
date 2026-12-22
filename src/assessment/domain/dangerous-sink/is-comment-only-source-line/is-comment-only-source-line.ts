@@ -1,4 +1,5 @@
 import { commentSyntaxFor } from '#assessment/domain/dangerous-sink/comment-syntax-for/comment-syntax-for.ts';
+import type { CommentSyntax } from '#assessment/domain/dangerous-sink/dangerous-sink.model.ts';
 
 const isBlankAfter = (text: string, offset: number): boolean => text.slice(offset).trim() === '';
 
@@ -16,16 +17,13 @@ const isSlashCommentOnly = (trimmed: string): boolean => {
   return trimmed === '*' || trimmed.startsWith('* ') || trimmed.startsWith('*\t');
 };
 
+const COMMENT_CHECKS: Readonly<Record<CommentSyntax, (trimmed: string) => boolean>> = {
+  hash: (trimmed) => trimmed.startsWith('#'),
+  dash: (trimmed) => trimmed.startsWith('--'),
+  slash: isSlashCommentOnly,
+  unknown: () => false,
+};
+
 export const isCommentOnlySourceLine = (path: string, line: string): boolean => {
-  const trimmed = line.trim();
-  switch (commentSyntaxFor(path)) {
-    case 'hash':
-      return trimmed.startsWith('#');
-    case 'dash':
-      return trimmed.startsWith('--');
-    case 'slash':
-      return isSlashCommentOnly(trimmed);
-    default:
-      return false;
-  }
+  return COMMENT_CHECKS[commentSyntaxFor(path)](line.trim());
 };

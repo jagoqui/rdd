@@ -7,6 +7,7 @@ import type { RawInvalidateRequest } from '#review-invalidate/domain/invalidate-
 import { parseInvalidateRequest } from '#review-invalidate/domain/invalidate-request/parse-invalidate-request/parse-invalidate-request.ts';
 import { toInvalidatedWire } from '#review-invalidate/domain/invalidated-wire/to-invalidated-wire/to-invalidated-wire.ts';
 import { isPristine } from '#review-invalidate/domain/is-pristine/is-pristine.ts';
+import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
 const refused = (reason: InvalidateRefusalReason): InvalidateOutcome => ({ kind: 'refused', reason });
 
@@ -34,12 +35,12 @@ export const invalidatePristine = async (
     return refused('not_pristine');
   }
   const written = await store.markInvalidated(lineage, expectedRevision, reason);
-  switch (written.kind) {
-    case 'invalidated':
-      return { kind: 'invalidated', wire: toInvalidatedWire(lineage, written.revision) };
-    case 'stale':
-      return refused('revision_stale');
-    case 'missing':
-      return refused('authority_absent');
-  }
+  return matchKind(written, {
+    invalidated: ({ revision }): InvalidateOutcome => ({
+      kind: 'invalidated',
+      wire: toInvalidatedWire(lineage, revision),
+    }),
+    stale: () => refused('revision_stale'),
+    missing: () => refused('authority_absent'),
+  });
 };

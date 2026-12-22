@@ -6,7 +6,11 @@ const run = { role: 'lens', backend: 'llm_api', model: 'gpt-5.1', contextBytes: 
 const setup = () => {
   const events: Array<RoleTelemetryEvent> = [];
   let tick = 0;
-  const clock = { now: () => new Date(1000 + tick++ * 40) };
+  const nextTick = (): number => {
+    tick += 1;
+    return tick - 1;
+  };
+  const clock = { now: () => new Date(1000 + nextTick() * 40) };
   return {
     events,
     ports: { sink: { emit: () => undefined, emitRole: (event: RoleTelemetryEvent) => events.push(event) }, clock },

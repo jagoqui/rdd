@@ -7,7 +7,7 @@ content-addressed identity, and runs the review lifecycle over that identity. Th
 Status: phase F1 (local P0 core) is feature-complete. `rdd-mcp` is an MCP server over `stdio` that publishes the
 `review` tool family (STATUS, START, consent, capture, correction, validator, burn, `assess`, `validate`,
 `invalidate`, `abandon`), the orchestrator contract and the schemas as resources. See
-[docs/hosts.md](docs/hosts.md) to register it in Claude Code, VS Code or Copilot. Remote access (F2) is not built yet.
+[docs/hosts.md](docs/hosts.md) to register it in Claude Code, VS Code or Copilot. Remote access (F2) is built: Streamable HTTP, a remote workspace connector and a container image; see [Run in a container](#run-in-a-container) and [Connect to a gateway](#connect-to-a-gateway-optional).
 
 ## Requirements
 

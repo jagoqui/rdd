@@ -2,10 +2,10 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { sandbox } from '#__test__/compose-review.harness.ts';
-import { approvedAcknowledgement, changedRepository, driveToApproval, ESCALATION } from '#__test__/e1-cycle.fixture.ts';
-import { bodyOf, fieldOf, review, textValue, tokensOfTransition } from '#__test__/e1-server.fixture.ts';
-import type { RecordedReply } from '#__test__/e1-server.model.ts';
-import { connectE2, simulatedGateway } from '#__test__/e2-gateway.fixture.ts';
+import { approvedAcknowledgement, changedRepository, driveToApproval, ESCALATION } from './e1-cycle.fixture.ts';
+import { bodyOf, fieldOf, review, textValue, tokensOfTransition } from './e1-server.fixture.ts';
+import type { RecordedReply } from './e1-server.model.ts';
+import { connectE2, simulatedGateway } from './e2-gateway.fixture.ts';
 
 afterAll(() => sandbox.cleanup());
 

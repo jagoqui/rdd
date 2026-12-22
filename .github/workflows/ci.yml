@@ -47,6 +47,8 @@ jobs:
         run: pnpm build
       - name: Smoke test the CLI
         run: node dist/rdd-mcp.js --version
+      - name: Check the packed package (npx, pnpm dlx, contents)
+        run: pnpm run check:pack
       - name: Audit production dependencies
         run: pnpm audit --prod
 

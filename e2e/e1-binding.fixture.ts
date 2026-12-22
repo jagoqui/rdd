@@ -1,5 +1,5 @@
 import { readRecord } from '#__test__/compose-review.harness.ts';
-import { fieldOf, textValue } from '#__test__/e1-server.fixture.ts';
+import { fieldOf, textValue } from './e1-server.fixture.ts';
 
 export const ACTOR = 'maintainer';
 

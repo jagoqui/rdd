@@ -1,16 +1,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readRecord, sandbox, transactionsDir } from '#__test__/compose-review.harness.ts';
-import { ACTOR, abandonBinding, abandonCommand } from '#__test__/e1-binding.fixture.ts';
+import { ACTOR, abandonBinding, abandonCommand } from './e1-binding.fixture.ts';
 import {
   boundStatus,
   changedRepository,
   cleanLensResult,
   startGranted,
   tokensOfFirstInput,
-} from '#__test__/e1-cycle.fixture.ts';
-import { bodyOf, connectE1, review, textValue, wire } from '#__test__/e1-server.fixture.ts';
-import type { RecordedReply } from '#__test__/e1-server.model.ts';
+} from './e1-cycle.fixture.ts';
+import { bodyOf, connectE1, review, textValue, wire } from './e1-server.fixture.ts';
+import type { RecordedReply } from './e1-server.model.ts';
 
 afterAll(() => sandbox.cleanup());
 

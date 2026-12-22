@@ -7,6 +7,7 @@ export default defineConfig({
     globals: true,
     include: [
       'src/**/__test__/**/*.test.ts',
+      'e2e/**/*.test.ts',
       'config/**/__test__/**/*.test.{ts,mjs}',
       'scripts/**/__test__/**/*.test.{ts,mjs}',
     ],

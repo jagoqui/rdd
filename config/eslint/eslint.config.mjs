@@ -4,7 +4,7 @@ import checkFile from 'eslint-plugin-check-file';
 import hexagonal from '../tools/eslint-plugin-hexagonal/eslint-plugin-hexagonal.mjs';
 import { TYPESCRIPT_LANGUAGE_OPTIONS } from './typescript-language-options.mjs';
 
-const LINTED_ROOTS = ['src', 'scripts', 'config'];
+const LINTED_ROOTS = ['src', 'e2e', 'scripts', 'config'];
 const TYPE_ASSERTION_SELECTORS = [
   {
     selector: "TSAsExpression:not([typeAnnotation.type='TSTypeReference'][typeAnnotation.typeName.name='const'])",
@@ -110,6 +110,13 @@ export default defineConfig([
     files: ['src/**/__test__/**/*.test.ts'],
     rules: {
       'no-restricted-imports': ['error', { paths: [VITEST_IMPORT], patterns: [CROSS_FOLDER_RELATIVE_IMPORT] }],
+    },
+  },
+  {
+    files: ['e2e/**/*.test.ts'],
+    rules: {
+      'check-file/folder-match-with-fex': 'off',
+      'no-restricted-imports': ['error', { paths: [VITEST_IMPORT] }],
     },
   },
 ]);

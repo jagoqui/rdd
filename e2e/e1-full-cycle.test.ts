@@ -7,17 +7,9 @@ import {
   driveToApproval,
   ESCALATION,
   startGranted,
-} from '#__test__/e1-cycle.fixture.ts';
-import {
-  bodyOf,
-  connectE1,
-  fieldOf,
-  review,
-  textValue,
-  tokensOfTransition,
-  wire,
-} from '#__test__/e1-server.fixture.ts';
-import type { RecordedReply } from '#__test__/e1-server.model.ts';
+} from './e1-cycle.fixture.ts';
+import { bodyOf, connectE1, fieldOf, review, textValue, tokensOfTransition, wire } from './e1-server.fixture.ts';
+import type { RecordedReply } from './e1-server.model.ts';
 
 afterAll(() => sandbox.cleanup());
 

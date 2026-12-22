@@ -2,19 +2,12 @@ import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { blockerResult, refuterResult, validatorResult } from '#__test__/compose-capture.replies.ts';
 import { newRepository, write } from '#__test__/compose-review.harness.ts';
 import {
-  argumentOfTransition,
-  bodyOf,
-  fieldOf,
-  review,
-  textValue,
-  tokensOfTransition,
-} from '#__test__/e1-server.fixture.ts';
-import type { RecordedReply } from '#__test__/e1-server.model.ts';
-import {
   FINDINGS_KEY,
   INSPECTION_KEY,
   SUBJECT_HASH_KEY,
 } from '#review-capture/domain/lens-result/lens-result.constants.ts';
+import { argumentOfTransition, bodyOf, fieldOf, review, textValue, tokensOfTransition } from './e1-server.fixture.ts';
+import type { RecordedReply } from './e1-server.model.ts';
 
 export const ESCALATION = ['--escalate-item=security', '--escalate-reason=touches the guard'] as const;
 

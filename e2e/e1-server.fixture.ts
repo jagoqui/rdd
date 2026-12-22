@@ -3,9 +3,9 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { promptOf } from '#__test__/compose-capture.replies.ts';
 import { REVIEWER_ENV, sandbox } from '#__test__/compose-review.harness.ts';
-import type { RecordedReply } from '#__test__/e1-server.model.ts';
 import { createReviewServer } from '#compose-server.ts';
 import type { CommandRunner } from '#reviewer-backend/application/ports/command-runner.port.ts';
+import type { RecordedReply } from './e1-server.model.ts';
 
 const NO_KEYCHAIN: CommandRunner = { run: async () => ({ kind: 'not_started' }) };
 

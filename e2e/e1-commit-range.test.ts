@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 
 import { newRepository, readRecord, sandbox, transactionsDir, write } from '#__test__/compose-review.harness.ts';
-import { bodyOf, connectE1, review, textValue, wire } from '#__test__/e1-server.fixture.ts';
+import { bodyOf, connectE1, review, textValue, wire } from './e1-server.fixture.ts';
 
 afterAll(() => sandbox.cleanup());
 

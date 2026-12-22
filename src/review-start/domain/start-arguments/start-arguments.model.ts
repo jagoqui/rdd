@@ -7,6 +7,7 @@ export interface StartArgumentsInput {
   readonly targetEvidence: string;
   readonly baseRef?: string;
   readonly committedOnly?: boolean;
+  readonly projection?: 'workspace' | 'staged';
   readonly agent?: string;
   readonly focus?: string;
   readonly lenses?: ReadonlyArray<string>;

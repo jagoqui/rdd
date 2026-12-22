@@ -84,15 +84,20 @@ export const createAssessmentPorts = async (fs: RepositoryFs, requestedWorktree:
 
   return {
     candidates: {
-      resolve: async ({ baseRef, committedOnly }: CandidateRequest): Promise<CandidateResolution> => {
+      resolve: async ({ baseRef, committedOnly, projection }: CandidateRequest): Promise<CandidateResolution> => {
+        // A staged base-diff is just the committed range, so the projection only matters for current changes.
         if (baseRef !== undefined) {
           return resolveBaseDiff(baseRef, committedOnly);
         }
-        const frozen = await freezeCurrentChanges(repository, { worktree });
+        const frozen = await freezeCurrentChanges(repository, {
+          worktree,
+          ...(projection === 'staged' ? { projection } : {}),
+        });
         return {
           kind: 'resolved',
           candidate: {
             kind: 'current-changes',
+            ...(frozen.projection === undefined ? {} : { projection: frozen.projection }),
             baseTree: frozen.baseTree,
             candidateTree: frozen.candidateTree,
             identity: frozen.identity,

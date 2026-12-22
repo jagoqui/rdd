@@ -12,7 +12,7 @@ export const OPERATIONS = ['review.capabilities', 'review.start', 'review.status
 
 export const GATES = ['post-apply', 'pre-commit', 'pre-push', 'pre-pr', 'release'];
 
-export const PROJECTIONS = ['workspace'];
+export const PROJECTIONS = ['staged', 'workspace'];
 
 export const ADVERTISED_SCHEMAS = [
   'rdd.review-integration.capabilities/v2.6',

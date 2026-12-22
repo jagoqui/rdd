@@ -21,6 +21,7 @@ import { resolveHeadCommit } from '#snapshot/application/resolve-head-commit/res
 import { compareBytes } from '#snapshot/domain/bytes/compare-bytes/compare-bytes.ts';
 import { buildTree } from '#snapshot/domain/candidate-tree/build-tree/build-tree.ts';
 import { changedSkipWorktreePaths } from '#snapshot/domain/candidate-tree/changed-skip-worktree-paths/changed-skip-worktree-paths.ts';
+import { stagedCandidate } from '#snapshot/domain/candidate-tree/staged-candidate/staged-candidate.ts';
 import { readCheckinSettings } from '#snapshot/domain/git-config/read-checkin-settings/read-checkin-settings.ts';
 import { groupByPath } from '#snapshot/domain/git-index/group-by-path/group-by-path.ts';
 import { EMPTY_TREE } from '#snapshot/domain/git-object/git-object.constants.ts';
@@ -54,15 +55,18 @@ export const freezeCurrentChanges = async (ports: FreezePorts, request: FreezeRe
     counters: { rehashed: 0 },
     leadingDirectoriesAreReal: createLeadingDirectoryCheck(ports.fs, layout.worktree),
   };
-  const refreshed = await mapLimit(groupByPath(index.entries), concurrency, (group) =>
-    refreshEntryGroup(context, group),
-  );
-  const candidate = refreshed.filter(isDefined);
+  const staged = request.projection === 'staged';
+  // The staged projection freezes the index blobs as they are and never reads the worktree.
+  const candidate = staged
+    ? stagedCandidate(groupByPath(index.entries), context.refusals)
+    : (await mapLimit(groupByPath(index.entries), concurrency, (group) => refreshEntryGroup(context, group))).filter(
+        isDefined,
+      );
   const built = buildTree(candidate);
   const diff: TreeDiff = { changed: [], treesToWrite: new Set() };
   await diffTrees({ objects, built: built.trees }, baseTree, built.oid, '', diff);
   const paths = diff.changed.sort(compareBytes);
-  for (const path of changedSkipWorktreePaths(candidate, paths)) {
+  for (const path of staged ? [] : changedSkipWorktreePaths(candidate, paths)) {
     context.refusals.refuse('skip-worktree', path);
   }
   context.refusals.throwFirst();
@@ -77,7 +81,14 @@ export const freezeCurrentChanges = async (ports: FreezePorts, request: FreezeRe
     candidateTree: built.oid,
     paths,
     pathsDigest: digest,
-    identity: snapshotIdentity({ kind: CURRENT_CHANGES_KIND, baseTree, candidateTree: built.oid, pathsDigest: digest }),
+    ...(staged ? { projection: 'staged' as const } : {}),
+    identity: snapshotIdentity({
+      kind: CURRENT_CHANGES_KIND,
+      ...(staged ? { projection: 'staged' as const } : {}),
+      baseTree,
+      candidateTree: built.oid,
+      pathsDigest: digest,
+    }),
     stats: { entries: candidate.length, rehashed: context.counters.rehashed, objectsWritten },
   };
 };

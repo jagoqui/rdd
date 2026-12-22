@@ -1,9 +1,17 @@
 import type { RangeRequest, SelectionRequest } from '#compose-verb-handlers-core-candidate.model.ts';
 import type { CommandFlags } from '#review-command/domain/parse-command/parse-command.model.ts';
 
+const PROJECTIONS = ['workspace', 'staged'] as const;
+
+// A projection flag outside the capability list is a malformed request, never a silent default.
+export const hasInvalidProjection = ({ projection }: CommandFlags): boolean =>
+  projection !== undefined && !PROJECTIONS.some((known) => known === projection);
+
 export const rangeRequestOf = (flags: CommandFlags): RangeRequest => {
-  const { agent } = flags;
+  const { agent, projection: requested } = flags;
+  const projection = PROJECTIONS.find((known) => known === requested);
   return {
+    ...(projection === undefined ? {} : { projection }),
     committedOnly: flags['committed-only'] === 'true',
     ...(flags['base-ref'] === undefined ? {} : { baseRef: flags['base-ref'] }),
     ...(flags['escalate-item'] === undefined ? {} : { escalateItem: flags['escalate-item'] }),

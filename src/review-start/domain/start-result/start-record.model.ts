@@ -9,6 +9,7 @@ export type RecordStatus =
 
 export interface ReviewedTarget {
   readonly kind: TargetKind;
+  readonly projection?: 'staged';
   readonly baseRef?: string;
   readonly baseTree: string;
   readonly candidateTree: string;

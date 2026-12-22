@@ -18,6 +18,7 @@ import { parseTargetEvidence } from '#review-start/domain/target-evidence/parse-
 const assessInput = (request: CandidateRequest): StartAssessmentInput => ({
   ...(request.baseRef === undefined ? {} : { baseRef: request.baseRef }),
   ...(request.committedOnly === undefined ? {} : { committedOnly: request.committedOnly }),
+  ...(request.projection === undefined ? {} : { projection: request.projection }),
   ...(request.escalateItem === undefined ? {} : { escalateItem: request.escalateItem }),
   ...(request.escalateReason === undefined ? {} : { escalateReason: request.escalateReason }),
   ...(request.agent === undefined ? {} : { agent: request.agent }),

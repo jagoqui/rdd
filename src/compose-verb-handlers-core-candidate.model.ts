@@ -2,7 +2,7 @@ import type { CandidateRequest } from '#review-start/application/prepare-candida
 
 export type RangeRequest = Pick<
   CandidateRequest,
-  'agent' | 'baseRef' | 'committedOnly' | 'escalateItem' | 'escalateReason'
+  'agent' | 'baseRef' | 'committedOnly' | 'escalateItem' | 'escalateReason' | 'projection'
 >;
 
 export type SelectionRequest = Pick<CandidateRequest, 'focus' | 'lenses' | 'lensesReason' | 'locale'>;

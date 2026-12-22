@@ -112,12 +112,12 @@ describe('buildCapabilities features and reviewer declaration', () => {
     expect(validate(wire), JSON.stringify(validate.errors)).toBe(true);
   });
 
-  it('lists only the operations this server implements (no review.repair), its gates and the workspace projection', () => {
+  it('lists only the operations this server implements (no review.repair), its gates and both projections', () => {
     const wire = buildCapabilities(declaration);
 
     expect(wire.operations).toEqual(['review.capabilities', 'review.start', 'review.status', 'review.validate']);
     expect(wire.gates).toEqual(['post-apply', 'pre-commit', 'pre-push', 'pre-pr', 'release']);
-    expect(wire.projections).toEqual(['workspace']);
+    expect(wire.projections).toEqual(['staged', 'workspace']);
   });
 
   it('rejects an advertisement that drifts from the schema', () => {

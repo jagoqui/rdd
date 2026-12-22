@@ -2,6 +2,7 @@ export type TargetEvidenceKind = 'current-changes' | 'base-diff' | 'fix-diff';
 
 export interface TargetEvidence {
   readonly kind: TargetEvidenceKind;
+  readonly projection?: 'workspace' | 'staged';
   readonly baseTree: string;
   readonly candidateTree: string;
   readonly pathsDigest: string;

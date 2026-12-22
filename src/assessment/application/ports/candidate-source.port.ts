@@ -2,6 +2,7 @@ import type { CandidateKind } from '#assessment/domain/assessment/assessment.mod
 
 export interface ResolvedCandidate {
   readonly kind: CandidateKind;
+  readonly projection?: 'staged';
   readonly baseRef?: string;
   readonly baseTree: string;
   readonly candidateTree: string;
@@ -18,6 +19,7 @@ export type CandidateResolution =
 export interface CandidateRequest {
   readonly baseRef?: string;
   readonly committedOnly: boolean;
+  readonly projection?: 'workspace' | 'staged';
 }
 
 export interface CandidateSource {

@@ -42,3 +42,22 @@ describe('parseTarget', () => {
     expect(parseTarget(value)).toBeUndefined();
   });
 });
+
+describe('parseTarget projection', () => {
+  it('keeps the staged projection', () => {
+    const target = { ...valid, projection: 'staged' };
+
+    expect(parseTarget(target)).toEqual(target);
+  });
+
+  it('normalizes an explicit workspace projection to an absent one, as stored records never carry it', () => {
+    expect(parseTarget({ ...valid, projection: 'workspace' })).toEqual(valid);
+  });
+
+  it.each([
+    ['an unknown projection', 'overlay'],
+    ['a non-text projection', 3],
+  ])('rejects %s', (_name, projection) => {
+    expect(parseTarget({ ...valid, projection })).toBeUndefined();
+  });
+});

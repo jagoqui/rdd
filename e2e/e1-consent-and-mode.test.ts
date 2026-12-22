@@ -1,17 +1,9 @@
 import { existsSync } from 'node:fs';
 
 import { sandbox, transactionsDir } from '#__test__/compose-review.harness.ts';
-import { abandonBinding, abandonCommand } from '#__test__/e1-binding.fixture.ts';
-import { changedRepository, ESCALATION, startGranted } from '#__test__/e1-cycle.fixture.ts';
-import {
-  bodyOf,
-  connectE1,
-  fieldOf,
-  review,
-  textValue,
-  tokensOfTransition,
-  wire,
-} from '#__test__/e1-server.fixture.ts';
+import { abandonBinding, abandonCommand } from './e1-binding.fixture.ts';
+import { changedRepository, ESCALATION, startGranted } from './e1-cycle.fixture.ts';
+import { bodyOf, connectE1, fieldOf, review, textValue, tokensOfTransition, wire } from './e1-server.fixture.ts';
 
 afterAll(() => sandbox.cleanup());
 

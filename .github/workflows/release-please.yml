@@ -32,6 +32,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
     env:
       CI: 'true'
       HUSKY: '0'
@@ -50,7 +52,18 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
+      - name: Check the packed package
+        run: pnpm run check:pack
+      - name: Pack
+        id: pack
+        run: |
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+          echo "tarball=$(ls "$RUNNER_TEMP"/*.tgz)" >> "$GITHUB_OUTPUT"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.pack.outputs.tarball }}
       - name: Publish
-        run: pnpm publish --no-git-checks
+        run: pnpm publish --no-git-checks "${{ steps.pack.outputs.tarball }}"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

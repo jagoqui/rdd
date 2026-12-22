@@ -5,14 +5,14 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { REVIEWER_ENV, sandbox } from '#__test__/compose-review.harness.ts';
-import { recordedBackend } from '#__test__/e1-server.fixture.ts';
-import type { RecordedReply } from '#__test__/e1-server.model.ts';
 import { createReviewServer } from '#compose-server.ts';
 import type { MirrorGateway, MirrorStatus } from '#mirror/application/ports/mirror-gateway.port.ts';
 import type { CommandRunner } from '#reviewer-backend/application/ports/command-runner.port.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { createFakeWriteBackChannel } from '#tunnel/infrastructure/fake-write-back-channel/fake-write-back-channel.adapter.ts';
 import type { FakeWriteBackChannelOptions } from '#tunnel/infrastructure/fake-write-back-channel/fake-write-back-channel.model.ts';
+import { recordedBackend } from './e1-server.fixture.ts';
+import type { RecordedReply } from './e1-server.model.ts';
 
 const NO_KEYCHAIN: CommandRunner = { run: async () => ({ kind: 'not_started' }) };
 

@@ -54,11 +54,6 @@
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
-      "reason": "the server reviews the workspace projection only (PRD Annex C C5)",
-      "differences": ["projections[] -staged"]
-    },
-    {
-      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
       "reason": "the server answers capabilities v2.6 (protocol 2.6) and lists start v4; the fixture is an older minor with its own ids",
       "differences": [
         "protocol.minor +6",

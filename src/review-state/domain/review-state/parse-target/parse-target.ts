@@ -6,7 +6,7 @@ export const parseTarget = (value: unknown): ReviewTarget | undefined => {
   if (!isRecord(value)) {
     return undefined;
   }
-  const { kind, baseRef, baseTree, candidateTree, identity, pathsDigest } = value;
+  const { kind, projection, baseRef, baseTree, candidateTree, identity, pathsDigest } = value;
   const parsedKind = TARGET_KINDS.find((option) => option === kind);
   const isValid =
     parsedKind !== undefined &&
@@ -14,12 +14,14 @@ export const parseTarget = (value: unknown): ReviewTarget | undefined => {
     typeof candidateTree === 'string' &&
     typeof identity === 'string' &&
     typeof pathsDigest === 'string' &&
-    (baseRef === undefined || typeof baseRef === 'string');
+    (baseRef === undefined || typeof baseRef === 'string') &&
+    (projection === undefined || projection === 'workspace' || projection === 'staged');
   if (!isValid) {
     return undefined;
   }
   return {
     kind: parsedKind,
+    ...(projection === 'staged' ? { projection } : {}),
     ...(typeof baseRef === 'string' ? { baseRef } : {}),
     baseTree,
     candidateTree,

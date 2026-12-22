@@ -12,6 +12,7 @@ const CANDIDATE = [
   'agent',
   'target-evidence',
   'base-ref',
+  'projection',
   'focus',
   'lenses',
   'lenses-reason',

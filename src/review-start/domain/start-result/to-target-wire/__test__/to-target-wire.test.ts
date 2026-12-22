@@ -33,3 +33,17 @@ describe('toStartTargetWire', () => {
     });
   });
 });
+
+describe('target wire projection', () => {
+  it('omits the projection for a workspace target', () => {
+    expect(toTargetWire(target)).not.toHaveProperty('projection');
+    expect(toStartTargetWire(target)).not.toHaveProperty('projection');
+  });
+
+  it('names the staged projection on both target wires', () => {
+    const staged: ReviewedTarget = { ...target, projection: 'staged' };
+
+    expect(toTargetWire(staged)).toEqual({ kind: 'current-changes', identity: target.identity, projection: 'staged' });
+    expect(toStartTargetWire(staged)).toMatchObject({ projection: 'staged', base_tree: target.baseTree });
+  });
+});

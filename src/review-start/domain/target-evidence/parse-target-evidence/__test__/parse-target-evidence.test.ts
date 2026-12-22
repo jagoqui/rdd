@@ -46,3 +46,29 @@ describe('parseTargetEvidence', () => {
     expect(parseTargetEvidence(token)).toEqual({ kind: 'invalid' });
   });
 });
+
+describe('parseTargetEvidence projection', () => {
+  it('parses a staged v2 token and round-trips it through the formatter', () => {
+    const evidence = {
+      kind: 'current-changes',
+      projection: 'staged',
+      baseTree: base,
+      candidateTree: candidate,
+      pathsDigest: digest,
+    } as const;
+
+    expect(parseTargetEvidence(`v2:current-changes:staged:${base}:${candidate}:${digest}`)).toEqual({
+      kind: 'parsed',
+      evidence,
+    });
+    expect(parseTargetEvidence(formatTargetEvidence(evidence))).toEqual({ kind: 'parsed', evidence });
+  });
+
+  it.each([
+    ['a v2 token with the workspace projection', `v2:current-changes:workspace:${base}:${candidate}:${digest}`],
+    ['a v2 token without a projection', `v2:current-changes:${base}:${candidate}:${digest}`],
+    ['a v1 token carrying a projection', `v1:current-changes:staged:${base}:${candidate}:${digest}`],
+  ])('rejects %s', (_name, token) => {
+    expect(parseTargetEvidence(token)).toEqual({ kind: 'invalid' });
+  });
+});

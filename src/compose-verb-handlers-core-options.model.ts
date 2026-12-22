@@ -19,5 +19,6 @@ export type CoreVerbHandlers = Pick<
   | 'validate'
   | 'invalidate'
   | 'abandon'
+  | 'inspect-authority'
   | 'schema'
 >;

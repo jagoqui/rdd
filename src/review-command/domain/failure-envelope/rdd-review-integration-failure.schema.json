@@ -38,6 +38,7 @@
         "review.acknowledge-approved",
         "review.invalidate",
         "review.abandon",
+        "review.inspect-authority",
         "review.schema",
         "review.command"
       ]

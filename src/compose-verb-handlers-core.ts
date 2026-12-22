@@ -1,6 +1,7 @@
 import {
   createAbandonHandler,
   createAcknowledgeHandler,
+  createInspectAuthorityHandler,
   createInvalidateHandler,
   createValidateHandler,
 } from '#compose-verb-handlers-core-authority.ts';
@@ -24,5 +25,6 @@ export const createCoreVerbHandlers = (options: CoreVerbHandlersOptions): CoreVe
   validate: createValidateHandler(options),
   invalidate: createInvalidateHandler(options),
   abandon: createAbandonHandler(options),
+  'inspect-authority': createInspectAuthorityHandler(options),
   schema: createSchemaHandler(),
 });

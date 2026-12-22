@@ -5,13 +5,13 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
 import { REVIEWER_ENV, sandbox } from '#__test__/compose-review.harness.ts';
-import { changedRepository, ESCALATION } from '#__test__/e1-cycle.fixture.ts';
-import { bodyOf, fieldOf, review, textValue, tokensOfTransition } from '#__test__/e1-server.fixture.ts';
-import { simulatedGateway } from '#__test__/e2-gateway.fixture.ts';
 import { createReviewServer } from '#compose-server.ts';
 import { startStreamableHttp } from '#http-entry/infrastructure/streamable-http-listener/streamable-http-listener.adapter.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 import { createFakeWriteBackChannel } from '#tunnel/infrastructure/fake-write-back-channel/fake-write-back-channel.adapter.ts';
+import { changedRepository, ESCALATION } from './e1-cycle.fixture.ts';
+import { bodyOf, fieldOf, review, textValue, tokensOfTransition } from './e1-server.fixture.ts';
+import { simulatedGateway } from './e2-gateway.fixture.ts';
 
 afterAll(() => sandbox.cleanup());
 

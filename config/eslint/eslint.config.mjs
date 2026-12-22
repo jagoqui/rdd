@@ -15,6 +15,10 @@ const TYPE_ASSERTION_SELECTORS = [
     message: 'Avoid angle-bracket assertions. Narrow the type or use satisfies.',
   },
 ];
+const SWITCH_SELECTOR = {
+  selector: 'SwitchStatement',
+  message: 'Avoid switch statements. Use a literal object lookup table or a strategy map (ENG-CODE-006).',
+};
 const EXPORTED_TYPE_SELECTORS = [
   {
     selector: 'ExportNamedDeclaration > TSInterfaceDeclaration',
@@ -49,6 +53,7 @@ export default defineConfig([
     '.claude/**',
     '.codegraph/**',
     '.github/**',
+    '.sinergia/**',
   ]),
   {
     files: ['**/*.ts'],
@@ -62,14 +67,15 @@ export default defineConfig([
       'max-lines-per-function': ['error', { max: 80 }],
       'max-depth': ['error', 3],
       'max-nested-callbacks': ['error', 3],
-      'no-restricted-syntax': ['error', ...TYPE_ASSERTION_SELECTORS],
+      'no-plusplus': 'error',
+      'no-restricted-syntax': ['error', ...TYPE_ASSERTION_SELECTORS, SWITCH_SELECTOR],
     },
   },
   {
     files: ['src/**/*.ts'],
     ignores: ['**/*.model.ts', '**/*.port.ts'],
     rules: {
-      'no-restricted-syntax': ['error', ...TYPE_ASSERTION_SELECTORS, ...EXPORTED_TYPE_SELECTORS],
+      'no-restricted-syntax': ['error', ...TYPE_ASSERTION_SELECTORS, SWITCH_SELECTOR, ...EXPORTED_TYPE_SELECTORS],
     },
   },
   {

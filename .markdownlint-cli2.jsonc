@@ -17,6 +17,7 @@
     ".codegraph/**",
     ".github/instructions/**",
     ".github/copilot/**",
+    ".sinergia/**",
     "CHANGELOG.md"
   ]
 }

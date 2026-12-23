@@ -1,6 +1,7 @@
 import { isRecord } from '#review-state/domain/review-state/is-record/is-record.ts';
 import { parseCapture } from '#review-state/domain/review-state/parse-capture/parse-capture.ts';
 import { parseEscalation } from '#review-state/domain/review-state/parse-escalation/parse-escalation.ts';
+import { parseRecovery } from '#review-state/domain/review-state/parse-recovery/parse-recovery.ts';
 import { parseResultReopens } from '#review-state/domain/review-state/parse-result-reopens/parse-result-reopens.ts';
 import { parseReviewState } from '#review-state/domain/review-state/parse-review-state/parse-review-state.ts';
 import { parseReviewerBackend } from '#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts';
@@ -10,6 +11,7 @@ import { createReviewCapture, createReviewState } from '#review-state/domain/rev
 vi.mock('#review-state/domain/review-state/is-record/is-record.ts');
 vi.mock('#review-state/domain/review-state/parse-capture/parse-capture.ts');
 vi.mock('#review-state/domain/review-state/parse-escalation/parse-escalation.ts');
+vi.mock('#review-state/domain/review-state/parse-recovery/parse-recovery.ts');
 vi.mock('#review-state/domain/review-state/parse-result-reopens/parse-result-reopens.ts');
 vi.mock('#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts');
 vi.mock('#review-state/domain/review-state/parse-target/parse-target.ts');
@@ -23,6 +25,15 @@ const audit = {
   quarantineLenses: ['risk' as const],
   removed: [],
   reopenedAt: 'now',
+};
+const provenance = {
+  predecessorLineage: 'a'.repeat(64),
+  predecessorRevision: 'sha256:p',
+  disposition: 'escalated' as const,
+  reason: 'target moved',
+  actor: 'maintainer',
+  authorizationSha256: 'b'.repeat(64),
+  recoveredAt: 'now',
 };
 const reviewer = {
   baseUrl: 'https://api.example.com/v1',
@@ -163,5 +174,27 @@ describe('parseReviewState', () => {
     vi.mocked(parseResultReopens).mockReturnValue(undefined);
 
     expect(parseReviewState(raw({ resultReopens: [] }))).toBeUndefined();
+  });
+});
+
+describe('parseReviewState: recovery provenance', () => {
+  beforeEach(mockParsers);
+
+  it('parses the recovery provenance through its own unit when present', () => {
+    vi.mocked(parseRecovery).mockReturnValue(provenance);
+
+    expect(parseReviewState(raw({ recovery: { x: 1 } }))).toEqual({ ...base, recovery: provenance });
+    expect(parseRecovery).toHaveBeenCalledWith({ x: 1 });
+  });
+
+  it('parses a record that predates recovery without adding it', () => {
+    expect(parseReviewState(raw())).not.toHaveProperty('recovery');
+    expect(parseRecovery).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid recovery provenance', () => {
+    vi.mocked(parseRecovery).mockReturnValue(undefined);
+
+    expect(parseReviewState(raw({ recovery: {} }))).toBeUndefined();
   });
 });

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-repaired/v1.json",
+  "title": "RDD repair response v1",
+  "description": "The answer repair prints: a read-only plan to sign (preflight), or the proof of the quarantined lineage (execute).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "mode"],
+  "properties": {
+    "schema": { "const": "rdd.review-repaired/v1" },
+    "operation": { "const": "review/repair" },
+    "mode": { "enum": ["preflight", "execute"] },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anomaly_class",
+        "lineage_id",
+        "repository",
+        "plan_digest",
+        "authority_inventory_revision",
+        "authorization_template",
+        "retained_verdict"
+      ],
+      "properties": {
+        "anomaly_class": { "const": "rejected_targeted_validator_terminal" },
+        "lineage_id": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "minLength": 1 },
+        "plan_digest": { "$ref": "#/$defs/identity" },
+        "authority_inventory_revision": { "$ref": "#/$defs/identity" },
+        "authorization_template": { "type": "string", "minLength": 1 },
+        "retained_verdict": { "$ref": "#/$defs/verdict" }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "lineage_id",
+        "anomaly_class",
+        "plan_digest",
+        "authority_inventory_revision",
+        "authorization_sha256",
+        "quarantine_path",
+        "retained_verdict",
+        "replayed"
+      ],
+      "properties": {
+        "status": { "const": "committed" },
+        "lineage_id": { "type": "string", "minLength": 1 },
+        "anomaly_class": { "const": "rejected_targeted_validator_terminal" },
+        "plan_digest": { "$ref": "#/$defs/identity" },
+        "authority_inventory_revision": { "$ref": "#/$defs/identity" },
+        "authorization_sha256": { "$ref": "#/$defs/identity" },
+        "quarantine_path": { "type": "string", "minLength": 1 },
+        "retained_verdict": { "$ref": "#/$defs/verdict" },
+        "replayed": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "identity": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order", "subject_hash", "artifact_digest", "result_hash"],
+      "properties": {
+        "order": { "type": "integer", "minimum": 0 },
+        "subject_hash": { "type": "string", "minLength": 1 },
+        "artifact_digest": { "type": "string", "minLength": 1 },
+        "result_hash": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

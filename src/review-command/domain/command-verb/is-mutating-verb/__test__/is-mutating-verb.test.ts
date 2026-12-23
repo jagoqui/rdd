@@ -14,6 +14,7 @@ describe('isMutatingVerb', () => {
     'abandon',
     'reclaim',
     'reopen-results',
+    'repair',
   ] as const)('treats %s as mutating', (verb) => {
     expect(isMutatingVerb(verb, {})).toBe(true);
   });
@@ -24,12 +25,17 @@ describe('isMutatingVerb', () => {
 
   it('classifies every published verb', () => {
     const mutating = VERB_NAMES.filter((verb) => isMutatingVerb(verb, {}));
-    expect(mutating).toHaveLength(11);
+    expect(mutating).toHaveLength(12);
   });
 
   it('treats reopen-results as read-only only when it prepares', () => {
     expect(isMutatingVerb('reopen-results', { prepare: 'true' })).toBe(false);
     expect(isMutatingVerb('reopen-results', {})).toBe(true);
+  });
+
+  it('treats repair as read-only only when it runs the preflight', () => {
+    expect(isMutatingVerb('repair', { preflight: 'true' })).toBe(false);
+    expect(isMutatingVerb('repair', {})).toBe(true);
   });
 
   it.each(['enable', 'disable'])('treats mode %s as mutating', (action) => {

@@ -4,6 +4,7 @@ import { createInspectAuthorityPorts } from '#compose-inspect-authority.ts';
 import { createInvalidatePorts } from '#compose-invalidate.ts';
 import { createReclaimPorts } from '#compose-reclaim.ts';
 import { createReopenResultsPorts } from '#compose-reopen-results.ts';
+import { createRepairPorts } from '#compose-repair.ts';
 import { createValidatePorts } from '#compose-validate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, failed, refused } from '#compose-verb-handlers-core-result.ts';
@@ -14,6 +15,7 @@ import { inspectAuthority } from '#review-inspect-authority/application/inspect-
 import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
 import { reclaimIncompleteStore } from '#review-reclaim/application/reclaim-store/reclaim-store.use-case.ts';
 import { reopenResults } from '#review-reopen-results/application/reopen-results/reopen-results.use-case.ts';
+import { repairAuthority } from '#review-repair/application/repair-authority/repair-authority.use-case.ts';
 import { validateGate } from '#review-validate/application/validate-gate/validate-gate.use-case.ts';
 
 export const createAcknowledgeHandler =
@@ -98,4 +100,22 @@ export const createReopenResultsHandler =
       maintainerAuthorization: flags['maintainer-authorization'],
     });
     return outcome.kind === 'refused' ? refused('review.reopen-results', outcome, lineage) : completed(outcome.wire);
+  };
+
+// Maintenance too: quarantining a rejected-validator lineage is sanctioned apart from the mode switch. `--preflight` is
+// the read-only half that publishes the plan digest, the inventory revision and the text to sign.
+export const createRepairHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { lineage, actor, reason, preflight } = flags;
+    const outcome = await repairAuthority(await createRepairPorts(options), {
+      lineage,
+      actor,
+      reason,
+      preflight,
+      planDigest: flags['plan-digest'],
+      inventoryRevision: flags['inventory-revision'],
+      maintainerAuthorization: flags['maintainer-authorization'],
+    });
+    return outcome.kind === 'refused' ? refused('review.repair', outcome, lineage) : completed(outcome.wire);
   };

@@ -37,5 +37,6 @@ export const guardWorkspace = (handlers: VerbHandlers, connector: WorkspaceConne
     abandon: guard('abandon'),
     reclaim: guard('reclaim'),
     'reopen-results': guard('reopen-results'),
+    repair: guard('repair'),
   };
 };

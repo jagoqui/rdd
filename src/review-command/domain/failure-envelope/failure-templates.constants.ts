@@ -33,11 +33,31 @@ export const REOPEN_REFUSALS = {
   },
 } as const;
 
-export const MAINTENANCE_REFUSALS = { ...RECLAIM_REFUSALS, ...REOPEN_REFUSALS } as const;
+// `repair` re-derives its plan under the lock: a lineage outside the one class it ports, a store it cannot read whole, or
+// a plan that moved since the preflight each stop it before anything is quarantined.
+export const REPAIR_REFUSALS = {
+  lineage_not_repairable: {
+    ...STOPPED,
+    message: 'The lineage is not an escalated review whose targeted validator rejected the correction',
+  },
+  plan_not_derivable: {
+    ...STOPPED,
+    message: 'The authority store cannot be read whole, so no repair plan can be derived',
+  },
+  plan_stale: {
+    ...REJECTED,
+    message: 'The repair plan changed since the preflight; run repair --preflight again',
+  },
+} as const;
+
+export const MAINTENANCE_REFUSALS = { ...RECLAIM_REFUSALS, ...REOPEN_REFUSALS, ...REPAIR_REFUSALS } as const;
 
 export const MAINTENANCE_REASONS = [
   'authority_present',
   'residue_unsupported',
   'state_ineligible',
   'lens_not_admitted',
+  'lineage_not_repairable',
+  'plan_not_derivable',
+  'plan_stale',
 ] as const;

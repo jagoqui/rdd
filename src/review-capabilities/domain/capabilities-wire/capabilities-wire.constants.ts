@@ -8,7 +8,7 @@ export const EXECUTABLE_EVIDENCE = 'self-reported';
 
 export const EXECUTABLE_VERIFICATION = 'compare-with-published-manifest';
 
-export const OPERATIONS = ['review.capabilities', 'review.start', 'review.status', 'review.validate'];
+export const OPERATIONS = ['review.capabilities', 'review.repair', 'review.start', 'review.status', 'review.validate'];
 
 export const GATES = ['post-apply', 'pre-commit', 'pre-push', 'pre-pr', 'release'];
 

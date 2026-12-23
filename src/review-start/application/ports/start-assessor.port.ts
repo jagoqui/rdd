@@ -5,11 +5,13 @@ import type {
   RiskReasonView,
 } from '#review-start/domain/start-result/start-record.model.ts';
 import type { RefusalReasonCode } from '#review-start/domain/start-result/start-result.model.ts';
+import type { UntrackedDeclaration } from '#shared/domain/untracked-declaration/untracked-declaration.model.ts';
 
 export interface StartAssessmentInput {
   readonly baseRef?: string;
   readonly committedOnly?: boolean;
   readonly workspaceOverlay?: boolean;
+  readonly untracked?: UntrackedDeclaration;
   readonly projection?: 'workspace' | 'staged';
   readonly escalateItem?: number | string;
   readonly escalateReason?: string;

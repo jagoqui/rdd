@@ -7,6 +7,7 @@ import {
 } from '#compose-verb-handlers-core-candidate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, contractRefusal, failed, requestInvalid } from '#compose-verb-handlers-core-result.ts';
+import { hasInvalidUntracked } from '#compose-verb-handlers-core-untracked.ts';
 import type { VerbHandler, VerbResult } from '#review-command/application/ports/verb-handlers.port.ts';
 import type { FailureOperation } from '#review-command/domain/failure-envelope/failure-envelope.model.ts';
 import { boundStatus } from '#review-start/application/bound-status/bound-status.use-case.ts';
@@ -39,6 +40,9 @@ export const createStatusHandler =
     if (hasInvalidOverlay(flags)) {
       return requestInvalid('review.status', 'workspace-overlay');
     }
+    if (hasInvalidUntracked(flags)) {
+      return requestInvalid('review.status', 'untracked-scope');
+    }
     const ports = await createReviewPorts(options);
     const { lineage, revision, target: named } = flags;
     if (lineage === undefined) {
@@ -68,6 +72,9 @@ export const createStartHandler =
     }
     if (hasInvalidOverlay(flags)) {
       return requestInvalid('review.start', 'workspace-overlay');
+    }
+    if (hasInvalidUntracked(flags)) {
+      return requestInvalid('review.start', 'untracked-scope');
     }
     const { consent } = flags;
     const answer = CONSENT_ANSWERS.find((known) => known === consent);

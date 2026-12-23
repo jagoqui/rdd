@@ -10,6 +10,7 @@ import {
   transactionsDir,
   write,
 } from '#__test__/compose-review.harness.ts';
+import { inventoryDigest } from '#snapshot/domain/untracked/inventory-digest/inventory-digest.ts';
 
 afterAll(() => sandbox.cleanup());
 
@@ -96,7 +97,13 @@ describe('START over a real repository: frozen reviewer backend', () => {
       }),
     );
 
-    const wire = await start(worktree, { consent: 'granted' });
+    // The settings file is an untracked file of the worktree, so the START has to answer for it.
+    const untracked = {
+      scope: 'exclude',
+      expectedInventory: inventoryDigest(['.platform-agentic/settings.json']),
+      paths: [],
+    } as const;
+    const wire = await start(worktree, { consent: 'granted', untracked });
 
     expect(readRecord(worktree, stringField(wire, 'lineage_id'))).toMatchObject({
       state: {

@@ -25,6 +25,7 @@ const setup = () => {
     invalidate: recording('invalidate'),
     abandon: recording('abandon'),
     'inspect-authority': recording('inspect-authority'),
+    reclaim: recording('reclaim'),
     schema: recording('schema'),
   };
   return { handlers, calls };

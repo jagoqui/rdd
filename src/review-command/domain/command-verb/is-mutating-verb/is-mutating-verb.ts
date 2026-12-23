@@ -11,6 +11,7 @@ const MUTATING_VERBS: ReadonlyArray<VerbName> = [
   'acknowledge-approved',
   'invalidate',
   'abandon',
+  'reclaim',
 ];
 
 // `mode` mutates only when it enables or disables; `status` and an absent action only read.

@@ -175,7 +175,7 @@ El contrato completo (skills, subagentes, reglas del ciclo) viaja por el recurso
 
 | Qué quieres | Cómo |
 |---|---|
-| Desactivar RDD sin quitar nada | Pide al agente `review` con `mode disable` (por clon con `--scope clone`); `mode enable` lo reactiva y `review_mode_status` lo consulta |
+| Desactivar RDD sin quitar nada | Pide al agente `review` con `mode disable --scope clone` (solo este clon) o `mode disable --scope global`; el alcance es obligatorio. `mode enable` con el mismo alcance lo reactiva y `review_mode_status` lo consulta |
 | Suspender el servidor en el cliente | Claude Code: `/mcp`; `agy`: `agy mcp disable rdd`; VS Code: el control de servidores MCP; o `"disabled": true` donde el host lo admita |
 | Quitar RDD | Borra la entrada `rdd` del archivo de configuración del host y la frase de instrucción |
 
@@ -187,7 +187,9 @@ El producto es el servidor MCP. `plugin/claude` es un plugin mínimo para probar
 claude --plugin-dir ./plugin/claude
 ```
 
-El servidor toma el directorio de trabajo del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)), que en Claude Code es el proyecto abierto.
+El servidor toma el directorio de trabajo del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)). Se espera que en Claude Code sea el proyecto abierto, pero **no está verificado**: el plugin no se ha cargado en una sesión real. Si no lo es, registra el servidor con `--workspace`.
+
+El paquete se publica en GitHub Packages mientras el repositorio es privado, así que `npx -y @jagoqui/rdd` (también en la receta de Claude Desktop) solo funciona con el registro del alcance y un token `read:packages` en `NODE_AUTH_TOKEN`; ver el [README](../README.md#run-without-installing). Sin eso, instala el binario `rdd-mcp` y usa `command: "rdd-mcp"`.
 
 ## El backend del revisor y su entorno
 

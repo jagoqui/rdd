@@ -1,6 +1,13 @@
 import { existsSync } from 'node:fs';
 import { basename } from 'node:path';
-import { newRepository, sandbox, stringField, transactionsDir, write } from '#__test__/compose-review.harness.ts';
+import {
+  disableClone,
+  newRepository,
+  sandbox,
+  stringField,
+  transactionsDir,
+  write,
+} from '#__test__/compose-review.harness.ts';
 import { field, runSelecting } from '#__test__/compose-verb-handlers-core.fixture.ts';
 
 afterAll(() => sandbox.cleanup());
@@ -39,6 +46,22 @@ describe('review of a repository chosen by name', () => {
     expect(JSON.stringify(next.body)).toContain(`--repository=${name}`);
     expect(existsSync(transactionsDir(other))).toBe(true);
     expect(existsSync(transactionsDir(workspace))).toBe(false);
+  });
+
+  it('keeps the enable continuation of a disabled repository on that repository', async () => {
+    const workspace = newRepository();
+    const other = newRepository();
+    write(other, 'src/a.ts', 'export const a = 2;\n');
+    await disableClone(other);
+
+    const result = await runSelecting(
+      workspace,
+      [other],
+      ['start', CONTRACT, `--repository=${basename(other)}`, '--consent=granted'],
+    );
+
+    expect(JSON.stringify(result.body)).toContain(`"--repository","${basename(other)}"`);
+    expect(JSON.stringify(result.body)).toContain('rdd_disabled');
   });
 
   it('refuses a name the server did not allow and writes nothing anywhere', async () => {

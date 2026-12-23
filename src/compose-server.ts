@@ -64,7 +64,8 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     env: facts.env,
     homeDir: facts.homeDir,
     worktree: resolve(facts.workspace),
-    ...(facts.allowRoots === undefined ? {} : { allowRoots: facts.allowRoots }),
+    // A gateway session allows no repository, and does not list the local roots either (D1).
+    ...(facts.allowRoots === undefined || remote !== undefined ? {} : { allowRoots: facts.allowRoots }),
     clock,
     telemetry: sink,
     fetch: facts.fetch,
@@ -72,7 +73,7 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     credentials,
   };
   // `--repository <name>` runs a verb against an allowed repository; a gateway session has none to allow (D1).
-  const selection = { worktree: options.worktree, allowRoots: remote === undefined ? (facts.allowRoots ?? []) : [] };
+  const selection = { worktree: options.worktree, allowRoots: options.allowRoots ?? [] };
   const handlers = guardWorkspace(
     withRepositorySelector((worktree) => createVerbHandlers({ ...options, worktree }), selection),
     facts.connector,

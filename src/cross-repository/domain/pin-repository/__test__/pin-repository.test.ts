@@ -62,6 +62,22 @@ describe('pinRepository', () => {
     });
   });
 
+  it('pins a stop continuation given as a bare command array', () => {
+    const body = { stop: { continuation: { kind: 'command', command: ['mode', 'enable', '--scope', 'clone'] } } };
+
+    expect(pinRepository(body, 'service-b', facts)).toEqual({
+      stop: {
+        continuation: { kind: 'command', command: ['mode', 'enable', '--scope', 'clone', '--repository', 'service-b'] },
+      },
+    });
+  });
+
+  it('leaves a bare command array whose verb takes no repository', () => {
+    const body = { continuation: { kind: 'command', command: ['capabilities'] } };
+
+    expect(pinRepository(body, 'service-b', facts)).toEqual(body);
+  });
+
   it('returns a body without transitions unchanged', () => {
     const body = { schema: 'rdd.review-repositories/v1', repositories: [{ name: 'a' }], count: 1, none: null };
 

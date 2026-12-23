@@ -73,6 +73,8 @@ export const COLLECT_DESCRIPTIONS: Readonly<Record<CollectReasonCode, string>> =
   provider_refuter_required: 'A refuter result is required for the severe findings of this revision.',
   correction_plan_required: 'A correction plan is required to resolve the review findings.',
   targeted_validation_required: 'A targeted validation run is required for the correction plan.',
+  intended_untracked_selection_required:
+    'The worktree holds untracked files: choose which of them belong to the candidate, or exclude them all.',
   targeted_validation_inconclusive_recapture_required:
     'The targeted validation produced no verdict and consumed no correction attempt; restore validator access to the frozen candidate and capture it again.',
 };

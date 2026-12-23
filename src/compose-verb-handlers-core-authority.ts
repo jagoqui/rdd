@@ -8,6 +8,8 @@ import { createRepairPorts } from '#compose-repair.ts';
 import { createValidatePorts } from '#compose-validate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, failed, refused } from '#compose-verb-handlers-core-result.ts';
+import { listRepositories } from '#cross-repository/application/list-repositories/list-repositories.use-case.ts';
+import { createNodeRootsFs } from '#cross-repository/infrastructure/node-roots-fs/node-roots-fs.adapter.ts';
 import { abandonLineage } from '#review-abandon/application/abandon-lineage/abandon-lineage.use-case.ts';
 import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge-approved/acknowledge-approved.use-case.ts';
 import type { VerbHandler } from '#review-command/application/ports/verb-handlers.port.ts';
@@ -118,4 +120,12 @@ export const createRepairHandler =
       maintainerAuthorization: flags['maintainer-authorization'],
     });
     return outcome.kind === 'refused' ? refused('review.repair', outcome, lineage) : completed(outcome.wire);
+  };
+
+// Read-only like inspect-authority: it publishes names from the roots fixed at start, so it is not mode-gated.
+export const createListRepositoriesHandler =
+  ({ allowRoots = [] }: CoreVerbHandlersOptions): VerbHandler =>
+  async () => {
+    const outcome = await listRepositories(allowRoots, createNodeRootsFs());
+    return outcome.kind === 'listed' ? completed(outcome.wire) : refused('review.list-repositories', outcome);
   };

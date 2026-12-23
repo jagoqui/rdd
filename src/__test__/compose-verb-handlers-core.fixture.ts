@@ -27,7 +27,12 @@ const notCore: VerbHandler = async () => {
 
 const ajv = new Ajv2020({ strict: true, allErrors: true });
 
-export const optionsFor = (worktree: string, env: Readonly<Record<string, string | undefined>> = REVIEWER_ENV) => ({
+export const optionsFor = (
+  worktree: string,
+  env: Readonly<Record<string, string | undefined>> = REVIEWER_ENV,
+  allowRoots?: ReadonlyArray<string>,
+) => ({
+  ...(allowRoots === undefined ? {} : { allowRoots }),
   fs: createNodeRepositoryFs(),
   writer: createNodeExclusiveFileWriter(),
   env,
@@ -40,8 +45,9 @@ export const optionsFor = (worktree: string, env: Readonly<Record<string, string
 export const verbHandlersFor = (
   worktree: string,
   env: Readonly<Record<string, string | undefined>> = REVIEWER_ENV,
+  allowRoots?: ReadonlyArray<string>,
 ): VerbHandlers => ({
-  ...createCoreVerbHandlers(optionsFor(worktree, env)),
+  ...createCoreVerbHandlers(optionsFor(worktree, env, allowRoots)),
   'capture-result': notCore,
   'capture-refuter': notCore,
   'capture-correction-plan': notCore,
@@ -73,8 +79,9 @@ export const run = async (
   worktree: string,
   command: ReadonlyArray<string>,
   env: Readonly<Record<string, string | undefined>> = REVIEWER_ENV,
+  allowRoots?: ReadonlyArray<string>,
 ): Promise<VerbResult> => {
-  const result = await runReviewCommand(verbHandlersFor(worktree, env), command);
+  const result = await runReviewCommand(verbHandlersFor(worktree, env, allowRoots), command);
   if (typeof field(result.body, 'schema') === 'string') {
     assertSchemaValid(result.body);
   }

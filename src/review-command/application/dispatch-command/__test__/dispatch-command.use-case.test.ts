@@ -25,6 +25,7 @@ const setup = () => {
     invalidate: recording('invalidate'),
     abandon: recording('abandon'),
     'inspect-authority': recording('inspect-authority'),
+    'list-repositories': recording('list-repositories'),
     reclaim: recording('reclaim'),
     'reopen-results': recording('reopen-results'),
     repair: recording('repair'),

@@ -56,6 +56,8 @@ const USE_CASE_REASONS = [
   'recovery_scope_unchanged',
   'predecessor_already_recovered',
   'successor_occupied',
+  'root_unavailable',
+  'repository_name_collision',
   'gate_invalid',
   'contract_unsupported',
   'workspace_unavailable',

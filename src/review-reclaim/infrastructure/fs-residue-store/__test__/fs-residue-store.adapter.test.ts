@@ -51,6 +51,21 @@ describe('createFsResidueStore', () => {
       ]),
     );
   });
+});
+
+describe('createFsResidueStore inspection', () => {
+  it('never follows a symlink or a file standing in for the lineage directory', async () => {
+    const { reviewTransactionsDir, store } = newStore();
+    const outside = mkdtempSync(join(tmpdir(), 'rdd-outside-'));
+    roots.push(outside);
+    writeFileSync(join(outside, 'stray'), 'x');
+    mkdirSync(join(reviewTransactionsDir, 'v2'), { recursive: true });
+    symlinkSync(outside, join(reviewTransactionsDir, 'v2', 'linked'));
+    writeFileSync(join(reviewTransactionsDir, 'v2', 'plain'), 'x');
+
+    await expect(store.inspect('linked')).resolves.toEqual([{ name: 'linked', kind: 'other' }]);
+    await expect(store.inspect('plain')).resolves.toEqual([{ name: 'plain', kind: 'other' }]);
+  });
 
   it('treats an entry that vanishes between listing and stat as other', async () => {
     const { reviewTransactionsDir, fs } = newStore();

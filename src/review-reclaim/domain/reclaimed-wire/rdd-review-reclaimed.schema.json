@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-reclaimed/v1.json",
+  "title": "RDD reclaim response v1",
+  "description": "The terminal answer reclaim prints after a maintainer quarantines an incomplete lineage directory that never held authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "action", "lineage_id", "reason", "actor", "quarantine_path", "residue"],
+  "properties": {
+    "schema": { "const": "rdd.review-reclaimed/v1" },
+    "operation": { "const": "review/reclaim" },
+    "action": { "const": "reclaimed" },
+    "lineage_id": { "type": "string", "minLength": 1 },
+    "reason": { "type": "string", "minLength": 1 },
+    "actor": { "type": "string", "minLength": 1 },
+    "quarantine_path": { "type": "string", "minLength": 1 },
+    "residue": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  }
+}

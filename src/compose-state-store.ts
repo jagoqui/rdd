@@ -6,7 +6,7 @@ import type { StoreLock } from '#review-state/application/ports/store-lock.port.
 import { createFileStoreLock } from '#review-state/infrastructure/file-store-lock/file-store-lock.adapter.ts';
 import { createLocalReviewStateStore } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.adapter.ts';
 
-const createLock = (options: ReviewPortsOptions, lockPath: string): StoreLock =>
+export const createLock = (options: ReviewPortsOptions, lockPath: string): StoreLock =>
   options.remote === undefined ? createFileStoreLock({ lockPath }) : options.remote.lock(lockPath);
 
 export const createStateStore = (options: ReviewPortsOptions, reviewTransactionsDir: string): ReviewStateStore =>

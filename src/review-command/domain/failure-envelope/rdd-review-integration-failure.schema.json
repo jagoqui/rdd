@@ -39,6 +39,7 @@
         "review.invalidate",
         "review.abandon",
         "review.inspect-authority",
+        "review.reclaim",
         "review.schema",
         "review.command"
       ]

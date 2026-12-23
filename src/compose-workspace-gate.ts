@@ -35,5 +35,6 @@ export const guardWorkspace = (handlers: VerbHandlers, connector: WorkspaceConne
     'acknowledge-approved': guard('acknowledge-approved'),
     invalidate: guard('invalidate'),
     abandon: guard('abandon'),
+    reclaim: guard('reclaim'),
   };
 };

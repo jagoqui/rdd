@@ -133,3 +133,29 @@ describe('parseCommand token and verb rejections', () => {
     expect(parseCommand(['--agent=a'])).toEqual({ kind: 'rejected', code: 'verb_unknown', detail: '--agent=a' });
   });
 });
+
+describe('parseCommand repeatable flags', () => {
+  it('joins every occurrence of a repeatable flag with a NUL, in order', () => {
+    expect(parseCommand(['start', '--intended-untracked=a.ts', '--intended-untracked', 'b c.ts'])).toEqual({
+      kind: 'parsed',
+      verb: 'start',
+      flags: { 'intended-untracked': 'a.ts\0b c.ts' },
+    });
+  });
+
+  it('still rejects a repeated flag that is not repeatable', () => {
+    expect(parseCommand(['start', '--base-ref=a', '--base-ref=b'])).toEqual({
+      kind: 'rejected',
+      code: 'flag_duplicate',
+      detail: 'base-ref',
+    });
+  });
+
+  it('refuses the repeatable flag on a verb that does not declare it', () => {
+    expect(parseCommand(['validate', '--intended-untracked=a'])).toEqual({
+      kind: 'rejected',
+      code: 'flag_unknown',
+      detail: 'intended-untracked',
+    });
+  });
+});

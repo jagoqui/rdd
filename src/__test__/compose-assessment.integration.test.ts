@@ -4,6 +4,7 @@ import { writeConsumptionFact } from '#__test__/compose-review.harness.ts';
 import { assessCandidate } from '#assessment/application/assess-candidate/assess-candidate.use-case.ts';
 import { createAssessmentPorts } from '#compose-assessment.ts';
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
+import { inventoryDigest } from '#snapshot/domain/untracked/inventory-digest/inventory-digest.ts';
 import { createGitSandbox } from '#testing/fixtures/git-sandbox/create-git-sandbox.fixture.ts';
 
 const sandbox = createGitSandbox();
@@ -184,5 +185,31 @@ describe('assess with a terminal consumption fact', () => {
     symlinkSync(worktree, link);
 
     await expect(assess(link)).resolves.toMatchObject(consumed);
+  });
+});
+
+describe('assess with untracked files in the worktree', () => {
+  it('refuses an undeclared inventory and assesses once it is declared', async () => {
+    const worktree = newRepository();
+    write(worktree, 'docs/readme.md', '# readme\nmore\n');
+    write(worktree, 'notes.txt', 'scratch\n');
+
+    await expect(assess(worktree)).resolves.toEqual({ outcome: 'refused', reason: 'untracked_inventory_undeclared' });
+    await expect(
+      assess(worktree, {
+        untracked: { scope: 'exclude', expectedInventory: inventoryDigest(['notes.txt']), paths: [] },
+      }),
+    ).resolves.toMatchObject({ outcome: 'assessed', wire: { changed_paths: 1 } });
+  });
+
+  it('counts a selected untracked file among the changed paths', async () => {
+    const worktree = newRepository();
+    write(worktree, 'src/extra.ts', 'export const extra = 1;\n');
+
+    await expect(
+      assess(worktree, {
+        untracked: { scope: 'select', expectedInventory: inventoryDigest(['src/extra.ts']), paths: ['src/extra.ts'] },
+      }),
+    ).resolves.toMatchObject({ outcome: 'assessed', wire: { changed_paths: 1 } });
   });
 });

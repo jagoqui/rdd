@@ -5,6 +5,7 @@ import { rangeRequestOf } from '#compose-verb-handlers-core-candidate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, refused, requestInvalid } from '#compose-verb-handlers-core-result.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
+import { hasInvalidUntracked } from '#compose-verb-handlers-core-untracked.ts';
 import type { ModeCommand } from '#mode/application/mode-command/mode-command.model.ts';
 import { runModeCommand } from '#mode/application/run-mode-command/run-mode-command.use-case.ts';
 import { createLocalModePorts } from '#mode/infrastructure/local-mode-ports/create-local-mode-ports.ts';
@@ -74,7 +75,13 @@ export const createCapabilitiesHandler =
 export const createAssessHandler =
   (options: CoreVerbHandlersOptions): VerbHandler =>
   async ({ flags }) => {
-    const ports = await createAssessmentPorts(options.fs, options.worktree);
+    if (hasInvalidUntracked(flags)) {
+      return requestInvalid('review.assess', 'untracked-scope');
+    }
+    const ports = await createAssessmentPorts(options.fs, options.worktree, {
+      env: options.env,
+      homeDir: options.homeDir,
+    });
     const outcome = await assessCandidate(ports, rangeRequestOf(flags));
     return outcome.outcome === 'assessed' ? completed(outcome.wire) : refused('review.assess', outcome);
   };

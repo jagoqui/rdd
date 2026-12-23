@@ -15,6 +15,7 @@ import { loadIndex } from '#snapshot/application/load-index/load-index.ts';
 import { persistObjects } from '#snapshot/application/persist-objects/persist-objects.ts';
 import type { FreezePorts } from '#snapshot/application/ports/freeze-ports.port.ts';
 import { readCommitTree } from '#snapshot/application/read-commit-tree/read-commit-tree.ts';
+import { hashUntracked } from '#snapshot/application/refresh-entry/hash-untracked/hash-untracked.ts';
 import type { RefreshContext } from '#snapshot/application/refresh-entry/refresh-context.model.ts';
 import { refreshEntryGroup } from '#snapshot/application/refresh-entry/refresh-entry-group/refresh-entry-group.ts';
 import { resolveHeadCommit } from '#snapshot/application/resolve-head-commit/resolve-head-commit.ts';
@@ -57,11 +58,17 @@ export const freezeCurrentChanges = async (ports: FreezePorts, request: FreezeRe
   };
   const staged = request.projection === 'staged';
   // The staged projection freezes the index blobs as they are and never reads the worktree.
-  const candidate = staged
+  const tracked = staged
     ? stagedCandidate(groupByPath(index.entries), context.refusals)
     : (await mapLimit(groupByPath(index.entries), concurrency, (group) => refreshEntryGroup(context, group))).filter(
         isDefined,
       );
+  const untracked = staged
+    ? []
+    : (await mapLimit(request.intendedUntracked ?? [], concurrency, (path) => hashUntracked(context, path))).filter(
+        isDefined,
+      );
+  const candidate = [...tracked, ...untracked];
   const built = buildTree(candidate);
   const diff: TreeDiff = { changed: [], treesToWrite: new Set() };
   await diffTrees({ objects, built: built.trees }, baseTree, built.oid, '', diff);

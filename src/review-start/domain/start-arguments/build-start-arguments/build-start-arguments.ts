@@ -4,6 +4,16 @@ import type { StartArgument, StartArgumentsInput } from '#review-start/domain/st
 const entry = (name: string, value: string | undefined): ReadonlyArray<StartArgument> =>
   value === undefined ? [] : [{ name, value }];
 
+// The declaration travels with the START so the lineage replays with the same answer about the untracked files.
+const untrackedEntries = (declaration: StartArgumentsInput['untracked']): ReadonlyArray<StartArgument> =>
+  declaration === undefined
+    ? []
+    : [
+        { name: 'untracked-scope', value: declaration.scope },
+        { name: 'expected-untracked-inventory', value: declaration.expectedInventory },
+        ...declaration.paths.map((value) => ({ name: 'intended-untracked', value })),
+      ];
+
 export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<StartArgument> => [
   { name: 'contract', value: REVIEW_CONTRACT_ID },
   ...entry('agent', input.agent),
@@ -11,6 +21,7 @@ export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<S
   ...entry('base-ref', input.baseRef),
   ...entry('committed-only', input.committedOnly === true ? 'true' : undefined),
   ...entry('workspace-overlay', input.workspaceOverlay === true ? 'true' : undefined),
+  ...untrackedEntries(input.untracked),
   ...entry('projection', input.projection === 'staged' ? 'staged' : undefined),
   ...entry('focus', input.focus),
   ...entry('lenses', input.lenses === undefined || input.lenses.length === 0 ? undefined : input.lenses.join(',')),

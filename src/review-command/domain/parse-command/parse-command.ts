@@ -13,6 +13,8 @@ import type {
 } from '#review-command/domain/parse-command/parse-command.model.ts';
 
 const FLAG_MARK = '--';
+// A path may hold a newline but never a NUL, so NUL keeps the occurrences of a repeatable flag apart.
+const REPEAT_SEPARATOR = '\0';
 const BOOLEAN_VALUES: ReadonlyArray<string> = ['true', 'false'];
 
 interface FlagEntry {
@@ -49,7 +51,7 @@ const readEntry = (spec: VerbSpec, token: string, following: string | undefined)
       ? { kind: 'flag', name, value, consumed: 1 }
       : rejected('flag_value_invalid', name);
   }
-  if (!spec.value.includes(name)) {
+  if (!(spec.value.includes(name) || spec.repeatable?.includes(name) === true)) {
     return rejected('flag_unknown', name);
   }
   if (inline !== undefined) {
@@ -77,10 +79,11 @@ const parseArguments = (verb: VerbName, tokens: ReadonlyArray<string>): ParsedCo
       if (entry.kind === 'rejected') {
         return entry;
       }
-      if (flags.has(entry.name)) {
+      const earlier = flags.get(entry.name);
+      if (earlier !== undefined && spec.repeatable?.includes(entry.name) !== true) {
         return rejected('flag_duplicate', entry.name);
       }
-      flags.set(entry.name, entry.value);
+      flags.set(entry.name, earlier === undefined ? entry.value : `${earlier}${REPEAT_SEPARATOR}${entry.value}`);
       remaining = remaining.slice(entry.consumed);
     }
     [token, following] = remaining;

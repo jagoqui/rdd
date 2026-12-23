@@ -101,3 +101,22 @@ describe('buildStartArguments projection', () => {
     );
   });
 });
+
+describe('buildStartArguments with an untracked declaration', () => {
+  it('carries the scope, the expected inventory and every intended path', () => {
+    const expectedInventory = 'sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff';
+    expect(
+      buildStartArguments({
+        targetEvidence: evidence,
+        untracked: { scope: 'select', expectedInventory, paths: ['a.ts', 'b c.ts'] },
+      }),
+    ).toEqual([
+      { name: 'contract', value: 'rdd.review-integration/v2' },
+      { name: 'target-evidence', value: evidence },
+      { name: 'untracked-scope', value: 'select' },
+      { name: 'expected-untracked-inventory', value: expectedInventory },
+      { name: 'intended-untracked', value: 'a.ts' },
+      { name: 'intended-untracked', value: 'b c.ts' },
+    ]);
+  });
+});

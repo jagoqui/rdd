@@ -1,4 +1,5 @@
 import type { RangeRequest, SelectionRequest } from '#compose-verb-handlers-core-candidate.model.ts';
+import { untrackedFlagsOf } from '#compose-verb-handlers-core-untracked.ts';
 import type { CommandFlags } from '#review-command/domain/parse-command/parse-command.model.ts';
 
 const PROJECTIONS = ['workspace', 'staged'] as const;
@@ -15,7 +16,9 @@ export const hasInvalidOverlay = (flags: CommandFlags): boolean =>
 export const rangeRequestOf = (flags: CommandFlags): RangeRequest => {
   const { agent, projection: requested } = flags;
   const projection = PROJECTIONS.find((known) => known === requested);
+  const untracked = untrackedFlagsOf(flags);
   return {
+    ...(untracked.kind === 'declared' ? { untracked: untracked.declaration } : {}),
     ...(projection === undefined ? {} : { projection }),
     committedOnly: flags['committed-only'] === 'true',
     ...(flags['workspace-overlay'] === 'true' ? { workspaceOverlay: true } : {}),

@@ -19,20 +19,38 @@ const CANDIDATE = [
   'escalate-item',
   'escalate-reason',
   'locale',
+  'untracked-scope',
+  'expected-untracked-inventory',
+  'intended-untracked-selection',
 ];
+const UNTRACKED_REPEATABLE = ['intended-untracked'];
 
 export const VERB_SPECS = {
   mode: { positional: 'action', value: ['action', 'scope', 'expected-revision'], boolean: [] },
   capabilities: { value: ['contract', 'agent'], boolean: [] },
   assess: {
-    value: ['base-ref', 'escalate-item', 'escalate-reason', 'agent'],
+    value: [
+      'base-ref',
+      'escalate-item',
+      'escalate-reason',
+      'agent',
+      'untracked-scope',
+      'expected-untracked-inventory',
+      'intended-untracked-selection',
+    ],
     boolean: ['committed-only', 'json'],
+    repeatable: UNTRACKED_REPEATABLE,
   },
   status: {
     value: [...CANDIDATE, 'lineage', 'revision', 'target'],
     boolean: ['committed-only', 'workspace-overlay', 'next-transition', 'json'],
+    repeatable: UNTRACKED_REPEATABLE,
   },
-  start: { value: [...CANDIDATE, 'target', 'consent'], boolean: ['committed-only', 'workspace-overlay', 'json'] },
+  start: {
+    value: [...CANDIDATE, 'target', 'consent'],
+    boolean: ['committed-only', 'workspace-overlay', 'json'],
+    repeatable: UNTRACKED_REPEATABLE,
+  },
   'capture-result': { value: LENS_SLOT, boolean: [] },
   'capture-refuter': { value: BINDING, boolean: [] },
   'capture-correction-plan': { value: [...BINDING, 'request-hash', 'correction-lines'], boolean: [] },

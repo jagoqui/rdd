@@ -19,10 +19,14 @@ export const runCli = async (argv: ReadonlyArray<string>, io: CliIo): Promise<nu
       io.stderr(`${CLI_NAME}: ${message}\n\n${HELP_TEXT}`);
       return 1;
     },
-    serve: async ({ workspace: requested, http }) => {
+    serve: async ({ workspace: requested, http, allowRoots }) => {
       try {
         const workspace = requested ?? io.cwd();
-        await (http === undefined ? io.serve(workspace) : io.serve(workspace, http));
+        if (allowRoots !== undefined) {
+          await io.serve(workspace, http, allowRoots);
+        } else {
+          await (http === undefined ? io.serve(workspace) : io.serve(workspace, http));
+        }
         return 0;
       } catch {
         io.stderr(START_FAILURE_TEXT);

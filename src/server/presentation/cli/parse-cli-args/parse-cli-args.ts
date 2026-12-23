@@ -8,6 +8,8 @@ const NEEDS: Record<ValueFlag, string> = {
   '--host': 'an address',
   '--allowed-host': 'a comma separated list of hostnames, without port or path',
 };
+// Unlike the value flags above, this one may repeat: every occurrence names one more root a review may target.
+const ALLOW_ROOT_FLAG = '--allow-root';
 const VERSION_FLAGS: ReadonlyArray<string> = ['--version', '-v'];
 const HELP_FLAGS: ReadonlyArray<string> = ['--help', '-h'];
 const DEFAULT_HTTP_HOST = '127.0.0.1';
@@ -68,7 +70,41 @@ const serve = (values: Partial<Record<ValueFlag, string>>): CliCommand => {
     : { kind: 'serve', workspace, http: { host, port, allowedHosts } };
 };
 
-export const parseCliArgs = (argv: ReadonlyArray<string>): CliCommand => {
+interface AllowRootSplit {
+  readonly roots: Array<string>;
+  // Every other argument, in order, for the value flags to read.
+  readonly rest: Array<string>;
+}
+
+// Pulls every `--allow-root` out first, since it alone may repeat; undefined when one has no directory.
+const splitAllowRoots = (argv: ReadonlyArray<string>): AllowRootSplit | undefined => {
+  const split: AllowRootSplit = { roots: [], rest: [] };
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index] ?? '';
+    const spaced = argument === ALLOW_ROOT_FLAG;
+    if (!(spaced || argument.startsWith(`${ALLOW_ROOT_FLAG}=`))) {
+      split.rest.push(argument);
+      continue;
+    }
+    const root = spaced ? followingValue(argv[index + 1]) : argument.slice(ALLOW_ROOT_FLAG.length + 1);
+    if (root === undefined || root === '') {
+      return undefined;
+    }
+    split.roots.push(root);
+    index += spaced ? 1 : 0;
+  }
+  return split;
+};
+
+const withAllowRoots = (command: CliCommand, allowRoots: ReadonlyArray<string>): CliCommand =>
+  command.kind === 'serve' && allowRoots.length > 0 ? { ...command, allowRoots } : command;
+
+export const parseCliArgs = (all: ReadonlyArray<string>): CliCommand => {
+  const split = splitAllowRoots(all);
+  if (split === undefined) {
+    return error(`option '${ALLOW_ROOT_FLAG}' needs a directory`);
+  }
+  const { roots: allowRoots, rest: argv } = split;
   const values: Partial<Record<ValueFlag, string>> = {};
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index] ?? '';
@@ -92,5 +128,5 @@ export const parseCliArgs = (argv: ReadonlyArray<string>): CliCommand => {
     values[flag] = value;
     index += argument === flag ? 1 : 0;
   }
-  return serve(values);
+  return withAllowRoots(serve(values), allowRoots);
 };

@@ -18,7 +18,7 @@ const REMOTE_CONNECTOR_ENV = 'RDD_REMOTE_CONNECTOR';
 // The wire identity stays `rdd-mcp`, as the binary, whatever the registry name of the package is (`@jagoqui/rdd`).
 const SERVER_NAME = 'rdd-mcp';
 
-const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
+const serve = async (workspace: string, http?: HttpListen, allowRoots?: ReadonlyArray<string>): Promise<void> => {
   // Created once, before the transport opens, and shared by every server the transport builds. A reference that
   // cannot be honored stops the start: falling back to local state would write it where the caller expects a remote one.
   const outcome = await loadRemoteConnection({
@@ -37,6 +37,7 @@ const serve = async (workspace: string, http?: HttpListen): Promise<void> => {
     createReviewServer({
       ...(connection === undefined ? {} : { remote: connection.remote, connector: connection.connector }),
       workspace,
+      ...(allowRoots === undefined ? {} : { allowRoots }),
       env: process.env,
       homeDir: homedir(),
       platform: process.platform,

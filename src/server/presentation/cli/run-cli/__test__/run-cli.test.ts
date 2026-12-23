@@ -55,6 +55,16 @@ describe('runCli', () => {
     expect(io.serve).toHaveBeenCalledWith('/current/dir', { host: '127.0.0.1', port: 7777 });
   });
 
+  it('hands the allowed roots to serve as a third argument, with or without HTTP', async () => {
+    const stdio = createIo();
+    const http = createIo();
+
+    expect(await runCli(['--allow-root', '/work'], stdio)).toBe(0);
+    expect(await runCli(['--port', '7777', '--allow-root', '/work', '--allow-root=/more'], http)).toBe(0);
+    expect(stdio.serve).toHaveBeenCalledWith('/current/dir', undefined, ['/work']);
+    expect(http.serve).toHaveBeenCalledWith('/current/dir', { host: '127.0.0.1', port: 7777 }, ['/work', '/more']);
+  });
+
   it('rejects an unknown option with the usage on stderr', async () => {
     const io = createIo();
 

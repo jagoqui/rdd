@@ -63,6 +63,7 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     env: facts.env,
     homeDir: facts.homeDir,
     worktree: resolve(facts.workspace),
+    ...(facts.allowRoots === undefined ? {} : { allowRoots: facts.allowRoots }),
     clock,
     telemetry: sink,
     fetch: facts.fetch,

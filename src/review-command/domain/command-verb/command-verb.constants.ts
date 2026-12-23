@@ -64,6 +64,7 @@ export const VERB_SPECS = {
     boolean: [],
   },
   'inspect-authority': { value: [], boolean: [] },
+  'list-repositories': { value: [], boolean: [] },
   reclaim: { value: ['lineage', 'reason', 'actor'], boolean: [] },
   'reopen-results': {
     value: ['lineage', 'expected-revision', 'target', 'reason', 'actor', 'maintainer-authorization', 'quarantine-lens'],

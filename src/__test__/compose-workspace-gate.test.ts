@@ -28,6 +28,7 @@ const tableOf = () => {
     invalidate: spy('invalidate'),
     abandon: spy('abandon'),
     'inspect-authority': spy('inspect-authority'),
+    'list-repositories': spy('list-repositories'),
     reclaim: spy('reclaim'),
     'reopen-results': spy('reopen-results'),
     repair: spy('repair'),

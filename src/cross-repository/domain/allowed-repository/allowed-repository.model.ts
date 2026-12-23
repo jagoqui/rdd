@@ -1,3 +1,5 @@
+import type { RepositoriesWire } from '#cross-repository/domain/repositories-wire/repositories-wire.model.ts';
+
 // A repository a review may target, published by name; `root` is its canonical worktree root.
 export interface AllowedRepository {
   readonly name: string;
@@ -16,3 +18,5 @@ export type ListOutcome =
   { readonly kind: 'listed'; readonly repositories: ReadonlyArray<AllowedRepository> } | RootRefusal;
 
 export type ResolveOutcome = { readonly kind: 'resolved'; readonly name: string; readonly root: string } | RootRefusal;
+
+export type ListRepositoriesOutcome = { readonly kind: 'listed'; readonly wire: RepositoriesWire } | RootRefusal;

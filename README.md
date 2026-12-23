@@ -72,6 +72,16 @@ docker run --rm --init -p 127.0.0.1:3000:3000 -e RDD_HTTP_TOKEN -v /path/to/repo
   rdd-mcp --workspace /workspace --host 0.0.0.0 --port 3000 --allowed-host localhost
 ```
 
+## Allow other repositories
+
+`--allow-root <dir>` (repeatable) names a directory whose git repositories a review may target besides the workspace:
+the directory itself when it is a repository, and each repository directly below it. Symbolic links are never
+followed, and a repository is always resolved again before use, so a link swapped in later cannot leave the allowed
+roots. The server publishes the repositories by name, never by path, through the read-only `list-repositories`
+verb (`rdd.review-repositories/v1`). Two repositories that would share a name stop the listing with
+`repository_name_collision`, and a root that does not exist stops it with `root_unavailable`. Without `--allow-root`
+the list is empty.
+
 ## Configure the reviewer
 
 A review needs a reviewer backend: the server calls an LLM API itself to run the review lenses. Without a

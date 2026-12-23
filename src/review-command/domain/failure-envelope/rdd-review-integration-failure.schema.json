@@ -40,6 +40,7 @@
         "review.invalidate",
         "review.abandon",
         "review.inspect-authority",
+        "review.list-repositories",
         "review.reclaim",
         "review.reopen-results",
         "review.schema",

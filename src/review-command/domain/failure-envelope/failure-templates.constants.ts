@@ -71,11 +71,26 @@ export const RECOVER_REFUSALS = {
   },
 } as const;
 
+// `list-repositories` stops on the roots the server was started with, never on the caller's input.
+const ROOT_REFUSALS = {
+  root_unavailable: {
+    ...STOPPED,
+    message: 'An allowed root does not exist or cannot be resolved',
+  },
+  repository_name_collision: {
+    ...STOPPED,
+    message: 'Two repositories under the allowed roots share one published name',
+  },
+} as const;
+
+const ROOT_REASONS = ['root_unavailable', 'repository_name_collision'] as const;
+
 export const MAINTENANCE_REFUSALS = {
   ...RECLAIM_REFUSALS,
   ...REOPEN_REFUSALS,
   ...REPAIR_REFUSALS,
   ...RECOVER_REFUSALS,
+  ...ROOT_REFUSALS,
 } as const;
 
 export const MAINTENANCE_REASONS = [
@@ -90,4 +105,5 @@ export const MAINTENANCE_REASONS = [
   'recovery_scope_unchanged',
   'predecessor_already_recovered',
   'successor_occupied',
+  ...ROOT_REASONS,
 ] as const;

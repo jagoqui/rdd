@@ -19,8 +19,13 @@ export const createFsResidueStore = ({ fs, reviewTransactionsDir }: FsResidueSto
   return {
     inspect: async (lineage) => {
       const source = join(versionDir, lineage);
-      if ((await fs.lstat(source)) === undefined) {
+      const stat = await fs.lstat(source);
+      if (stat === undefined) {
         return undefined;
+      }
+      // A link or file in place of the directory is never followed: it is reported as unsupported residue.
+      if (stat.kind !== 'directory') {
+        return [{ name: lineage, kind: 'other' }];
       }
       const names = await fs.readdir(source);
       return Promise.all(

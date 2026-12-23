@@ -74,6 +74,20 @@ export const VERB_SPECS = {
     value: ['lineage', 'actor', 'reason', 'plan-digest', 'inventory-revision', 'maintainer-authorization'],
     boolean: ['preflight'],
   },
+  recover: {
+    value: [
+      ...CANDIDATE,
+      'predecessor-lineage',
+      'successor-lineage',
+      'disposition',
+      'expected-predecessor-revision',
+      'actor',
+      'reason',
+      'maintainer-authorization',
+    ],
+    boolean: ['preflight', 'committed-only', 'workspace-overlay'],
+    repeatable: UNTRACKED_REPEATABLE,
+  },
   schema: { value: ['name'], boolean: [] },
 } as const satisfies Record<string, VerbSpec>;
 
@@ -81,10 +95,4 @@ export const VERB_NAMES = Object.keys(VERB_SPECS).filter((name): name is keyof t
   Object.hasOwn(VERB_SPECS, name),
 );
 
-export const UNSUPPORTED_VERBS: ReadonlyArray<string> = [
-  'recover',
-  'store-reset',
-  'stop-hook',
-  'opencode-transport',
-  'sync',
-];
+export const UNSUPPORTED_VERBS: ReadonlyArray<string> = ['store-reset', 'stop-hook', 'opencode-transport', 'sync'];

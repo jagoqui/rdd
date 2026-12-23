@@ -22,6 +22,7 @@ const handlersWith = (overrides: Partial<VerbHandlers>): VerbHandlers => ({
   reclaim: ok,
   'reopen-results': ok,
   repair: ok,
+  recover: ok,
   schema: ok,
   ...overrides,
 });

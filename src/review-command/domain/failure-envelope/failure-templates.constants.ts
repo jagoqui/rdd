@@ -50,7 +50,33 @@ export const REPAIR_REFUSALS = {
   },
 } as const;
 
-export const MAINTENANCE_REFUSALS = { ...RECLAIM_REFUSALS, ...REOPEN_REFUSALS, ...REPAIR_REFUSALS } as const;
+// `recover` creates a successor only where the predecessor is a closed, consented lineage that has not been recovered
+// yet and the new target actually moved; each of these stops it before anything is written.
+export const RECOVER_REFUSALS = {
+  lineage_not_recoverable: {
+    ...STOPPED,
+    message: 'The lineage is not a closed review that can be recovered with this disposition',
+  },
+  recovery_scope_unchanged: {
+    ...STOPPED,
+    message: 'The target did not change, so recovering the lineage would repeat its verdict',
+  },
+  predecessor_already_recovered: {
+    ...STOPPED,
+    message: 'The lineage already has a successor; it can be recovered only once',
+  },
+  successor_occupied: {
+    ...STOPPED,
+    message: 'The successor lineage id already holds another review authority',
+  },
+} as const;
+
+export const MAINTENANCE_REFUSALS = {
+  ...RECLAIM_REFUSALS,
+  ...REOPEN_REFUSALS,
+  ...REPAIR_REFUSALS,
+  ...RECOVER_REFUSALS,
+} as const;
 
 export const MAINTENANCE_REASONS = [
   'authority_present',
@@ -60,4 +86,8 @@ export const MAINTENANCE_REASONS = [
   'lineage_not_repairable',
   'plan_not_derivable',
   'plan_stale',
+  'lineage_not_recoverable',
+  'recovery_scope_unchanged',
+  'predecessor_already_recovered',
+  'successor_occupied',
 ] as const;

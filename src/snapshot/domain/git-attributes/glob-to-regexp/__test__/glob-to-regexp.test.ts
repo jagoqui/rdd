@@ -24,6 +24,18 @@ describe('globToRegExp', () => {
     ['end\\', 'end\\', true],
     ['a.b+c(d)', 'a.b+c(d)', true],
     ['a.b', 'aXb', false],
+    ['[[:digit:]]x', '7x', true],
+    ['[[:digit:]]x', 'ax', false],
+    ['[![:digit:]]x', 'ax', true],
+    ['[[:alpha:][:digit:]]', 'Z', true],
+    ['[[:alpha:][:digit:]]', '-', false],
+    ['[]-]', ']', true],
+    ['[]-]', '-', true],
+    ['[]-]', 'a', false],
+    ['[!]a]', 'b', true],
+    ['[!]a]', ']', false],
+    ['[^a]', 'b', true],
+    ['[a-c]x', 'bx', true],
   ])('%j matches %j: %s', (pattern, subject, expected) => {
     expect(globToRegExp(pattern).test(subject)).toBe(expected);
   });

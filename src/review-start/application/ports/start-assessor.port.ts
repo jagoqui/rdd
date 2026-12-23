@@ -5,7 +5,10 @@ import type {
   RiskReasonView,
 } from '#review-start/domain/start-result/start-record.model.ts';
 import type { RefusalReasonCode } from '#review-start/domain/start-result/start-result.model.ts';
-import type { UntrackedDeclaration } from '#shared/domain/untracked-declaration/untracked-declaration.model.ts';
+import type {
+  UntrackedDeclaration,
+  UntrackedInventoryView,
+} from '#shared/domain/untracked-declaration/untracked-declaration.model.ts';
 
 export interface StartAssessmentInput {
   readonly baseRef?: string;
@@ -34,7 +37,7 @@ export interface StartAssessment {
 
 export type StartAssessmentOutcome =
   | { readonly kind: 'assessed'; readonly assessment: StartAssessment }
-  | { readonly kind: 'refused'; readonly reason: RefusalReasonCode };
+  | { readonly kind: 'refused'; readonly reason: RefusalReasonCode; readonly untracked?: UntrackedInventoryView };
 
 export interface StartAssessor {
   readonly assess: (input: StartAssessmentInput) => Promise<StartAssessmentOutcome>;

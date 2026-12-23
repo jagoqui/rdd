@@ -42,8 +42,8 @@ describe('START and STATUS over a worktree with untracked files: ranges and nest
     const expectedInventory = inventoryDigest(['src/extra.ts']);
 
     await expect(preflight(worktree, { baseRef, workspaceOverlay: true })).resolves.toMatchObject({
-      action: 'refused',
-      reason_code: 'untracked_inventory_undeclared',
+      action: 'collect',
+      reason_code: 'intended_untracked_selection_required',
     });
     await expect(
       preflight(worktree, {

@@ -14,10 +14,12 @@ const untrackedEntries = (declaration: StartArgumentsInput['untracked']): Readon
         ...declaration.paths.map((value) => ({ name: 'intended-untracked', value })),
       ];
 
-export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<StartArgument> => [
+const head = (input: Omit<StartArgumentsInput, 'targetEvidence'>): ReadonlyArray<StartArgument> => [
   { name: 'contract', value: REVIEW_CONTRACT_ID },
   ...entry('agent', input.agent),
-  { name: 'target-evidence', value: input.targetEvidence },
+];
+
+const tail = (input: Omit<StartArgumentsInput, 'targetEvidence'>): ReadonlyArray<StartArgument> => [
   ...entry('base-ref', input.baseRef),
   ...entry('committed-only', input.committedOnly === true ? 'true' : undefined),
   ...entry('workspace-overlay', input.workspaceOverlay === true ? 'true' : undefined),
@@ -30,3 +32,15 @@ export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<S
   ...entry('escalate-reason', input.escalateReason),
   ...entry('locale', input.locale),
 ];
+
+export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<StartArgument> => [
+  ...head(input),
+  { name: 'target-evidence', value: input.targetEvidence },
+  ...tail(input),
+];
+
+// The arguments of a STATUS that asks the same question again: the START arguments without the target evidence, which
+// does not exist yet while the untracked files are still unanswered.
+export const buildStatusArguments = (
+  input: Omit<StartArgumentsInput, 'targetEvidence'>,
+): ReadonlyArray<StartArgument> => [...head(input), ...tail(input)];

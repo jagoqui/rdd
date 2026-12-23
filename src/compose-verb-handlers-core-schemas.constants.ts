@@ -48,6 +48,9 @@ import invalidatedSchema from '#review-invalidate/domain/invalidated-wire/rdd-re
 import startSchema from '#review-start/domain/start-result/rdd-review-integration-start-v4.schema.json' with {
   type: 'json',
 };
+import selectionSchema from '#review-start/domain/start-result/rdd-review-intended-untracked-selection.schema.json' with {
+  type: 'json',
+};
 import statusSchema from '#review-start/domain/start-result/rdd-review-status.schema.json' with { type: 'json' };
 import gateResultSchema from '#review-validate/domain/gate-result-wire/rdd-review-gate-result.schema.json' with {
   type: 'json',
@@ -58,6 +61,7 @@ const ROLE_SCHEMA_PREFIX = 'https://rdd.local/schema/review/';
 export const PUBLISHED_SCHEMAS: ReadonlyMap<string, object> = new Map<string, object>([
   ['rdd.review-status/v1', statusSchema],
   ['rdd.review-integration.start/v4', startSchema],
+  ['rdd.review-intended-untracked-selection/v1', selectionSchema],
   ['rdd.review-integration.consent/v3', consentSchema],
   ['rdd.review-assessment/v1', assessmentSchema],
   ['rdd.review-acknowledged/v1', acknowledgedSchema],

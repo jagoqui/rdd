@@ -8,7 +8,10 @@ import type { TreeObjectReader } from '#assessment/application/ports/tree-object
 import { listChangedEntries } from '#assessment/application/read-candidate-changes/list-changed-entries/list-changed-entries.ts';
 import { baseDiffIdentity, overlayIdentity } from '#compose-boundary-history.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
-import type { UntrackedDeclaration } from '#shared/domain/untracked-declaration/untracked-declaration.model.ts';
+import type {
+  UntrackedDeclaration,
+  UntrackedInventoryView,
+} from '#shared/domain/untracked-declaration/untracked-declaration.model.ts';
 import { freezeCurrentChanges } from '#snapshot/application/freeze-current-changes/freeze-current-changes.use-case.ts';
 import { loadIndex } from '#snapshot/application/load-index/load-index.ts';
 import type { FreezePorts } from '#snapshot/application/ports/freeze-ports.port.ts';
@@ -50,7 +53,7 @@ interface CandidateSourceOptions {
 
 type IntendedUntracked =
   | { readonly kind: 'intended'; readonly paths: ReadonlyArray<string> }
-  | { readonly kind: 'refused'; readonly reason: CandidateRefusal };
+  | { readonly kind: 'refused'; readonly reason: CandidateRefusal; readonly untracked?: UntrackedInventoryView };
 
 // What the untracked files of the worktree contribute to a candidate that reads the worktree: nothing when there are
 // none, the declared selection when the caller answered for them, a refusal otherwise.
@@ -71,7 +74,11 @@ const intendedUntracked = async (
     return { kind: 'refused', reason: outcome.reason };
   }
   if (outcome.kind === 'required') {
-    return { kind: 'refused', reason: 'untracked_inventory_undeclared' };
+    return {
+      kind: 'refused',
+      reason: 'untracked_inventory_undeclared',
+      untracked: { inventory: outcome.inventory, digest: outcome.digest },
+    };
   }
   return { kind: 'intended', paths: outcome.kind === 'declared' ? outcome.intended : [] };
 };
@@ -117,7 +124,7 @@ const resolveOverlay = async (
   untracked: IntendedUntracked,
 ): Promise<CandidateResolution> => {
   if (untracked.kind === 'refused') {
-    return { kind: 'refused', reason: untracked.reason };
+    return untracked;
   }
   const baseCommit = await resolveBaseCommit(objects, commonDir, baseRef);
   if (baseCommit === undefined) {
@@ -158,7 +165,7 @@ export const createCandidateSource = (options: CandidateSourceOptions): Candidat
       // The staged projection freezes the index and never reads the worktree, so it has no untracked files to declare.
       const intended = projection === 'staged' ? undefined : await intendedUntracked(options, untracked);
       if (intended?.kind === 'refused') {
-        return { kind: 'refused', reason: intended.reason };
+        return intended;
       }
       const frozen = await freezeCurrentChanges(repository, {
         worktree,

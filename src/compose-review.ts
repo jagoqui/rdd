@@ -42,7 +42,11 @@ const createStartAssessor = (assessment: Awaited<ReturnType<typeof createAssessm
       ...(input.untracked === undefined ? {} : { untracked: input.untracked }),
     });
     if (resolution.kind === 'refused') {
-      return { kind: 'refused', reason: resolution.reason };
+      return {
+        kind: 'refused',
+        reason: resolution.reason,
+        ...(resolution.untracked === undefined ? {} : { untracked: resolution.untracked }),
+      };
     }
     const outcome = await assessCandidate({ ...assessment, candidates: { resolve: async () => resolution } }, input);
     if (outcome.outcome === 'refused') {

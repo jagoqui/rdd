@@ -68,7 +68,11 @@ export const prepareCandidate = async (
 ): Promise<PreparedCandidate> => {
   const outcome = await ports.assessor.assess(assessInput(request));
   if (outcome.kind === 'refused') {
-    return { kind: 'refused', reason: outcome.reason };
+    return {
+      kind: 'refused',
+      reason: outcome.reason,
+      ...(outcome.untracked === undefined ? {} : { untracked: outcome.untracked }),
+    };
   }
   const { assessment } = outcome;
   const evidenceFault =

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-intended-untracked-selection/v1.json",
+  "title": "RDD intended untracked selection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "untracked_scope", "expected_untracked_inventory", "intended_untracked"],
+  "properties": {
+    "schema": {
+      "const": "rdd.review-intended-untracked-selection/v1"
+    },
+    "untracked_scope": {
+      "enum": ["exclude", "select"]
+    },
+    "expected_untracked_inventory": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "intended_untracked": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "untracked_scope": {
+            "const": "exclude"
+          }
+        },
+        "required": ["untracked_scope"]
+      },
+      "then": {
+        "properties": {
+          "intended_untracked": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "untracked_scope": {
+            "const": "select"
+          }
+        },
+        "required": ["untracked_scope"]
+      },
+      "then": {
+        "properties": {
+          "intended_untracked": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

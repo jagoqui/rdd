@@ -24,8 +24,9 @@ describe('START and STATUS over a worktree with untracked files', () => {
       reason_code: 'untracked_inventory_undeclared',
     });
     await expect(preflight(worktree, {})).resolves.toMatchObject({
-      action: 'refused',
-      reason_code: 'untracked_inventory_undeclared',
+      action: 'collect',
+      reason_code: 'intended_untracked_selection_required',
+      inputs: [{ role: 'untracked_selection', eligible_paths: ['notes.txt'] }],
     });
   });
 

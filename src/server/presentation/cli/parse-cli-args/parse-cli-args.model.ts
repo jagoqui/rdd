@@ -9,5 +9,11 @@ export type CliCommand =
   | { readonly kind: 'version' }
   | { readonly kind: 'help' }
   // `http` is absent for the default stdio transport.
-  | { readonly kind: 'serve'; readonly workspace: string | undefined; readonly http?: HttpListen }
+  | {
+      readonly kind: 'serve';
+      readonly workspace: string | undefined;
+      readonly http?: HttpListen;
+      // Roots a review may target besides the workspace (`--allow-root`, repeatable); absent when none was given.
+      readonly allowRoots?: ReadonlyArray<string>;
+    }
   | { readonly kind: 'error'; readonly message: string };

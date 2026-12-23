@@ -4,11 +4,17 @@ import { matchBy } from '#shared/domain/match-kind/match-kind.ts';
 const assessFlags = ({
   base_ref: baseRef,
   committed_only: committedOnly,
+  untracked_scope: scope,
+  expected_untracked_inventory: inventory,
+  intended_untracked: intended,
   escalate_item: item,
   escalate_reason: reason,
 }: AssessToolInput): ReadonlyArray<string> => [
   ...(baseRef === undefined ? [] : [`--base-ref=${baseRef}`]),
   ...(committedOnly === true ? ['--committed-only'] : []),
+  ...(scope === undefined ? [] : [`--untracked-scope=${scope}`]),
+  ...(inventory === undefined ? [] : [`--expected-untracked-inventory=${inventory}`]),
+  ...(intended ?? []).map((path) => `--intended-untracked=${path}`),
   ...(item === undefined ? [] : [`--escalate-item=${item}`]),
   ...(reason === undefined ? [] : [`--escalate-reason=${reason}`]),
 ];

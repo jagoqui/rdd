@@ -15,6 +15,12 @@ export const CAPABILITIES_INPUT = z.strictObject({
 export const ASSESS_INPUT = z.strictObject({
   base_ref: z.string().optional().describe('Review the commits after this ref'),
   committed_only: z.boolean().optional().describe('Assess only committed changes'),
+  untracked_scope: z
+    .enum(['exclude', 'select'])
+    .optional()
+    .describe('What to do with the untracked files of the worktree'),
+  expected_untracked_inventory: z.string().optional().describe('Digest of the untracked inventory the caller saw'),
+  intended_untracked: z.array(z.string()).optional().describe('Untracked paths to include when the scope is select'),
   escalate_item: z.number().optional().describe('High-risk rubric item 1-6, paired with escalate_reason'),
   escalate_reason: z.string().optional().describe('One line naming why the item applies'),
 });

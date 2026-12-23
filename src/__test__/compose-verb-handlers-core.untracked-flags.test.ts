@@ -88,6 +88,7 @@ describe('untrackedFlagsOf refusals', () => {
     [
       'select on a committed range',
       {
+        'base-ref': 'main',
         'committed-only': 'true',
         'untracked-scope': 'select',
         'expected-untracked-inventory': digest,
@@ -105,6 +106,19 @@ describe('untrackedFlagsOf refusals', () => {
     ],
   ])('is invalid for %s', (_name, flags) => {
     expect(hasInvalidUntracked(flags)).toBe(true);
+  });
+});
+
+describe('untrackedFlagsOf acceptances', () => {
+  it('accepts select with committed-only alone, which freezes the workspace and reads it', () => {
+    expect(
+      hasInvalidUntracked({
+        'committed-only': 'true',
+        'untracked-scope': 'select',
+        'expected-untracked-inventory': digest,
+        'intended-untracked': 'a',
+      }),
+    ).toBe(false);
   });
 
   it('accepts select over a base ref with the overlay and exclude over a committed range', () => {

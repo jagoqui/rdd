@@ -49,3 +49,69 @@ describe('discoverUntracked pruning', () => {
     expect(fs.readdir).not.toHaveBeenCalledWith(join('/w', 'node_modules'));
   });
 });
+
+const denied = (code: string): Error => Object.assign(new Error(code), { code });
+
+describe('discoverUntracked over unreadable entries', () => {
+  const base = () =>
+    createRepositoryFsMock({
+      directories: { '/w': ['locked', 'a.txt'], '/w/locked': [] },
+      stats: {
+        [join('/w', 'locked')]: createFileStat({ kind: 'directory' }),
+        [join('/w', 'a.txt')]: file,
+      },
+    });
+
+  it('skips a directory it cannot list, as git does with a warning', async () => {
+    const fs = base();
+    const readdir = fs.readdir.bind(fs);
+    const answers = {
+      ...fs,
+      readdir: async (path: string) =>
+        path === join('/w', 'locked') ? Promise.reject(denied('EACCES')) : readdir(path),
+    };
+
+    await expect(
+      discoverUntracked({ fs: answers, worktree: '/w', commonDir: '/w/.git', trackedPaths: new Set() }),
+    ).resolves.toEqual(['a.txt']);
+  });
+
+  it('treats a .gitignore it cannot read as absent', async () => {
+    const fs = base();
+    const readFileIfExists = fs.readFileIfExists.bind(fs);
+    const answers = {
+      ...fs,
+      readFileIfExists: async (path: string) =>
+        path === join('/w', '.gitignore') ? Promise.reject(denied('EISDIR')) : readFileIfExists(path),
+    };
+
+    await expect(
+      discoverUntracked({ fs: answers, worktree: '/w', commonDir: '/w/.git', trackedPaths: new Set() }),
+    ).resolves.toEqual(['a.txt']);
+  });
+
+  it('does not swallow an error that is not an access problem', async () => {
+    const fs = base();
+    const answers = { ...fs, readdir: async () => Promise.reject(denied('EIO')) };
+
+    await expect(
+      discoverUntracked({ fs: answers, worktree: '/w', commonDir: '/w/.git', trackedPaths: new Set() }),
+    ).rejects.toThrow('EIO');
+  });
+});
+
+describe('discoverUntracked canonical paths', () => {
+  it.each([
+    ['a backslash', 'back\\slash.txt'],
+    ['a name that is not valid UTF-8', 'bad�.txt'],
+  ])('refuses a file whose name holds %s', async (_name, name) => {
+    const fs = createRepositoryFsMock({
+      directories: { '/w': [name] },
+      stats: { [join('/w', name)]: file },
+    });
+
+    await expect(
+      discoverUntracked({ fs, worktree: '/w', commonDir: '/w/.git', trackedPaths: new Set() }),
+    ).rejects.toMatchObject({ reason: 'path_not_canonical' });
+  });
+});

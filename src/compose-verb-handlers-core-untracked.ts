@@ -64,7 +64,7 @@ export const untrackedFlagsOf = (flags: CommandFlags): UntrackedFlags => {
   }
   const parsed = selection === undefined ? fromManualFlags(flags) : fromSelection(selection);
   const rangeOnly =
-    flags['committed-only'] === 'true' || (flags['base-ref'] !== undefined && flags['workspace-overlay'] !== 'true');
+    flags['base-ref'] !== undefined && (flags['committed-only'] === 'true' || flags['workspace-overlay'] !== 'true');
   return parsed.kind === 'declared' && rangeOnly && parsed.declaration.scope === 'select' ? INVALID : parsed;
 };
 

@@ -8,6 +8,8 @@ const isCanonical = (path: string): boolean =>
   path !== '' &&
   !path.includes('\0') &&
   !path.includes('\\') &&
+  // Node decodes a name that is not valid UTF-8 to U+FFFD, so the real file could not be opened by that name.
+  !path.includes('\uFFFD') &&
   !path.split('/').some((segment) => FORBIDDEN_SEGMENTS.has(segment));
 
 const refuse = (path: string): UntrackedScopeRefusalError =>

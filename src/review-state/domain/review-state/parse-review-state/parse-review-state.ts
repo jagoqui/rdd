@@ -3,6 +3,7 @@ import { isRecord } from '#review-state/domain/review-state/is-record/is-record.
 import { oneOf } from '#review-state/domain/review-state/one-of/one-of.ts';
 import { parseCapture } from '#review-state/domain/review-state/parse-capture/parse-capture.ts';
 import { parseEscalation } from '#review-state/domain/review-state/parse-escalation/parse-escalation.ts';
+import { parseResultReopens } from '#review-state/domain/review-state/parse-result-reopens/parse-result-reopens.ts';
 import { parseReviewerBackend } from '#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts';
 import { parseTarget } from '#review-state/domain/review-state/parse-target/parse-target.ts';
 import {
@@ -17,7 +18,14 @@ import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
 
 type Optional = Pick<
   ReviewState,
-  'lensesReason' | 'agent' | 'acknowledgementToken' | 'invalidationReason' | 'escalation' | 'reviewer' | 'capture'
+  | 'lensesReason'
+  | 'agent'
+  | 'acknowledgementToken'
+  | 'invalidationReason'
+  | 'escalation'
+  | 'reviewer'
+  | 'capture'
+  | 'resultReopens'
 >;
 
 const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === 'string';
@@ -32,6 +40,8 @@ const parseLenses = (value: unknown): ReadonlyArray<ReviewLens> | undefined => {
 
 const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
   const { lensesReason, agent, acknowledgementToken, invalidationReason, escalation, reviewer, capture } = raw;
+  const { resultReopens } = raw;
+  const parsedReopens = resultReopens === undefined ? undefined : parseResultReopens(resultReopens);
   const parsedEscalation = escalation === undefined ? undefined : parseEscalation(escalation);
   const parsedReviewer = reviewer === undefined ? undefined : parseReviewerBackend(reviewer);
   const parsedCapture = capture === undefined ? undefined : parseCapture(capture);
@@ -39,7 +49,8 @@ const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
     [lensesReason, agent, acknowledgementToken, invalidationReason].every(isOptionalText) &&
     (escalation === undefined || parsedEscalation !== undefined) &&
     (reviewer === undefined || parsedReviewer !== undefined) &&
-    (capture === undefined || parsedCapture !== undefined);
+    (capture === undefined || parsedCapture !== undefined) &&
+    (resultReopens === undefined || parsedReopens !== undefined);
   if (!isValid) {
     return undefined;
   }
@@ -48,6 +59,7 @@ const parseOptional = (raw: Record<string, unknown>): Optional | undefined => {
     ...(parsedEscalation === undefined ? {} : { escalation: parsedEscalation }),
     ...(parsedReviewer === undefined ? {} : { reviewer: parsedReviewer }),
     ...(parsedCapture === undefined ? {} : { capture: parsedCapture }),
+    ...(parsedReopens === undefined ? {} : { resultReopens: parsedReopens }),
     ...(typeof agent === 'string' ? { agent } : {}),
     ...(typeof acknowledgementToken === 'string' ? { acknowledgementToken } : {}),
     ...(typeof invalidationReason === 'string' ? { invalidationReason } : {}),

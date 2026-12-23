@@ -9,6 +9,7 @@ const bindingKey = (state: ReviewState): string => {
     createdAt: _createdAt,
     reviewer: _reviewer,
     capture: _capture,
+    resultReopens: _resultReopens,
     consentChannel: _consentChannel,
     ...binding
   } = state;

@@ -4,7 +4,8 @@ import type {
   FailureEntry,
 } from '#review-command/domain/failure-envelope/failure-envelope.model.ts';
 import {
-  RECLAIM_REFUSALS,
+  MAINTENANCE_REASONS,
+  MAINTENANCE_REFUSALS,
   REJECTED,
   STOPPED,
 } from '#review-command/domain/failure-envelope/failure-templates.constants.ts';
@@ -135,7 +136,7 @@ export const FAILURE_CATALOG = {
   token_mismatch: { ...REJECTED, message: 'The acknowledgement token does not match' },
   not_pristine: { ...STOPPED, message: 'The review already captured results and cannot be invalidated' },
   authorization_mismatch: { ...REJECTED, message: 'The maintainer authorization does not match this lineage' },
-  ...RECLAIM_REFUSALS,
+  ...MAINTENANCE_REFUSALS,
   managed_assets_outdated: {
     ...STOPPED,
     message: 'The contract digest is not the one this server publishes',
@@ -207,6 +208,5 @@ export const REFUSAL_REASONS = [
   'token_mismatch',
   'not_pristine',
   'authorization_mismatch',
-  'authority_present',
-  'residue_unsupported',
+  ...MAINTENANCE_REASONS,
 ] as const satisfies ReadonlyArray<FailureCode>;

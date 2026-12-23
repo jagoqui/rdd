@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-result-reopened/v1.json",
+  "title": "RDD reopen-results response v1",
+  "description": "The answer reopen-results prints: a preview carrying the authorization text to sign, or the record of the reopened lineage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "prepared"],
+  "properties": {
+    "schema": { "const": "rdd.review-result-reopened/v1" },
+    "operation": { "const": "review/reopen-results" },
+    "prepared": { "type": "boolean" },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_maintainer_authorization", "removed"],
+      "properties": {
+        "required_maintainer_authorization": { "type": "string", "minLength": 1 },
+        "removed": { "type": "array", "items": { "$ref": "#/$defs/removed" } }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lineage_id", "previous_revision", "revision", "state", "removed", "replayed"],
+      "properties": {
+        "lineage_id": { "type": "string", "minLength": 1 },
+        "previous_revision": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "state": { "const": "reviewing" },
+        "removed": { "type": "array", "items": { "$ref": "#/$defs/removed" } },
+        "replayed": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "removed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "selected_order", "subject_hash", "artifact_digest", "result_hash"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "lens": { "type": "string", "minLength": 1 },
+        "selected_order": { "type": "integer", "minimum": 0 },
+        "subject_hash": { "type": "string", "minLength": 1 },
+        "artifact_digest": { "type": "string", "minLength": 1 },
+        "result_hash": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

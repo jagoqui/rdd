@@ -46,6 +46,19 @@ describe('sameBinding', () => {
     expect(sameBinding(progressed, createReviewState())).toBe(true);
   });
 
+  it('ignores the reopen audit, so a reopened lineage can be replaced', () => {
+    const audit = {
+      reason: 'wrong input',
+      actor: 'maintainer',
+      previousRevision: 'sha256:p',
+      quarantineLenses: ['risk' as const],
+      removed: [],
+      reopenedAt: 'now',
+    };
+
+    expect(sameBinding(createReviewState({ resultReopens: [audit] }), createReviewState())).toBe(true);
+  });
+
   it('strips the lifecycle fields before canonicalising', () => {
     sameBinding(createReviewState({ status: 'approved', acknowledgementToken: 'tok' }), createReviewState());
 
@@ -54,6 +67,7 @@ describe('sameBinding', () => {
       expect(argument).not.toHaveProperty('acknowledgementToken');
       expect(argument).not.toHaveProperty('createdAt');
       expect(argument).not.toHaveProperty('capture');
+      expect(argument).not.toHaveProperty('resultReopens');
     }
   });
 

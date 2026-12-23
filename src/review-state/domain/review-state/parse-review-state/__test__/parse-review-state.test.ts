@@ -1,6 +1,7 @@
 import { isRecord } from '#review-state/domain/review-state/is-record/is-record.ts';
 import { parseCapture } from '#review-state/domain/review-state/parse-capture/parse-capture.ts';
 import { parseEscalation } from '#review-state/domain/review-state/parse-escalation/parse-escalation.ts';
+import { parseResultReopens } from '#review-state/domain/review-state/parse-result-reopens/parse-result-reopens.ts';
 import { parseReviewState } from '#review-state/domain/review-state/parse-review-state/parse-review-state.ts';
 import { parseReviewerBackend } from '#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts';
 import { parseTarget } from '#review-state/domain/review-state/parse-target/parse-target.ts';
@@ -9,11 +10,20 @@ import { createReviewCapture, createReviewState } from '#review-state/domain/rev
 vi.mock('#review-state/domain/review-state/is-record/is-record.ts');
 vi.mock('#review-state/domain/review-state/parse-capture/parse-capture.ts');
 vi.mock('#review-state/domain/review-state/parse-escalation/parse-escalation.ts');
+vi.mock('#review-state/domain/review-state/parse-result-reopens/parse-result-reopens.ts');
 vi.mock('#review-state/domain/review-state/parse-reviewer-backend/parse-reviewer-backend.ts');
 vi.mock('#review-state/domain/review-state/parse-target/parse-target.ts');
 
 const base = createReviewState();
 const escalation = { item: 1, id: 'sink', reason: 'why' };
+const audit = {
+  reason: 'wrong input',
+  actor: 'maintainer',
+  previousRevision: 'sha256:p',
+  quarantineLenses: ['risk' as const],
+  removed: [],
+  reopenedAt: 'now',
+};
 const reviewer = {
   baseUrl: 'https://api.example.com/v1',
   temperature: 0,
@@ -31,6 +41,7 @@ const mockParsers = (): void => {
   vi.mocked(parseEscalation).mockReturnValue(escalation);
   vi.mocked(parseReviewerBackend).mockReturnValue(reviewer);
   vi.mocked(parseCapture).mockReturnValue(createReviewCapture({ phaseEpoch: 1 }));
+  vi.mocked(parseResultReopens).mockReturnValue([audit]);
 };
 
 describe('parseReviewState: optional fields', () => {
@@ -137,4 +148,20 @@ describe('parseReviewState', () => {
       expect(parseReviewState(raw({ status }))).toEqual({ ...base, status });
     },
   );
+
+  it('parses the reopen audit through its own unit when present', () => {
+    expect(parseReviewState(raw({ resultReopens: [{ x: 1 }] }))).toEqual({ ...base, resultReopens: [audit] });
+    expect(parseResultReopens).toHaveBeenCalledWith([{ x: 1 }]);
+  });
+
+  it('parses a record that predates the reopen audit without adding it', () => {
+    expect(parseReviewState(raw())).not.toHaveProperty('resultReopens');
+    expect(parseResultReopens).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid reopen audit', () => {
+    vi.mocked(parseResultReopens).mockReturnValue(undefined);
+
+    expect(parseReviewState(raw({ resultReopens: [] }))).toBeUndefined();
+  });
 });

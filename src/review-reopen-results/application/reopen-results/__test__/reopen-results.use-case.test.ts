@@ -154,11 +154,21 @@ describe('reopenResults replay', () => {
       expect(replaced).toEqual([]);
     });
 
+    it('reports the live status, not the one the reopen produced', async () => {
+      const { ports } = harness({ revision: NEXT, state: { ...applied, status: 'approved' } });
+
+      const outcome = await reopenResults(ports, { ...raw, maintainerAuthorization: signed });
+
+      expect(outcome).toMatchObject({ kind: 'reopened', wire: { record: { state: 'approved', replayed: true } } });
+    });
+
     it.each([
       ['another reason', { reason: 'other' }],
       ['another actor', { actor: 'someone-else' }],
       ['other lenses', { quarantineLens: 'risk\0reliability' }],
       ['a preview', { prepare: 'true', maintainerAuthorization: undefined }],
+      ['a forged authorization', { maintainerAuthorization: 'forged' }],
+      ['another target', { target: `sha256:${'9'.repeat(64)}` }],
     ])('is stale for %s', async (_name, override) => {
       const { ports } = harness({ revision: NEXT, state: applied });
 

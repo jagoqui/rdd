@@ -32,7 +32,12 @@ export const toPreparedWire = (authorization: string, removed: ReadonlyArray<Reo
 });
 
 export const toReopenedWire = (
-  record: { readonly lineage: string; readonly previousRevision: string; readonly revision: string },
+  record: {
+    readonly lineage: string;
+    readonly previousRevision: string;
+    readonly revision: string;
+    readonly status: string;
+  },
   removed: ReadonlyArray<ReopenedRole>,
   replayed: boolean,
 ): ReopenedWire => ({
@@ -43,7 +48,7 @@ export const toReopenedWire = (
     lineage_id: record.lineage,
     previous_revision: record.previousRevision,
     revision: record.revision,
-    state: 'reviewing',
+    state: record.status,
     removed: removed.map(toRoleWire),
     replayed,
   },

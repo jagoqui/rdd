@@ -19,7 +19,7 @@ export interface ReopenedWire {
     readonly lineage_id: string;
     readonly previous_revision: string;
     readonly revision: string;
-    readonly state: 'reviewing';
+    readonly state: string;
     readonly removed: ReadonlyArray<ReopenedRoleWire>;
     readonly replayed: boolean;
   };

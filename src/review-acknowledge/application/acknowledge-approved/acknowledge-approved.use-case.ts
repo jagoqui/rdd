@@ -7,6 +7,8 @@ import type { ApprovedAuthorityState } from '#review-acknowledge/domain/approved
 import { judgeAcknowledgement } from '#review-acknowledge/domain/judge-acknowledgement/judge-acknowledgement.ts';
 import { matchKind } from '#shared/domain/match-kind/match-kind.ts';
 
+const OVERLAY_KIND = 'base-workspace-overlay';
+
 // The corrected candidate carries its own identity (PRD A4): the frozen fix-diff, and the current-changes identity
 // that STATUS and ASSESS compute for the corrected worktree. All of them must read as consumed once the lineage is gone.
 const consumedIdentities = async (
@@ -17,7 +19,13 @@ const consumedIdentities = async (
   const current =
     snapshot === undefined
       ? undefined
-      : await corrected.currentIdentity({ worktree, baseTree: target.candidateTree, snapshot });
+      : await corrected.currentIdentity({
+          worktree,
+          baseTree: target.candidateTree,
+          snapshot,
+          ...(target.projection === undefined ? {} : { projection: target.projection }),
+          ...(target.kind === OVERLAY_KIND && target.baseTree !== undefined ? { overlayBase: target.baseTree } : {}),
+        });
   return [...new Set([target.identity, snapshot, current])].filter((identity) => identity !== undefined);
 };
 

@@ -2,6 +2,7 @@ import { createReviewPorts } from '#compose-review.ts';
 import {
   hasInvalidOverlay,
   hasInvalidProjection,
+  hasStagedBaseRange,
   rangeRequestOf,
   selectionRequestOf,
 } from '#compose-verb-handlers-core-candidate.ts';
@@ -40,6 +41,9 @@ export const createStatusHandler =
     if (hasInvalidOverlay(flags)) {
       return requestInvalid('review.status', 'workspace-overlay');
     }
+    if (hasStagedBaseRange(flags)) {
+      return requestInvalid('review.status', 'projection');
+    }
     if (hasInvalidUntracked(flags)) {
       return requestInvalid('review.status', 'untracked-scope');
     }
@@ -72,6 +76,9 @@ export const createStartHandler =
     }
     if (hasInvalidOverlay(flags)) {
       return requestInvalid('review.start', 'workspace-overlay');
+    }
+    if (hasStagedBaseRange(flags)) {
+      return requestInvalid('review.start', 'projection');
     }
     if (hasInvalidUntracked(flags)) {
       return requestInvalid('review.start', 'untracked-scope');

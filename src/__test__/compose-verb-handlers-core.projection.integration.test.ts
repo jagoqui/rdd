@@ -111,3 +111,35 @@ describe('the projection flag over a real repository', () => {
     expect(JSON.stringify(readRecord(worktree, stringField(started, 'lineage_id')))).not.toContain('projection');
   });
 });
+
+describe('the staged projection with a base ref', () => {
+  it.each([
+    ['a base ref', ['--base-ref=HEAD']],
+    ['a committed range', ['--base-ref=HEAD', '--committed-only']],
+  ])(
+    'refuses the staged projection with %s as a malformed request, never a silent workspace range',
+    async (_name, flags) => {
+      const worktree = newRepository();
+      stageOneEdit(worktree);
+
+      await expect(run(worktree, ['status', '--projection=staged', ...flags])).resolves.toMatchObject({
+        isError: true,
+        body: { operation: 'review.status', code: 'request_invalid', message: expect.stringContaining('[projection]') },
+      });
+      await expect(
+        run(worktree, ['start', '--projection=staged', ...flags, '--consent=granted']),
+      ).resolves.toMatchObject({
+        isError: true,
+        body: { operation: 'review.start', code: 'request_invalid', message: expect.stringContaining('[projection]') },
+      });
+    },
+  );
+
+  it('does not call a base ref on the workspace projection malformed', async () => {
+    const worktree = newRepository();
+
+    const result = await run(worktree, ['status', '--projection=workspace', '--base-ref=HEAD', '--committed-only']);
+
+    expect(result.body).not.toMatchObject({ code: 'request_invalid' });
+  });
+});

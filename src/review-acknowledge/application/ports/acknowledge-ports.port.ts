@@ -27,6 +27,10 @@ export interface CorrectedCandidateReader {
     readonly worktree: string;
     readonly baseTree: string;
     readonly snapshot: string;
+    // Only a staged lineage is read from the index; the others read the worktree.
+    readonly projection?: 'staged';
+    // Present only for an overlay lineage: the base tree its identity is minted over.
+    readonly overlayBase?: string;
   }) => Promise<string | undefined>;
 }
 

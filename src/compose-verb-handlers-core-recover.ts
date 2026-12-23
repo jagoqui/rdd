@@ -1,5 +1,10 @@
 import { createRecoverPorts } from '#compose-recover.ts';
-import { hasInvalidOverlay, hasInvalidProjection, rangeRequestOf } from '#compose-verb-handlers-core-candidate.ts';
+import {
+  hasInvalidOverlay,
+  hasInvalidProjection,
+  hasStagedBaseRange,
+  rangeRequestOf,
+} from '#compose-verb-handlers-core-candidate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, contractRefusal, refused, requestInvalid } from '#compose-verb-handlers-core-result.ts';
 import { hasInvalidUntracked } from '#compose-verb-handlers-core-untracked.ts';
@@ -20,6 +25,9 @@ export const createRecoverHandler =
     }
     if (hasInvalidOverlay(flags)) {
       return requestInvalid('review.recover', 'workspace-overlay');
+    }
+    if (hasStagedBaseRange(flags)) {
+      return requestInvalid('review.recover', 'projection');
     }
     if (hasInvalidUntracked(flags)) {
       return requestInvalid('review.recover', 'untracked-scope');

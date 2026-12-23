@@ -27,7 +27,7 @@
         "lineage_id": { "type": "string", "minLength": 1 },
         "previous_revision": { "type": "string", "minLength": 1 },
         "revision": { "type": "string", "minLength": 1 },
-        "state": { "const": "reviewing" },
+        "state": { "type": "string", "minLength": 1 },
         "removed": { "type": "array", "items": { "$ref": "#/$defs/removed" } },
         "replayed": { "type": "boolean" }
       }

@@ -23,7 +23,13 @@ describe('reopened wire', () => {
   });
 
   it('answers an apply with the revisions it moved between and whether it replayed', () => {
-    expect(toReopenedWire({ lineage: 'review-one', previousRevision: 'p', revision: 'n' }, removed, true)).toEqual({
+    expect(
+      toReopenedWire(
+        { lineage: 'review-one', previousRevision: 'p', revision: 'n', status: 'reviewing' },
+        removed,
+        true,
+      ),
+    ).toEqual({
       schema: 'rdd.review-result-reopened/v1',
       operation: 'review/reopen-results',
       prepared: false,

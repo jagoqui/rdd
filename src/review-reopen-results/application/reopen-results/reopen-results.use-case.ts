@@ -22,7 +22,8 @@ import {
 const sameLenses = (left: ReadonlyArray<string>, right: ReadonlyArray<string>): boolean =>
   left.length === right.length && left.toSorted().join() === right.toSorted().join();
 
-// An exact repeat of an applied reopen finds the revision it named already behind the live one and answers the same way.
+// An exact repeat of an applied reopen finds the revision it named already behind the live one. It replays only for the
+// same target and the same authorization the original apply was signed with, re-derived from the audit entry.
 const replayOf = (
   { revision, state }: ReopenableRecord<ReopenableState>,
   request: ReopenRequest,
@@ -31,15 +32,20 @@ const replayOf = (
   const isRepeat =
     !request.prepare &&
     last !== undefined &&
+    state.target.identity === request.target &&
     last.previousRevision === request.expectedRevision &&
     last.reason === request.reason &&
     last.actor === request.actor &&
-    sameLenses(last.quarantineLenses, request.quarantineLenses);
+    sameLenses(last.quarantineLenses, request.quarantineLenses) &&
+    sameAuthorization(
+      renderReopenBinding(last.previousRevision, state, last.removed, request),
+      request.maintainerAuthorization,
+    );
   return isRepeat
     ? {
         kind: 'reopened',
         wire: toReopenedWire(
-          { lineage: state.lineage, previousRevision: last.previousRevision, revision },
+          { lineage: state.lineage, previousRevision: last.previousRevision, revision, status: state.status },
           last.removed,
           true,
         ),
@@ -86,7 +92,7 @@ export const reopenResults = async <S extends ReopenableState>(
   if (outcome.kind === 'replaced') {
     const { revision } = outcome.record;
     const wire = toReopenedWire(
-      { lineage: request.lineage, previousRevision: record.revision, revision },
+      { lineage: request.lineage, previousRevision: record.revision, revision, status: 'reviewing' },
       judgement.removed,
       false,
     );

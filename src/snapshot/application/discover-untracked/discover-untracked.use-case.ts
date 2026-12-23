@@ -4,6 +4,7 @@ import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.
 import { isDefined } from '#shared/domain/is-defined/is-defined.ts';
 import type { DiscoverUntrackedRequest } from '#snapshot/application/discover-untracked/discover-untracked.model.ts';
 import { compareBytes } from '#snapshot/domain/bytes/compare-bytes/compare-bytes.ts';
+import { canonicalUntrackedPaths } from '#snapshot/domain/untracked/canonical-untracked-paths/canonical-untracked-paths.ts';
 import { decideIgnore } from '#snapshot/domain/untracked/decide-ignore/decide-ignore.ts';
 import { parseIgnoreRules } from '#snapshot/domain/untracked/parse-ignore-rules/parse-ignore-rules.ts';
 import type { IgnoreLayer } from '#snapshot/domain/untracked/untracked.model.ts';
@@ -20,8 +21,22 @@ interface WalkContext {
 
 const decoder = new TextDecoder();
 
+const ACCESS_ERRORS = new Set(['EACCES', 'EPERM', 'EISDIR', 'ENOTDIR']);
+
+// Git only warns about a directory or an ignore file it cannot open and goes on; so does the inventory.
+const unlessAccess = async <Value>(read: Promise<Value>, otherwise: Value): Promise<Value> => {
+  try {
+    return await read;
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && typeof error.code === 'string' && ACCESS_ERRORS.has(error.code)) {
+      return otherwise;
+    }
+    throw error;
+  }
+};
+
 const readLayer = async (fs: RepositoryFs, file: string, base: string): Promise<IgnoreLayer | undefined> => {
-  const bytes = await fs.readFileIfExists(file);
+  const bytes = await unlessAccess(fs.readFileIfExists(file), undefined);
   return bytes === undefined ? undefined : { base, rules: parseIgnoreRules(decoder.decode(bytes)) };
 };
 
@@ -76,7 +91,7 @@ const walk = async (context: WalkContext, parent: ReadonlyArray<IgnoreLayer>, di
   const absolute = directory === '' ? context.worktree : join(context.worktree, directory);
   const own = await readLayer(context.fs, join(absolute, '.gitignore'), directory);
   const upper = own === undefined ? parent : [own, ...parent];
-  const names = (await context.fs.readdir(absolute)).sort(compareBytes);
+  const names = (await unlessAccess(context.fs.readdir(absolute), [])).sort(compareBytes);
   for (const name of names) {
     if (name !== '.git') {
       await visit(context, upper, directory === '' ? name : `${directory}/${name}`);
@@ -99,5 +114,5 @@ export const discoverUntracked = async (request: DiscoverUntrackedRequest): Prom
     found: [],
   };
   await walk(context, [], '');
-  return context.found.sort(compareBytes);
+  return canonicalUntrackedPaths(context.found);
 };

@@ -83,3 +83,27 @@ describe('sameBinding', () => {
     expect(sameBinding(createReviewState(), createReviewState(overrides))).toBe(false);
   });
 });
+
+describe('sameBinding: recovery provenance', () => {
+  beforeEach(() => {
+    vi.mocked(canonicalJson).mockImplementation((value) => JSON.stringify(value));
+  });
+
+  it('binds the recovery provenance, so the same id with another authority is a different binding', () => {
+    const recovery = {
+      predecessorLineage: 'a'.repeat(64),
+      predecessorRevision: 'sha256:p',
+      disposition: 'invalidated' as const,
+      reason: 'why',
+      actor: 'maintainer',
+      authorizationSha256: 'b'.repeat(64),
+      recoveredAt: 'now',
+    };
+
+    expect(sameBinding(createReviewState({ recovery }), createReviewState({ recovery }))).toBe(true);
+    expect(sameBinding(createReviewState({ recovery }), createReviewState())).toBe(false);
+    expect(
+      sameBinding(createReviewState({ recovery }), createReviewState({ recovery: { ...recovery, actor: 'other' } })),
+    ).toBe(false);
+  });
+});

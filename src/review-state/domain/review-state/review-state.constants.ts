@@ -19,8 +19,11 @@ export const CONSENT_CHANNELS = ['relay', 'elicitation', 'none'] as const;
 export const CAPTURE_ROLES = ['lens', 'refuter', 'validator'] as const;
 export const LEGAL_TRANSITIONS = [
   { from: 'reviewing', to: ['reviewing', 'correction_required', 'escalated', 'approved', 'invalidated'] },
-  { from: 'correction_required', to: ['correction_required', 'validating', 'escalated', 'approved', 'invalidated'] },
-  { from: 'validating', to: ['validating', 'approved', 'escalated', 'invalidated'] },
+  {
+    from: 'correction_required',
+    to: ['correction_required', 'reviewing', 'validating', 'escalated', 'approved', 'invalidated'],
+  },
+  { from: 'validating', to: ['validating', 'reviewing', 'approved', 'escalated', 'invalidated'] },
   { from: 'escalated', to: ['escalated', 'invalidated'] },
   { from: 'approved', to: ['approved', 'invalidated'] },
   { from: 'invalidated', to: ['invalidated'] },

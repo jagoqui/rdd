@@ -56,6 +56,24 @@ describe('recoverLineage: replay and store answers', () => {
     await expect(recoverLineage(ports, raw, flags)).resolves.toEqual({ kind: 'refused', reason: 'successor_occupied' });
   });
 
+  it('answers a concurrent exact repeat as a replay when the winner stored the same authority a moment later', async () => {
+    const winner = storedRecord(created());
+    let reads = 0;
+    const { ports, createSuccessor } = portsOf({}, async (lineage) => {
+      if (lineage === 'pred') {
+        return readWith(undefined)(lineage);
+      }
+      reads += 1;
+      return reads === 1 ? undefined : winner;
+    });
+    createSuccessor.mockResolvedValue({ kind: 'occupied', lineage: 'succ' });
+
+    await expect(recoverLineage(ports, raw, flags)).resolves.toMatchObject({
+      kind: 'recovered',
+      wire: { record: { replayed: true, recovered_at: 'then' } },
+    });
+  });
+
   it.each([
     ['predecessor_missing', { kind: 'predecessor_missing' }, 'authority_absent'],
     ['predecessor_stale', { kind: 'predecessor_stale', revision: 'sha256:x' }, 'revision_stale'],

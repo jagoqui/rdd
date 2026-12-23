@@ -22,5 +22,6 @@ export type CoreVerbHandlers = Pick<
   | 'inspect-authority'
   | 'reclaim'
   | 'reopen-results'
+  | 'repair'
   | 'schema'
 >;

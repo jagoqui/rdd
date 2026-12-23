@@ -70,6 +70,10 @@ export const VERB_SPECS = {
     boolean: ['prepare'],
     repeatable: ['quarantine-lens'],
   },
+  repair: {
+    value: ['lineage', 'actor', 'reason', 'plan-digest', 'inventory-revision', 'maintainer-authorization'],
+    boolean: ['preflight'],
+  },
   schema: { value: ['name'], boolean: [] },
 } as const satisfies Record<string, VerbSpec>;
 
@@ -79,7 +83,6 @@ export const VERB_NAMES = Object.keys(VERB_SPECS).filter((name): name is keyof t
 
 export const UNSUPPORTED_VERBS: ReadonlyArray<string> = [
   'recover',
-  'repair',
   'store-reset',
   'stop-hook',
   'opencode-transport',

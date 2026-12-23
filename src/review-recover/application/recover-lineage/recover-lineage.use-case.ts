@@ -131,12 +131,15 @@ const execute = async (
     return refused('authorization_mismatch');
   }
   const authorizationHash = authorizationSha256(request.maintainerAuthorization);
-  const existing = await ports.store.read(request.successorLineage);
-  if (
-    existing?.state.recovery !== undefined &&
-    sameRecovery(existing, request, predecessor.revision, authorizationHash)
-  ) {
-    return recovered(existing, true);
+  const replay = async (): Promise<RecoverOutcome | undefined> => {
+    const existing = await ports.store.read(request.successorLineage);
+    return existing !== undefined && sameRecovery(existing, request, predecessor.revision, authorizationHash)
+      ? recovered(existing, true)
+      : undefined;
+  };
+  const stored = await replay();
+  if (stored !== undefined) {
+    return stored;
   }
   const changedLines = await ports.lines.count(candidate);
   const outcome = await ports.store.createSuccessor(
@@ -155,9 +158,12 @@ const execute = async (
     }),
     request.expectedPredecessorRevision,
   );
-  return 'record' in outcome
-    ? recovered(outcome.record, outcome.kind === 'replayed')
-    : refused(refusalOfStore(outcome.kind));
+  if ('record' in outcome) {
+    return recovered(outcome.record, outcome.kind === 'replayed');
+  }
+  // A concurrent exact repeat can lose the race for the successor id with a fresh `recoveredAt`: the winner's record is
+  // the same recovery, so the loser is answered as a replay and only a different authority stays occupied.
+  return (outcome.kind === 'occupied' ? await replay() : undefined) ?? refused(refusalOfStore(outcome.kind));
 };
 
 export const recoverLineage = async (

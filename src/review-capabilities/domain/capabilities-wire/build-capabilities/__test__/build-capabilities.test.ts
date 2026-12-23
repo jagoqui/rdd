@@ -32,6 +32,14 @@ describe('buildCapabilities', () => {
     expect(wire.protocol).toEqual({ major: 2, minor: 6 });
   });
 
+  it('announces the supported contracts as an optional field the schema accepts', () => {
+    const wire = buildCapabilities(declaration);
+
+    expect(wire.supported_contracts).toEqual(['rdd.review-integration/v2']);
+    const { supported_contracts: _supported, ...base } = wire;
+    expect(validate(base), JSON.stringify(validate.errors)).toBe(true);
+  });
+
   it('is still valid without the reviewer additions, which are optional fields', () => {
     const { reviewer_backends: _backends, consent_channel: _channel, ...base } = buildCapabilities(declaration);
 

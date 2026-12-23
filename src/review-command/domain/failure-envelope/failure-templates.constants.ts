@@ -81,9 +81,17 @@ const ROOT_REFUSALS = {
     ...STOPPED,
     message: 'Two repositories under the allowed roots share one published name',
   },
+  repository_unknown: {
+    ...STOPPED,
+    message: 'No allowed repository has that name; list-repositories publishes the names',
+  },
+  root_escape: {
+    ...STOPPED,
+    message: 'The named repository resolves outside the allowed roots',
+  },
 } as const;
 
-const ROOT_REASONS = ['root_unavailable', 'repository_name_collision'] as const;
+const ROOT_REASONS = ['root_unavailable', 'repository_name_collision', 'repository_unknown', 'root_escape'] as const;
 
 export const MAINTENANCE_REFUSALS = {
   ...RECLAIM_REFUSALS,

@@ -31,6 +31,7 @@ const tableOf = () => {
     reclaim: spy('reclaim'),
     'reopen-results': spy('reopen-results'),
     repair: spy('repair'),
+    recover: spy('recover'),
     schema: spy('schema'),
   };
   return { calls, handlers };
@@ -64,6 +65,7 @@ describe('guardWorkspace', () => {
     'reclaim',
     'reopen-results',
     'repair',
+    'recover',
   ] as const)('stops %s with workspace_unavailable and never reaches the handler without a connector', async (verb) => {
     const { handlers, calls } = tableOf();
     const result = await guardWorkspace(

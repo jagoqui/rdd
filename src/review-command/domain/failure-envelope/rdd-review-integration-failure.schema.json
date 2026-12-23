@@ -26,6 +26,7 @@
         "review.capabilities",
         "review.start",
         "review.status",
+        "review.recover",
         "review.repair",
         "review.validate",
         "review.capture-correction-plan",
@@ -91,6 +92,7 @@
         "retry_with_bounded_backoff",
         "review.status",
         "review.start",
+        "review.recover",
         "review.repair",
         "explicit-maintainer-action",
         "stop"

@@ -82,6 +82,14 @@ verb (`rdd.review-repositories/v1`). Two repositories that would share a name st
 `repository_name_collision`, and a root that does not exist stops it with `root_unavailable`. Without `--allow-root`
 the list is empty.
 
+A review of one of those repositories starts with `--repository <name>` on `start` (and on the `status` that
+precedes it). The server then runs the verb against that repository: its mode file governs, its review state is
+written there and nothing is written to the workspace. The server keeps no state between calls, so every
+continuation the provider returns (`status`, the collect inputs, the acknowledgement) carries `--repository <name>`
+and must be run unchanged. The consent envelope names the repository in its headline. A name the server did not allow
+stops with `repository_unknown`, and a repository that resolves outside the allowed roots with `root_escape`. A
+gateway session allows no repository.
+
 ## Configure the reviewer
 
 A review needs a reviewer backend: the server calls an LLM API itself to run the review lenses. Without a

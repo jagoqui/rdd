@@ -58,6 +58,8 @@ const USE_CASE_REASONS = [
   'successor_occupied',
   'root_unavailable',
   'repository_name_collision',
+  'repository_unknown',
+  'root_escape',
   'gate_invalid',
   'contract_unsupported',
   'workspace_unavailable',

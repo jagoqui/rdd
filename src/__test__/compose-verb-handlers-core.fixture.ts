@@ -1,6 +1,7 @@
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
 import { REVIEWER_ENV, sandbox } from '#__test__/compose-review.harness.ts';
+import { withRepositorySelector } from '#compose-repository-selector.ts';
 import { createCoreVerbHandlers } from '#compose-verb-handlers-core.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
 import type { VerbHandler, VerbHandlers, VerbResult } from '#review-command/application/ports/verb-handlers.port.ts';
@@ -87,6 +88,17 @@ export const run = async (
   }
   return result;
 };
+
+// The same table behind the `--repository` selector, the way the server composes it.
+export const runSelecting = async (
+  worktree: string,
+  allowRoots: ReadonlyArray<string>,
+  command: ReadonlyArray<string>,
+): Promise<VerbResult> =>
+  runReviewCommand(
+    withRepositorySelector((root) => verbHandlersFor(root), { worktree, allowRoots }),
+    command,
+  );
 
 export const tokensOf = (wire: object): ReadonlyArray<string> => {
   const transition = field(wire, 'next_transition');

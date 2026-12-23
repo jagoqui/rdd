@@ -4,9 +4,12 @@ export const OPERATION_PREFIX = 'review.';
 
 export const FORBIDDEN_FLAGS: ReadonlyArray<string> = ['cwd'];
 
-const BINDING = ['lineage', 'target', 'expected-revision', 'agent'];
+// A repository the server allows by name (--allow-root): the verb then runs against it instead of the workspace.
+const REPOSITORY = 'repository';
+const BINDING = ['lineage', 'target', 'expected-revision', 'agent', REPOSITORY];
 const LENS_SLOT = [...BINDING, 'lens', 'order', 'subject-hash'];
 const CANDIDATE = [
+  REPOSITORY,
   'contract',
   'contract-digest',
   'agent',
@@ -26,10 +29,11 @@ const CANDIDATE = [
 const UNTRACKED_REPEATABLE = ['intended-untracked'];
 
 export const VERB_SPECS = {
-  mode: { positional: 'action', value: ['action', 'scope', 'expected-revision'], boolean: [] },
+  mode: { positional: 'action', value: ['action', 'scope', 'expected-revision', REPOSITORY], boolean: [] },
   capabilities: { value: ['contract', 'agent'], boolean: [] },
   assess: {
     value: [
+      REPOSITORY,
       'base-ref',
       'escalate-item',
       'escalate-reason',
@@ -57,22 +61,31 @@ export const VERB_SPECS = {
   'capture-validation': { value: [...BINDING, 'request-hash'], boolean: [] },
   'capture-unachievable': { value: [...LENS_SLOT, 'reason', 'detail'], boolean: ['withdraw'] },
   'acknowledge-approved': { value: [...BINDING, 'token'], boolean: [] },
-  validate: { value: ['gate', 'agent'], boolean: ['json'] },
-  invalidate: { value: ['lineage', 'expected-revision', 'reason'], boolean: [] },
+  validate: { value: ['gate', 'agent', REPOSITORY], boolean: ['json'] },
+  invalidate: { value: ['lineage', 'expected-revision', 'reason', REPOSITORY], boolean: [] },
   abandon: {
-    value: ['lineage', 'expected-revision', 'reason', 'actor', 'maintainer-authorization'],
+    value: ['lineage', 'expected-revision', 'reason', 'actor', 'maintainer-authorization', REPOSITORY],
     boolean: [],
   },
-  'inspect-authority': { value: [], boolean: [] },
+  'inspect-authority': { value: [REPOSITORY], boolean: [] },
   'list-repositories': { value: [], boolean: [] },
-  reclaim: { value: ['lineage', 'reason', 'actor'], boolean: [] },
+  reclaim: { value: ['lineage', 'reason', 'actor', REPOSITORY], boolean: [] },
   'reopen-results': {
-    value: ['lineage', 'expected-revision', 'target', 'reason', 'actor', 'maintainer-authorization', 'quarantine-lens'],
+    value: [
+      'lineage',
+      'expected-revision',
+      'target',
+      'reason',
+      'actor',
+      'maintainer-authorization',
+      'quarantine-lens',
+      REPOSITORY,
+    ],
     boolean: ['prepare'],
     repeatable: ['quarantine-lens'],
   },
   repair: {
-    value: ['lineage', 'actor', 'reason', 'plan-digest', 'inventory-revision', 'maintainer-authorization'],
+    value: ['lineage', 'actor', 'reason', 'plan-digest', 'inventory-revision', 'maintainer-authorization', REPOSITORY],
     boolean: ['preflight'],
   },
   recover: {

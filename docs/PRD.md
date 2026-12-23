@@ -569,6 +569,7 @@ Lo que agrega el modo remoto:
 | v1.1 | `recover`, `repair`, `reopen-results`, `reclaim` e `inspect-authority` | RF-X3 |
 | v1.1 | Repositorio cruzado (E3), elegido por nombre de una lista que publica el servidor | [Q12](discovery/questions-log.md#q12), [Q18](discovery/questions-log.md#q18) |
 | v1.1 | `forecast` en STATUS | RF-S4, [Q16](discovery/questions-log.md#q16) |
+| v1.1 | Registro de versiones del contrato: `SUPPORTED_CONTRACTS`, contrato mínimo por operación y `supported_contracts` en `capabilities` (campo opcional de este servidor); sin soporte legado | decisión de producto del 2026-12-22 |
 | v1.1 | LFS nativo: el puntero se calcula sin ejecutar `git-lfs` | [Q08](discovery/questions-log.md#q08) |
 | v1.1 | Catálogo de *sinks* ampliado: Scala, Angular, React, Vue, Svelte y Spring | RF-A5, [Q36](discovery/questions-log.md#q36) |
 | v1.1 | *Latch* de consentimiento `asked.json` | RF-C3 |

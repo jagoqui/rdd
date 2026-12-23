@@ -1,6 +1,7 @@
+import { CURRENT_CONTRACT } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 export const CAPABILITIES_SCHEMA_ID = 'rdd.review-integration.capabilities/v2.6';
 
-export const CAPABILITIES_CONTRACT_ID = 'rdd.review-integration/v2';
+export const CAPABILITIES_CONTRACT_ID = CURRENT_CONTRACT;
 
 export const CAPABILITIES_PROTOCOL = { major: 2, minor: 6 } as const;
 

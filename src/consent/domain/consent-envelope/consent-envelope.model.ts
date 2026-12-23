@@ -1,4 +1,5 @@
 import type { ConsentLocale } from '#consent/domain/consent-locale/consent-locale.model.ts';
+import type { CURRENT_CONTRACT } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 import type { TransitionCommand } from '#shared/domain/transition/transition.model.ts';
 
 export type ConsentRisk = 'medium' | 'high';
@@ -40,7 +41,7 @@ export interface ConsentOffPath {
 
 export interface ConsentEnvelope {
   readonly schema: 'rdd.review-integration.consent/v3';
-  readonly contract: 'rdd.review-integration/v2';
+  readonly contract: typeof CURRENT_CONTRACT;
   readonly operation: 'review.start';
   readonly action: 'consent_required';
   readonly blocking: true;

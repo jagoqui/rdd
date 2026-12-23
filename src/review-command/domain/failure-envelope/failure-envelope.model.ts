@@ -1,5 +1,6 @@
 import type { VerbName } from '#review-command/domain/command-verb/command-verb.model.ts';
 import type { FAILURE_CATALOG } from '#review-command/domain/failure-envelope/failure-envelope.constants.ts';
+import type { CURRENT_CONTRACT } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 
 export type FailureCode = keyof typeof FAILURE_CATALOG;
 
@@ -55,7 +56,7 @@ export interface RefusalFailureRequest {
 
 export interface FailureEnvelope extends FailureEntry {
   readonly schema: 'rdd.review-integration.failure/v2';
-  readonly contract: 'rdd.review-integration/v2';
+  readonly contract: typeof CURRENT_CONTRACT;
   readonly operation: FailureOperation;
   readonly code: FailureCode;
   readonly required_inputs: ReadonlyArray<never>;

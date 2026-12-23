@@ -14,9 +14,15 @@ export const createCorrectionFreezer = (
 ): CorrectionFreezer => ({
   freeze: async ({ previousTarget }) => {
     try {
-      const frozen = await freezeFixDiff(ports, { worktree, baseTree: previousTarget.candidateTree });
+      const projection = previousTarget.projection;
+      const frozen = await freezeFixDiff(ports, {
+        worktree,
+        baseTree: previousTarget.candidateTree,
+        ...(projection === undefined ? {} : { projection }),
+      });
       const target = {
         kind: 'fix-diff' as const,
+        ...(frozen.projection === undefined ? {} : { projection: frozen.projection }),
         baseTree: frozen.baseTree,
         candidateTree: frozen.candidateTree,
         identity: frozen.identity,

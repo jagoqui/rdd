@@ -18,6 +18,7 @@ import { sameFrozenReviewer } from '#review-state/domain/review-state/same-froze
 import { ReviewStateCorrupt } from '#review-state/domain/review-state-corrupt/review-state-corrupt.error.ts';
 import { ReviewStateImmutable } from '#review-state/domain/review-state-immutable/review-state-immutable.error.ts';
 import { ReviewStateTransitionIllegal } from '#review-state/domain/review-state-transition-illegal/review-state-transition-illegal.error.ts';
+import { createSuccessor } from '#review-state/infrastructure/local-review-state-store/create-successor/create-successor.ts';
 import { discardLineage } from '#review-state/infrastructure/local-review-state-store/discard-lineage/discard-lineage.ts';
 import type { LocalReviewStateStoreOptions } from '#review-state/infrastructure/local-review-state-store/local-review-state-store.model.ts';
 import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.ts';
@@ -61,8 +62,11 @@ export const createLocalReviewStateStore = ({
   const versionDir = join(reviewTransactionsDir, 'v2');
   const load = (lineage: string): Promise<ReviewRecord | undefined> => loadRecord(fs, versionDir, lineage);
 
+  const loadAll = async (): Promise<ReadonlyArray<ReviewRecord>> =>
+    (await Promise.all((await listLineages(fs, versionDir)).map(load))).filter(isDefined);
+
   const findActive = async (input: { worktree: string; targetIdentity: string }): Promise<ReviewRecord | undefined> => {
-    const records = (await Promise.all((await listLineages(fs, versionDir)).map(load))).filter(isDefined);
+    const records = await loadAll();
     return records.find(
       ({ state }) =>
         isActive(state) && state.worktree === input.worktree && state.target.identity === input.targetIdentity,
@@ -114,6 +118,8 @@ export const createLocalReviewStateStore = ({
 
   return {
     createOrReplayStart: (request) => lock.withLock(() => startUnderLock(request)),
+    createSuccessor: (request, expectedRevision) =>
+      lock.withLock(() => createSuccessor({ load, loadAll, start: startUnderLock }, request, expectedRevision)),
     read: load,
     findActive,
     replace: (lineage, expectedRevision, next) =>

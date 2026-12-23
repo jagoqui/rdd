@@ -6,7 +6,10 @@ import { scanAuthorityRoot } from '#review-inspect-authority/infrastructure/fs-a
 import { createNodeRepositoryFs } from '#shared/infrastructure/node-repository-fs/node-repository-fs.adapter.ts';
 
 const roots: Array<string> = [];
-const intact = (bytes: Uint8Array): boolean => new TextDecoder().decode(bytes).startsWith('{"ok"');
+const intact = (bytes: Uint8Array): string | undefined => {
+  const text = new TextDecoder().decode(bytes);
+  return text.startsWith('{"ok"') ? text.trim() : undefined;
+};
 
 const newRoot = (): string => {
   const root = mkdtempSync(join(tmpdir(), 'rdd-scan-'));
@@ -43,6 +46,16 @@ describe('scanAuthorityRoot', () => {
       { name: 'no-record', state: 'missing' },
       { name: 'stray.txt', state: 'foreign' },
       { name: 'unreadable', state: 'unreadable' },
+    ]);
+  });
+
+  it('hands the decoded record of a loaded entry back with its state', async () => {
+    const root = newRoot();
+    mkdirSync(join(root, 'v2', 'fine'), { recursive: true });
+    writeFileSync(join(root, 'v2', 'fine', 'review-state.json'), '{"ok":1}\n');
+
+    await expect(scanAuthorityRoot(createNodeRepositoryFs(), root, intact)).resolves.toEqual([
+      { name: 'fine', state: 'loaded', record: '{"ok":1}' },
     ]);
   });
 

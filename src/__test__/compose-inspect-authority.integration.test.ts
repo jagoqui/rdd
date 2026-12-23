@@ -1,8 +1,14 @@
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Ajv2020 } from 'ajv/dist/2020.js';
 
+import {
+  escalatedThenMoved,
+  recoverExecute,
+  recoverPreflight,
+  signedRecovery,
+} from '#__test__/compose-recover.harness.ts';
 import { newRepository, transactionsDir, write } from '#__test__/compose-review.harness.ts';
 import { run, sandbox, stringField } from '#__test__/compose-verb-handlers-core.fixture.ts';
 import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants.ts';
@@ -80,5 +86,46 @@ describe('inspect-authority verb over a real repository', () => {
 
   it('refuses any flag, since the verb takes none', async () => {
     await expect(run(newRepository(), ['inspect-authority', '--lineage=x'])).resolves.toMatchObject({ isError: true });
+  });
+});
+
+describe('inspect-authority verb over a recovered repository', () => {
+  it('reports the recovery edge a recover left and flags it when the predecessor is quarantined away', async () => {
+    const { worktree, lineage } = await escalatedThenMoved();
+    const plan = await recoverPreflight(worktree, lineage, 'successor-1');
+    await recoverExecute(worktree, lineage, 'successor-1', plan, signedRecovery(plan));
+
+    const sound = await run(worktree, ['inspect-authority']);
+
+    expect(sound).toMatchObject({
+      isError: false,
+      body: {
+        valid: true,
+        totals: { edges: 1, valid_edges: 1, invalid_edges: 0 },
+        edges: [
+          {
+            predecessor_lineage_id: lineage,
+            successor_lineage_id: 'successor-1',
+            valid: true,
+            problems: [],
+            anomaly_classes: [],
+          },
+        ],
+        sanctioned_exits: [],
+      },
+    });
+    expect(validator()(sound.body)).toBe(true);
+
+    rmSync(join(transactionsDir(worktree), 'v2', lineage), { recursive: true, force: true });
+    const broken = await run(worktree, ['inspect-authority']);
+
+    expect(broken).toMatchObject({
+      body: {
+        valid: false,
+        edges: [{ valid: false, problems: ['missing predecessor'] }],
+        sanctioned_exits: [{ successor_lineage_id: 'successor-1', operation: 'review abandon' }],
+      },
+    });
+    expect(validator()(broken.body)).toBe(true);
   });
 });

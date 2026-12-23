@@ -67,3 +67,47 @@ describe('inspectAuthority', () => {
     expect(await inspect(entries)).toEqual(await inspect(entries.toReversed()));
   });
 });
+
+describe('inspectAuthority: recovery edges', () => {
+  const record = (lineage: string, recovery?: { predecessor: string; revision: string }): ScannedEntry => ({
+    name: lineage,
+    state: 'loaded',
+    record: {
+      lineage,
+      revision: `rev-${lineage}`,
+      targetIdentity: `id-${lineage}`,
+      candidateTree: `tree-${lineage}`,
+      ...(recovery === undefined
+        ? {}
+        : {
+            recovery: {
+              predecessorLineage: recovery.predecessor,
+              predecessorRevision: recovery.revision,
+              disposition: 'escalated',
+            },
+          }),
+    },
+  });
+
+  it('counts a sound edge as valid and keeps the store valid', async () => {
+    const wire = await inspect([record('pred'), record('succ', { predecessor: 'pred', revision: 'rev-pred' })]);
+
+    expect(wire).toMatchObject({
+      valid: true,
+      totals: { edges: 1, valid_edges: 1, invalid_edges: 0 },
+      sanctioned_exits: [],
+    });
+    expect(wire.edges).toHaveLength(1);
+  });
+
+  it('makes the store invalid and offers abandon when an edge is broken', async () => {
+    const wire = await inspect([record('succ', { predecessor: 'ghost', revision: 'rev-ghost' })]);
+
+    expect(wire).toMatchObject({
+      complete: true,
+      valid: false,
+      totals: { edges: 1, valid_edges: 0, invalid_edges: 1 },
+      sanctioned_exits: [{ successor_lineage_id: 'succ', operation: 'review abandon' }],
+    });
+  });
+});

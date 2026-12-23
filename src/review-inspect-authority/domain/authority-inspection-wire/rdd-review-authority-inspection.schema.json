@@ -35,7 +35,33 @@
         "entry_diagnostics": { "type": "integer", "minimum": 0 }
       }
     },
-    "edges": { "type": "array", "maxItems": 0 },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "predecessor_lineage_id",
+          "recorded_predecessor_revision",
+          "observed_predecessor_revision",
+          "successor_lineage_id",
+          "successor_revision",
+          "valid",
+          "anomaly_classes",
+          "problems"
+        ],
+        "properties": {
+          "predecessor_lineage_id": { "type": "string", "minLength": 1 },
+          "recorded_predecessor_revision": { "type": "string" },
+          "observed_predecessor_revision": { "type": "string" },
+          "successor_lineage_id": { "type": "string", "minLength": 1 },
+          "successor_revision": { "type": "string" },
+          "valid": { "type": "boolean" },
+          "anomaly_classes": { "type": "array", "maxItems": 0 },
+          "problems": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
     "entry_diagnostics": {
       "type": "array",
       "items": {
@@ -55,6 +81,17 @@
         }
       }
     },
-    "sanctioned_exits": { "type": "array", "maxItems": 0 }
+    "sanctioned_exits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["successor_lineage_id", "operation"],
+        "properties": {
+          "successor_lineage_id": { "type": "string", "minLength": 1 },
+          "operation": { "const": "review abandon" }
+        }
+      }
+    }
   }
 }

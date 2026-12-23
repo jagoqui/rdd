@@ -192,6 +192,7 @@
         "src/review-recover/domain/recovered-wire/**",
         "src/review-state/domain/review-state/parse-result-reopens/**",
         "src/review-inspect-authority/domain/authority-inspection-wire/**",
+        "src/review-inspect-authority/domain/inspect-edges/**",
         "src/review-inspect-authority/application/inspect-authority/**",
         "src/review-command/domain/failure-envelope/**",
         "src/review-capture/domain/capture-wire/**",

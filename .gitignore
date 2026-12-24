@@ -7,3 +7,4 @@ reports/
 .stryker-tmp/
 *.tgz
 .sinergia/
+.atl/

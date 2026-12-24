@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rdd": {
+      "command": "npx",
+      "args": ["-y", "@jagoqui/rdd"]
+    }
+  }
+}

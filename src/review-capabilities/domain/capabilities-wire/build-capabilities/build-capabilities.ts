@@ -16,6 +16,7 @@ import {
   MANDATORY_FEATURES,
   OPTIONAL_FEATURES,
 } from '#review-capabilities/domain/feature-catalog/feature-catalog.constants.ts';
+import { SUPPORTED_CONTRACTS } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 
 export const buildCapabilities = (declaration: CapabilitiesDeclaration): CapabilitiesWire => ({
   schema: CAPABILITIES_SCHEMA_ID,
@@ -48,4 +49,5 @@ export const buildCapabilities = (declaration: CapabilitiesDeclaration): Capabil
     },
   ],
   consent_channel: declaration.consentChannel,
+  supported_contracts: SUPPORTED_CONTRACTS,
 });

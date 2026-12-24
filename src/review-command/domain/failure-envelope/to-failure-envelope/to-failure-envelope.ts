@@ -2,7 +2,6 @@ import {
   CANONICAL_LINEAGE,
   FAILURE_CATALOG,
   FAILURE_CONTINUATIONS,
-  FAILURE_CONTRACT_ID,
   FAILURE_SCHEMA_ID,
   MAX_LINEAGE_LENGTH,
   SAFE_DETAIL,
@@ -11,6 +10,7 @@ import type {
   FailureEnvelope,
   FailureRequest,
 } from '#review-command/domain/failure-envelope/failure-envelope.model.ts';
+import { CURRENT_CONTRACT } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 
 const describe = (message: string, detail: string | undefined): string =>
   detail !== undefined && SAFE_DETAIL.test(detail) ? `${message} [${detail}].` : `${message}.`;
@@ -24,7 +24,7 @@ export const toFailureEnvelope = ({ operation, code, detail, lineage }: FailureR
   const continuation = FAILURE_CONTINUATIONS.get(code);
   return {
     schema: FAILURE_SCHEMA_ID,
-    contract: FAILURE_CONTRACT_ID,
+    contract: CURRENT_CONTRACT,
     operation,
     ...entry,
     code,

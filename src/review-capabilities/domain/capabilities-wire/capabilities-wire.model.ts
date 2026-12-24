@@ -3,6 +3,7 @@ import type {
   ReleaseChannel,
 } from '#review-capabilities/domain/capabilities-declaration/capabilities-declaration.model.ts';
 import type { Feature } from '#review-capabilities/domain/feature-catalog/feature-catalog.model.ts';
+import type { CURRENT_CONTRACT } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 
 export interface ReviewerBackendWire {
   readonly id: 'llm-api';
@@ -14,7 +15,7 @@ export interface ReviewerBackendWire {
 
 export interface CapabilitiesWire {
   readonly schema: 'rdd.review-integration.capabilities/v2.6';
-  readonly contract: 'rdd.review-integration/v2';
+  readonly contract: typeof CURRENT_CONTRACT;
   readonly protocol: { readonly major: 2; readonly minor: 6 };
   readonly package: {
     readonly name: string;
@@ -45,4 +46,5 @@ export interface CapabilitiesWire {
   };
   readonly reviewer_backends: ReadonlyArray<ReviewerBackendWire>;
   readonly consent_channel: ConsentChannel;
+  readonly supported_contracts: ReadonlyArray<string>;
 }

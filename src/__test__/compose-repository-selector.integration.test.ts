@@ -50,7 +50,7 @@ describe('repository selector', () => {
     const result = await handlers.status({ flags: { repository: 'service-b' } });
 
     expect(result).toEqual({ isError: false, body: { ran: true } });
-    expect(seen).toEqual([realpathSync(join(root, 'service-b'))]);
+    expect(seen).toEqual([realpathSync.native(join(root, 'service-b'))]);
   });
 
   it('keeps the workspace when no repository is named', async () => {

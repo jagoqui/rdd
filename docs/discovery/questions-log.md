@@ -490,6 +490,7 @@ Resuelta.
 2. Se reordena §16: el contrato único, `instructions` y las recetas de hooks pasan a F1 (son P0); F4 queda solo con la MCP App.
 3. El criterio de salida de F4 pasa a ser neutro: "la vista muestra el mismo estado que `status` en un cliente con soporte de MCP Apps", sin nombrar a ningún harness.
 **Respuesta:** (2026-12-05) "ok propuesta" (ajustada). Resuelta.
+**Corrección (2026-12-24):** el hallazgo decía que `status` devuelve hallazgos; no es así. Verificado al construir F4: `status` devuelve fase, motivo, descripción, lentes pendientes y tipo de objetivo; los hallazgos, el riesgo y los conteos solo los devuelve `start`. Por decisión del usuario, la vista muestra solo lo que `status` devuelve y no añade campos a `status`.
 
 ## Riesgo
 

@@ -9,3 +9,7 @@ reports/
 .sinergia/
 .atl/
 /src/mcp-server/infrastructure/status-view-asset/
+
+# Local agent/editor settings (machine-specific, not part of the project)
+.claude/
+.github/copilot/

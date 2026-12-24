@@ -5,6 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 
 import { createReviewServer } from '#compose-server.ts';
 import { startStreamableHttp } from '#http-entry/infrastructure/streamable-http-listener/streamable-http-listener.adapter.ts';
+import statusViewHtml from '#mcp-server/infrastructure/status-view-asset/index.html?raw';
 import { loadRemoteConnection } from '#remote-connector/application/load-remote-connection/load-remote-connection.use-case.ts';
 import { createDynamicImportConnectorLoader } from '#remote-connector/infrastructure/dynamic-import-connector-loader/dynamic-import-connector-loader.adapter.ts';
 import { formatConnectorRefusal } from '#remote-connector/presentation/format-connector-refusal/format-connector-refusal.ts';
@@ -45,6 +46,7 @@ const serve = async (workspace: string, http?: HttpListen, allowRoots?: Readonly
       packageName: SERVER_NAME,
       packageVersion: packageJson.version,
       entryFile: process.argv[1],
+      statusViewHtml,
     });
   if (http === undefined) {
     await createServer().connect(new StdioServerTransport());

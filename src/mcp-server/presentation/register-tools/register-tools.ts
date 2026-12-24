@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/server';
+import type { McpServer, RegisteredTool } from '@modelcontextprotocol/server';
 
 import { callTool } from '#mcp-server/application/call-tool/call-tool.use-case.ts';
 import type { ReviewCommandRunner } from '#mcp-server/application/ports/review-command-runner.port.ts';
@@ -10,11 +10,13 @@ import {
   NO_INPUT,
   READ_ONLY,
   REVIEW_INPUT,
+  STATUS_INPUT,
 } from '#mcp-server/presentation/register-tools/register-tools.constants.ts';
 
 const invoke = async (run: ReviewCommandRunner, call: ToolCall) => ({ ...(await callTool(run, call)) });
 
-export const registerTools = (server: McpServer, run: ReviewCommandRunner): void => {
+// Returns the status tool, the one the optional view attaches to once the host shows MCP Apps.
+export const registerTools = (server: McpServer, run: ReviewCommandRunner): RegisteredTool => {
   server.registerTool(
     'review',
     {
@@ -34,6 +36,16 @@ export const registerTools = (server: McpServer, run: ReviewCommandRunner): void
       annotations: READ_ONLY,
     },
     () => invoke(run, { tool: 'review_mode_status' }),
+  );
+  const reviewStatus = server.registerTool(
+    'review_status',
+    {
+      title: 'Review status',
+      description: 'Read the current review status: the phase, the pending lenses and the next step. Changes nothing.',
+      inputSchema: STATUS_INPUT,
+      annotations: READ_ONLY,
+    },
+    (input) => invoke(run, { tool: 'review_status', input }),
   );
   server.registerTool(
     'review_capabilities',
@@ -56,4 +68,5 @@ export const registerTools = (server: McpServer, run: ReviewCommandRunner): void
     },
     (input) => invoke(run, { tool: 'review_assess', input }),
   );
+  return reviewStatus;
 };

@@ -225,6 +225,7 @@ describe('RF-T6: what stays as it was', () => {
       'review_assess',
       'review_capabilities',
       'review_mode_status',
+      'review_status',
     ]);
     expect(JSON.stringify([tools, resources])).not.toMatch(/credential|api[-_ ]?key|secret|keychain/iu);
   });

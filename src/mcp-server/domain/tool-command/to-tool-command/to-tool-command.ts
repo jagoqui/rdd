@@ -24,6 +24,7 @@ export const toToolCommand = (call: ToolCall): ReadonlyArray<string> => {
   return matchBy('tool', call, {
     review: ({ input }): ReadonlyArray<string> => input.command,
     review_mode_status: () => ['mode', 'status'],
+    review_status: ({ input }) => (input.lineage === undefined ? ['status'] : ['status', `--lineage=${input.lineage}`]),
     review_capabilities: ({ input }) =>
       input.contract === undefined ? ['capabilities'] : ['capabilities', `--contract=${input.contract}`],
     review_assess: ({ input }) => ['assess', ...assessFlags(input)],

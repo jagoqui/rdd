@@ -227,6 +227,7 @@ Pirámide; detalle en [§17](#17-estrategia-de-pruebas).
 |---|---|---|
 | `review` | `{ command: string[] }` | Acepta todos los verbos del [Anexo A](#anexo-a-mapa-de-verbos). Valida los flags por verbo y rechaza los que no conoce. |
 | `review_mode_status` | `{}` | Solo lectura |
+| `review_status` | `{ lineage? }` | Solo lectura; ejecuta `status`. Es la única herramienta que enlaza la vista opcional de F4 (`ui://rdd/status-view.html`), y solo ante un host con MCP Apps |
 | `review_capabilities` | `{ contract? }` | Solo lectura |
 | `review_assess` | `{ base_ref?, committed_only?, escalate_item?, escalate_reason?, ... }` | Solo lectura; devuelve `rdd.review-assessment/v1` |
 

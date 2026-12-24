@@ -1,4 +1,4 @@
-export type TargetKind = 'current-changes' | 'base-diff' | 'fix-diff';
+export type TargetKind = 'current-changes' | 'base-diff' | 'fix-diff' | 'base-workspace-overlay';
 export type Projection = 'workspace' | 'staged';
 
 export interface SnapshotComponents {

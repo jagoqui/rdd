@@ -4,7 +4,7 @@ import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.
 import { listFirstParentTrees } from '#snapshot/application/list-first-parent-trees/list-first-parent-trees.ts';
 import type { ObjectDatabase } from '#snapshot/application/ports/object-database.port.ts';
 import { resolveHeadCommit } from '#snapshot/application/resolve-head-commit/resolve-head-commit.ts';
-import { BASE_DIFF_KIND } from '#snapshot/domain/identity/identity.constants.ts';
+import { BASE_DIFF_KIND, BASE_WORKSPACE_OVERLAY_KIND } from '#snapshot/domain/identity/identity.constants.ts';
 import { pathsDigest } from '#snapshot/domain/identity/paths-digest/paths-digest.ts';
 import { snapshotIdentity } from '#snapshot/domain/identity/snapshot-identity/snapshot-identity.ts';
 
@@ -19,6 +19,20 @@ export const baseDiffIdentity = ({ baseTree, candidateTree, paths }: BaseDiffRan
   const changedPathsDigest = pathsDigest(paths);
   return {
     identity: snapshotIdentity({ kind: BASE_DIFF_KIND, baseTree, candidateTree, pathsDigest: changedPathsDigest }),
+    pathsDigest: changedPathsDigest,
+  };
+};
+
+// The overlay identity differs from a base-diff one over the same trees: the live worktree is part of what was reviewed.
+export const overlayIdentity = ({ baseTree, candidateTree, paths }: BaseDiffRange) => {
+  const changedPathsDigest = pathsDigest(paths);
+  return {
+    identity: snapshotIdentity({
+      kind: BASE_WORKSPACE_OVERLAY_KIND,
+      baseTree,
+      candidateTree,
+      pathsDigest: changedPathsDigest,
+    }),
     pathsDigest: changedPathsDigest,
   };
 };

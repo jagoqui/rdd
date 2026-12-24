@@ -20,4 +20,12 @@ describe('snapshotIdentity pinned bytes', () => {
       'sha256:142b2fc17e83fff0d97f921833ad9342c20026ac48ac70e9e356502fdc1ad99a',
     );
   });
+
+  it('mints a pinned identity of its own for the workspace overlay, apart from any other kind over the same trees', () => {
+    const overlay = snapshotIdentity({ ...COMPONENTS, kind: 'base-workspace-overlay' });
+
+    expect(overlay).toBe('sha256:8c2cce319434eecdd6c57c393e144bbd627fe7beadbfbece0519e043402ef976');
+    expect(overlay).not.toBe(snapshotIdentity(COMPONENTS));
+    expect(snapshotIdentity({ ...COMPONENTS, kind: 'base-diff' })).not.toBe(overlay);
+  });
 });

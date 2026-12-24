@@ -30,9 +30,9 @@ export const VERB_SPECS = {
   },
   status: {
     value: [...CANDIDATE, 'lineage', 'revision', 'target'],
-    boolean: ['committed-only', 'next-transition', 'json'],
+    boolean: ['committed-only', 'workspace-overlay', 'next-transition', 'json'],
   },
-  start: { value: [...CANDIDATE, 'target', 'consent'], boolean: ['committed-only', 'json'] },
+  start: { value: [...CANDIDATE, 'target', 'consent'], boolean: ['committed-only', 'workspace-overlay', 'json'] },
   'capture-result': { value: LENS_SLOT, boolean: [] },
   'capture-refuter': { value: BINDING, boolean: [] },
   'capture-correction-plan': { value: [...BINDING, 'request-hash', 'correction-lines'], boolean: [] },

@@ -119,11 +119,14 @@ Dónde va el archivo (según la [documentación oficial de GitHub](https://docs.
 - Usuario: `~/.copilot/mcp-config.json`, con la clave `mcpServers`.
 - Repositorio: `.mcp.json` (gana si existen los dos) o `.github/mcp.json`. Aceptan el envoltorio `mcpServers` o un formato sin envoltorio. El CLI no lee `.vscode/mcp.json`. Un servidor del proyecto se carga solo después de confiar en la carpeta, y gana sobre el de usuario.
 
-Puntos **sin verificar** (la documentación no los fija):
+Verificado con Copilot CLI 1.0.126 (2026-12-24, `copilot mcp list` y `copilot mcp get` sobre un `.mcp.json` de prueba):
 
-- El valor de `type` para un servidor local: el ejemplo de configuración usa `"local"`, pero otras partes de la misma página nombran `stdio`. Si el cliente rechaza `"local"`, pruebe `"stdio"`.
-- Los nombres con que el modelo ve las herramientas. Compruébelo con `copilot mcp get rdd --json`.
-- Si `${VAR}` se expande en el archivo de usuario.
+- `type` acepta `"local"` y `"stdio"`: ambos se cargan y `mcp list` los muestra como `(local)`. El ejemplo de arriba vale con cualquiera de los dos.
+
+Puntos **sin verificar**:
+
+- Si `${VAR}` se expande al lanzar el servidor. `copilot mcp get` devuelve el texto literal (`${VAR}`), pero eso es la configuración sin procesar y no prueba nada sobre el lanzamiento. La documentación del CLI solo describe la sintaxis `"${VAR}"` dentro de `env`; no confirma `args` ni `command`. Hasta comprobarlo, ponga la ruta del repositorio literal en `args`.
+- Los nombres con que el modelo ve las herramientas. Solo se ven dentro de una sesión activa; ni la documentación ni `copilot mcp get rdd --json` lo fijan.
 
 **Empaquetado como plugin.** Un plugin de Copilot CLI puede traer el servidor: en el formato legado, el campo `mcpServers` de `plugin.json` apunta a un `.mcp.json` o trae las definiciones en línea; en Agent Plugins 1.0 va en un `mcp.json` en la raíz del plugin (transportes `stdio`, `streamable-http`, `sse`). La documentación no define un prefijo de espacio de nombres: la identidad es el nombre del servidor, y una definición de plugin sustituye a una de usuario con el mismo nombre. Registrar `rdd` por este camino es opcional; el MCP sigue siendo el producto.
 

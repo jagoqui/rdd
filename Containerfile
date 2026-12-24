@@ -14,6 +14,7 @@ FROM base AS build
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY tsconfig.json tsdown.config.ts ./
 COPY config ./config
+COPY ui ./ui
 COPY src ./src
 RUN pnpm build
 

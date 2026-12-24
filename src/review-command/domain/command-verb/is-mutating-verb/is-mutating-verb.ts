@@ -12,10 +12,16 @@ const MUTATING_VERBS: ReadonlyArray<VerbName> = [
   'invalidate',
   'abandon',
   'reclaim',
+  'reopen-results',
 ];
 
 // `mode` mutates only when it enables or disables; `status` and an absent action only read.
 const MODE_CHANGES: ReadonlyArray<string | undefined> = ['enable', 'disable'];
 
-export const isMutatingVerb = (verb: VerbName, { action }: CommandFlags): boolean =>
-  verb === 'mode' ? MODE_CHANGES.includes(action) : MUTATING_VERBS.includes(verb);
+// `reopen-results --prepare` only previews the authorization text, so it reads.
+export const isMutatingVerb = (verb: VerbName, { action, prepare }: CommandFlags): boolean => {
+  if (verb === 'mode') {
+    return MODE_CHANGES.includes(action);
+  }
+  return verb === 'reopen-results' ? prepare !== 'true' : MUTATING_VERBS.includes(verb);
+};

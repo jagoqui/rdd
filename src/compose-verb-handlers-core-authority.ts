@@ -3,6 +3,7 @@ import { createAcknowledgePorts } from '#compose-acknowledge.ts';
 import { createInspectAuthorityPorts } from '#compose-inspect-authority.ts';
 import { createInvalidatePorts } from '#compose-invalidate.ts';
 import { createReclaimPorts } from '#compose-reclaim.ts';
+import { createReopenResultsPorts } from '#compose-reopen-results.ts';
 import { createValidatePorts } from '#compose-validate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, failed, refused } from '#compose-verb-handlers-core-result.ts';
@@ -12,6 +13,7 @@ import type { VerbHandler } from '#review-command/application/ports/verb-handler
 import { inspectAuthority } from '#review-inspect-authority/application/inspect-authority/inspect-authority.use-case.ts';
 import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
 import { reclaimIncompleteStore } from '#review-reclaim/application/reclaim-store/reclaim-store.use-case.ts';
+import { reopenResults } from '#review-reopen-results/application/reopen-results/reopen-results.use-case.ts';
 import { validateGate } from '#review-validate/application/validate-gate/validate-gate.use-case.ts';
 
 export const createAcknowledgeHandler =
@@ -78,4 +80,22 @@ export const createReclaimHandler =
     const { lineage, reason, actor } = flags;
     const outcome = await reclaimIncompleteStore(await createReclaimPorts(options), { lineage, reason, actor });
     return outcome.kind === 'reclaimed' ? completed(outcome.wire) : refused('review.reclaim', outcome, lineage);
+  };
+
+// Maintenance too: reopening quarantines admitted results and is sanctioned apart from the mode switch.
+export const createReopenResultsHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { lineage, reason, actor, target, prepare } = flags;
+    const outcome = await reopenResults(await createReopenResultsPorts(options), {
+      lineage,
+      expectedRevision: flags['expected-revision'],
+      target,
+      reason,
+      actor,
+      quarantineLens: flags['quarantine-lens'],
+      prepare,
+      maintainerAuthorization: flags['maintainer-authorization'],
+    });
+    return outcome.kind === 'refused' ? refused('review.reopen-results', outcome, lineage) : completed(outcome.wire);
   };

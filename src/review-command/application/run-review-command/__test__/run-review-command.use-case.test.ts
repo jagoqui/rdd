@@ -20,6 +20,7 @@ const handlersWith = (overrides: Partial<VerbHandlers>): VerbHandlers => ({
   abandon: ok,
   'inspect-authority': ok,
   reclaim: ok,
+  'reopen-results': ok,
   schema: ok,
   ...overrides,
 });

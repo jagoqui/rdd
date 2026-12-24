@@ -155,7 +155,8 @@ pnpm test
 | `pnpm test` | Vitest with v8 coverage; 100 % thresholds on `domain`, `application` and `infrastructure` |
 | `pnpm test:related <files>` | Runs only the tests related to the given files |
 | `pnpm test:mutation` | Stryker mutation testing over the `domain` layers |
-| `pnpm build` | Bundles `src/main.ts` into `dist/rdd-mcp.js` with tsdown |
+| `pnpm build` | Builds the status view (`build:ui`, one HTML file) and bundles `src/main.ts` into `dist/rdd-mcp.js` with tsdown |
+| `pnpm build:ui` | Builds only the optional status view (Vite, single file) |
 | `pnpm bench:freeze -- --runs 1` | Measures the freeze on a copy of a reference repository and checks it against git |
 
 ## Project layout

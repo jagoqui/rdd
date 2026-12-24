@@ -42,6 +42,9 @@
       "items": {
         "$ref": "#/$defs/collect_input"
       }
+    },
+    "forecast": {
+      "$ref": "#/$defs/forecast"
     }
   },
   "allOf": [
@@ -63,7 +66,8 @@
           "stop": false,
           "target": {},
           "next_transition": {},
-          "inputs": false
+          "inputs": false,
+          "forecast": {}
         },
         "required": ["target", "next_transition"]
       }
@@ -94,7 +98,8 @@
           "target": {},
           "lineage_id": {},
           "revision": {},
-          "inputs": {}
+          "inputs": {},
+          "forecast": {}
         },
         "required": ["target", "lineage_id", "revision", "inputs"]
       }
@@ -135,7 +140,8 @@
           "description": false,
           "next_transition": false,
           "stop": {},
-          "inputs": false
+          "inputs": false,
+          "forecast": {}
         },
         "required": ["stop"]
       }
@@ -176,7 +182,8 @@
           "revision": false,
           "next_transition": false,
           "stop": false,
-          "inputs": false
+          "inputs": false,
+          "forecast": false
         },
         "required": ["description"]
       }
@@ -355,6 +362,76 @@
           }
         }
       }
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon", "steps"],
+      "properties": {
+        "horizon": {
+          "enum": ["partial", "terminal"]
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step", "kind", "reason_code", "description"],
+            "properties": {
+              "step": {
+                "const": 1
+              },
+              "kind": {
+                "enum": ["execute", "collect", "stop"]
+              },
+              "reason_code": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "steps": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "stop"
+                    }
+                  },
+                  "required": ["kind"],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "horizon": {
+                "const": "terminal"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "horizon": {
+                "const": "partial"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

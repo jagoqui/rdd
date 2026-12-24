@@ -9,6 +9,7 @@ import type {
   CollectReasonCode,
   StatusCollectWire,
 } from '#review-start/domain/start-result/start-result.model.ts';
+import { toForecast } from '#review-start/domain/start-result/to-forecast/to-forecast.ts';
 import { toTargetWire } from '#review-start/domain/start-result/to-target-wire/to-target-wire.ts';
 import { buildTransition } from '#shared/domain/transition/build-transition/build-transition.ts';
 
@@ -30,5 +31,6 @@ export const buildCollectTransition = (
   lineage_id: lineage,
   revision,
   target: toTargetWire(target),
+  forecast: toForecast('collect', reasonCode),
   inputs: inputs.map(toInputWire),
 });

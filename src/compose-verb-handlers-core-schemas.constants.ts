@@ -39,6 +39,9 @@ import validatorSchema from '#review-capture/domain/validator/rdd-review-validat
 import failureSchema from '#review-command/domain/failure-envelope/rdd-review-integration-failure.schema.json' with {
   type: 'json',
 };
+import authorityInspectionSchema from '#review-inspect-authority/domain/authority-inspection-wire/rdd-review-authority-inspection.schema.json' with {
+  type: 'json',
+};
 import invalidatedSchema from '#review-invalidate/domain/invalidated-wire/rdd-review-invalidated.schema.json' with {
   type: 'json',
 };
@@ -60,6 +63,7 @@ export const PUBLISHED_SCHEMAS: ReadonlyMap<string, object> = new Map<string, ob
   ['rdd.review-acknowledged/v1', acknowledgedSchema],
   ['rdd.review-invalidated/v1', invalidatedSchema],
   ['rdd.review-abandoned/v1', abandonedSchema],
+  ['rdd.review-authority-inspection/v1', authorityInspectionSchema],
   ['rdd.review-gate-result/v1', gateResultSchema],
   ['rdd.review-integration.failure/v2', failureSchema],
   ['rdd.review-integration.capabilities/v2.6', capabilitiesSchema],

@@ -184,6 +184,8 @@
         "src/review-acknowledge/domain/acknowledged-wire/**",
         "src/review-invalidate/domain/invalidated-wire/**",
         "src/review-abandon/domain/abandoned-wire/**",
+        "src/review-inspect-authority/domain/authority-inspection-wire/**",
+        "src/review-inspect-authority/application/inspect-authority/**",
         "src/review-command/domain/failure-envelope/**",
         "src/review-capture/domain/capture-wire/**",
         "src/review-capabilities/**",
@@ -203,7 +205,8 @@
         "src/__test__/compose-review*",
         "src/__test__/compose-acknowledge*",
         "src/__test__/compose-invalidate*",
-        "src/__test__/compose-abandon*"
+        "src/__test__/compose-abandon*",
+        "src/__test__/compose-inspect-authority*"
       ],
       "linter": {
         "rules": {

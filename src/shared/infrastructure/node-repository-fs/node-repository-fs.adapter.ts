@@ -91,6 +91,7 @@ export const createNodeRepositoryFs = (platform: NodeJS.Platform = process.platf
     return platform === 'win32' ? target.replaceAll('\\', '/') : target;
   },
   readdir: (path) => fsp.readdir(path),
+  realpath: (path) => undefinedWhenMissing(() => fsp.realpath(path)),
   mkdir: async (path) => {
     await fsp.mkdir(path, { recursive: true });
   },

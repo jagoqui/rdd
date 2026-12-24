@@ -40,6 +40,11 @@ const readLayer = async (fs: RepositoryFs, file: string, base: string): Promise<
   return bytes === undefined ? undefined : { base, rules: parseIgnoreRules(decoder.decode(bytes)) };
 };
 
+// Git records the real path of a worktree, while the walk may reach it through a symlink (macOS `/var`) or a Windows
+// short name, so both sides are compared canonically when the file system can say what that is.
+const canonical = async (fs: RepositoryFs, path: string): Promise<string> =>
+  (await fs.realpath?.(path)) ?? resolve(path);
+
 // Linked worktrees of this repository register `<commonDir>/worktrees/<id>/gitdir`, which names `<worktree>/.git`.
 const registeredWorktrees = async (fs: RepositoryFs, commonDir: string): Promise<ReadonlySet<string>> => {
   const root = join(commonDir, 'worktrees');
@@ -48,7 +53,8 @@ const registeredWorktrees = async (fs: RepositoryFs, commonDir: string): Promise
   }
   const ids = await fs.readdir(root);
   const files = await Promise.all(ids.map((id) => fs.readFileIfExists(join(root, id, 'gitdir'))));
-  return new Set(files.filter(isDefined).map((bytes) => resolve(dirname(decoder.decode(bytes).trim()))));
+  const worktrees = files.filter(isDefined).map((bytes) => dirname(decoder.decode(bytes).trim()));
+  return new Set(await Promise.all(worktrees.map((path) => canonical(fs, path))));
 };
 
 const isIgnored = (context: WalkContext, upper: ReadonlyArray<IgnoreLayer>, path: string, isDirectory: boolean) =>
@@ -61,7 +67,7 @@ const visitDirectory = async (context: WalkContext, upper: ReadonlyArray<IgnoreL
     return;
   }
   if ((await context.fs.lstat(join(absolute, '.git'))) !== undefined) {
-    if (context.linkedWorktrees.has(resolve(absolute))) {
+    if (context.linkedWorktrees.has(await canonical(context.fs, absolute))) {
       return;
     }
     throw new UntrackedScopeRefusalError(

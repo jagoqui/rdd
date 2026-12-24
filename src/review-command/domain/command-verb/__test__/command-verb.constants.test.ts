@@ -59,7 +59,7 @@ describe('verb catalog', () => {
     });
   });
 
-  it.each(['recover', 'repair', 'reopen-results', 'store-reset', 'stop-hook', 'sync'])(
+  it.each(['recover', 'repair', 'store-reset', 'stop-hook', 'sync'])(
     'keeps %s out of the catalog as unsupported',
     (verb) => {
       expect(parseCommand([verb])).toMatchObject({ kind: 'rejected', code: 'verb_unsupported' });

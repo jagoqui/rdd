@@ -4,6 +4,7 @@ import {
   createInspectAuthorityHandler,
   createInvalidateHandler,
   createReclaimHandler,
+  createReopenResultsHandler,
   createValidateHandler,
 } from '#compose-verb-handlers-core-authority.ts';
 import type { CoreVerbHandlers, CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
@@ -28,5 +29,6 @@ export const createCoreVerbHandlers = (options: CoreVerbHandlersOptions): CoreVe
   abandon: createAbandonHandler(options),
   'inspect-authority': createInspectAuthorityHandler(options),
   reclaim: createReclaimHandler(options),
+  'reopen-results': createReopenResultsHandler(options),
   schema: createSchemaHandler(),
 });

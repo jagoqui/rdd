@@ -40,6 +40,7 @@
         "review.abandon",
         "review.inspect-authority",
         "review.reclaim",
+        "review.reopen-results",
         "review.schema",
         "review.command"
       ]

@@ -72,6 +72,25 @@ export interface UnachievableLens {
   readonly detail?: string;
 }
 
+export interface ReopenedResultRef {
+  readonly role: CaptureRole;
+  readonly lens?: ReviewLens;
+  readonly order: number;
+  readonly subjectHash: string;
+  readonly artifactDigest: string;
+  readonly resultHash: string;
+}
+
+// Payload-free audit of a maintainer reopening admitted results: only hashes of what was quarantined survive.
+export interface ResultReopen {
+  readonly reason: string;
+  readonly actor: string;
+  readonly previousRevision: string;
+  readonly quarantineLenses: ReadonlyArray<ReviewLens>;
+  readonly removed: ReadonlyArray<ReopenedResultRef>;
+  readonly reopenedAt: string;
+}
+
 export interface ReviewCapture {
   readonly phaseEpoch: number;
   readonly admittedRoles: ReadonlyArray<AdmittedRole>;
@@ -93,6 +112,7 @@ export interface ReviewState {
   readonly escalation?: ReviewEscalation;
   readonly reviewer?: ReviewerBackendState;
   readonly capture?: ReviewCapture;
+  readonly resultReopens?: ReadonlyArray<ResultReopen>;
   readonly correctionBudget: number;
   readonly changedLines: number;
   readonly agent?: string;

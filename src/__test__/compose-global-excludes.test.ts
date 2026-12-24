@@ -28,7 +28,7 @@ describe('resolveGlobalExcludeFiles', () => {
   });
 
   it('honors an absolute XDG_CONFIG_HOME and ignores a relative one', async () => {
-    expect((await resolveWith({}, { XDG_CONFIG_HOME: '/xdg' })).found).toEqual(['/xdg/git/ignore']);
+    expect((await resolveWith({}, { XDG_CONFIG_HOME: '/xdg' })).found).toEqual([join('/xdg', 'git', 'ignore')]);
     const relative = await resolveWith({}, { XDG_CONFIG_HOME: 'rel' });
     expect(relative.found).toEqual([join(relative.home, '.config', 'git', 'ignore')]);
   });

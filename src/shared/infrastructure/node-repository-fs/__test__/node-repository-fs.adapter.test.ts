@@ -125,7 +125,7 @@ describe('createNodeRepositoryFs realpath', () => {
     symlinkSync(join(root, 'dir'), join(root, 'dir-link'), 'dir');
 
     await expect(fs.realpath?.(join(root, 'dir-link', 'file.txt'))).resolves.toBe(
-      realpathSync(join(root, 'dir', 'file.txt')),
+      realpathSync.native(join(root, 'dir', 'file.txt')),
     );
     await expect(fs.realpath?.(join(root, 'missing'))).resolves.toBeUndefined();
   });

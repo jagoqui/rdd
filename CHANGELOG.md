@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.0](https://github.com/jagoqui/rdd/compare/v1.4.0...v1.5.0) (2026-12-24)
+
+
+### Features
+
+* **mcp-server:** add the optional read-only status view (MCP App) ([282354f](https://github.com/jagoqui/rdd/commit/282354f2d325028aba70c20183d02b1c4a26acb1))
+* **mcp-server:** add the review_status tool and its optional MCP App view ([d55b1d7](https://github.com/jagoqui/rdd/commit/d55b1d71937693798cef2ad8e00acdffdffcc912))
+* **status-view:** project a status result to the fields the view may show ([a59fc5e](https://github.com/jagoqui/rdd/commit/a59fc5e8513dd4bfd17d473466fd9badeef9f9bd))
+
+
+### Bug Fixes
+
+* **container:** copy the status view sources into the build stage ([7fa0227](https://github.com/jagoqui/rdd/commit/7fa0227ad0d4d9a70a4995c613b6aa4bbcdea95e))
+* **container:** copy the status view sources into the build stage ([ec034b2](https://github.com/jagoqui/rdd/commit/ec034b2a883d258dd6b2b88f53335aae5edff64b))
+
 ## [1.4.0](https://github.com/jagoqui/rdd/compare/v1.3.0...v1.4.0) (2026-12-24)
 
 

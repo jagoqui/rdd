@@ -1,5 +1,4 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 
 import { promptOf } from '#__test__/compose-capture.replies.ts';
 import { REVIEWER_ENV, sandbox } from '#__test__/compose-review.harness.ts';

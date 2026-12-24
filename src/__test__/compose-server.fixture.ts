@@ -1,6 +1,4 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { ElicitationCompleteNotificationSchema, ElicitRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 
 import { sandbox } from '#__test__/compose-review.harness.ts';
 import { createReviewServer } from '#compose-server.ts';
@@ -75,7 +73,7 @@ export const connect = async (workspace: string, options: ConnectOptions = {}) =
   });
   const client = new Client({ name: 'minimal-client', version: '0.0.0' }, declaredElicitation(options));
   if (elicitation !== undefined || urlElicitation !== undefined) {
-    client.setRequestHandler(ElicitRequestSchema, ({ params }): ElicitationAnswer => {
+    client.setRequestHandler('elicitation/create', ({ params }): ElicitationAnswer => {
       if (params.mode === 'url' && urlElicitation !== undefined) {
         return urlElicitation({ message: params.message, url: params.url, elicitationId: params.elicitationId });
       }
@@ -83,7 +81,7 @@ export const connect = async (workspace: string, options: ConnectOptions = {}) =
     });
   }
   if (onElicitationComplete !== undefined) {
-    client.setNotificationHandler(ElicitationCompleteNotificationSchema, ({ params }) =>
+    client.setNotificationHandler('notifications/elicitation/complete', ({ params }) =>
       onElicitationComplete(params.elicitationId),
     );
   }

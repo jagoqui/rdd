@@ -1,14 +1,14 @@
 import { request } from 'node:http';
 
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/server';
 
 import { startStreamableHttp } from '#http-entry/infrastructure/streamable-http-listener/streamable-http-listener.adapter.ts';
 
 const { handleRequest, TRANSPORT_EXPORT } = vi.hoisted(() => ({
   handleRequest: vi.fn(),
-  TRANSPORT_EXPORT: 'StreamableHTTPServerTransport',
+  TRANSPORT_EXPORT: 'NodeStreamableHTTPServerTransport',
 }));
-vi.mock('@modelcontextprotocol/sdk/server/streamableHttp.js', () => ({
+vi.mock('@modelcontextprotocol/node', () => ({
   [TRANSPORT_EXPORT]: class {
     start = async () => undefined;
     close = async () => undefined;

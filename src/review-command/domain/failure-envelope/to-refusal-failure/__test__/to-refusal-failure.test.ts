@@ -45,6 +45,8 @@ const USE_CASE_REASONS = [
   'token_mismatch',
   'not_pristine',
   'authorization_mismatch',
+  'authority_present',
+  'residue_unsupported',
   'gate_invalid',
   'contract_unsupported',
   'workspace_unavailable',

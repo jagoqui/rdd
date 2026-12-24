@@ -28,6 +28,7 @@ const tableOf = () => {
     invalidate: spy('invalidate'),
     abandon: spy('abandon'),
     'inspect-authority': spy('inspect-authority'),
+    reclaim: spy('reclaim'),
     schema: spy('schema'),
   };
   return { calls, handlers };
@@ -51,19 +52,24 @@ describe('guardWorkspace', () => {
     expect(calls).toEqual(['capabilities', 'start']);
   });
 
-  it.each(['capabilities', 'start', 'capture-result', 'acknowledge-approved', 'invalidate', 'abandon'] as const)(
-    'stops %s with workspace_unavailable and never reaches the handler without a connector',
-    async (verb) => {
-      const { handlers, calls } = tableOf();
-      const result = await guardWorkspace(
-        handlers,
-        connector(async () => false),
-      )[verb]({ flags: {} });
-      expect(result.isError).toBe(true);
-      expect(result.body).toMatchObject({ operation: `review.${verb}`, code: 'workspace_unavailable' });
-      expect(calls).toEqual([]);
-    },
-  );
+  it.each([
+    'capabilities',
+    'start',
+    'capture-result',
+    'acknowledge-approved',
+    'invalidate',
+    'abandon',
+    'reclaim',
+  ] as const)('stops %s with workspace_unavailable and never reaches the handler without a connector', async (verb) => {
+    const { handlers, calls } = tableOf();
+    const result = await guardWorkspace(
+      handlers,
+      connector(async () => false),
+    )[verb]({ flags: {} });
+    expect(result.isError).toBe(true);
+    expect(result.body).toMatchObject({ operation: `review.${verb}`, code: 'workspace_unavailable' });
+    expect(calls).toEqual([]);
+  });
 
   it('stops mode enable and disable but lets mode status read', async () => {
     const { handlers, calls } = tableOf();

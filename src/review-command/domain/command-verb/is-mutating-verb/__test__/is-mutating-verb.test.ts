@@ -12,6 +12,7 @@ describe('isMutatingVerb', () => {
     'acknowledge-approved',
     'invalidate',
     'abandon',
+    'reclaim',
   ] as const)('treats %s as mutating', (verb) => {
     expect(isMutatingVerb(verb, {})).toBe(true);
   });
@@ -22,7 +23,7 @@ describe('isMutatingVerb', () => {
 
   it('classifies every published verb', () => {
     const mutating = VERB_NAMES.filter((verb) => isMutatingVerb(verb, {}));
-    expect(mutating).toHaveLength(9);
+    expect(mutating).toHaveLength(10);
   });
 
   it.each(['enable', 'disable'])('treats mode %s as mutating', (action) => {

@@ -1,6 +1,7 @@
+import { CURRENT_CONTRACT } from '#shared/domain/contract-registry/contract-registry.constants.ts';
 export const CONSENT_SCHEMA_ID = 'rdd.review-integration.consent/v3';
 
-export const CONSENT_CONTRACT_ID = 'rdd.review-integration/v2';
+export const CONSENT_CONTRACT_ID = CURRENT_CONTRACT;
 
 export const START_OPERATION = 'review.start';
 

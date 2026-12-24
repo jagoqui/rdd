@@ -7,8 +7,8 @@
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
-      "reason": "additive optional field of this server (reviewer_backends from the provider, consent_channel relay, elicitation or none)",
-      "differences": ["extra consent_channel", "extra reviewer_backends"]
+      "reason": "additive optional field of this server (reviewer_backends from the provider, consent_channel relay, elicitation or none, supported_contracts from the contract registry)",
+      "differences": ["extra consent_channel", "extra reviewer_backends", "extra supported_contracts"]
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],

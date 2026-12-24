@@ -12,8 +12,6 @@ import {
 
 export const FAILURE_SCHEMA_ID = 'rdd.review-integration.failure/v2';
 
-export const FAILURE_CONTRACT_ID = 'rdd.review-integration/v2';
-
 export const SAFE_DETAIL = /^[A-Za-z0-9._-]{1,64}$/u;
 
 export const CANONICAL_LINEAGE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;

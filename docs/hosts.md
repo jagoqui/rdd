@@ -1,6 +1,6 @@
 # Registrar RDD MCP en un host
 
-> Cómo conectar el servidor `rdd-mcp` por `stdio` a Claude Code, VS Code y Copilot. Contexto: [PRD §8](PRD.md#8-superficie-mcp), [§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente), RF-T1 y RF-H3.
+> Cómo conectar el servidor `rdd-mcp` por `stdio` a Claude Code, Claude Desktop, VS Code, Copilot y agy. Contexto: [PRD §8](PRD.md#8-superficie-mcp), [§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente), RF-T1 y RF-H3.
 
 ## Cómo arranca el servidor
 
@@ -99,7 +99,7 @@ Registro por espacio de trabajo en `.vscode/mcp.json`:
 
 ## Copilot (CLI y SDK)
 
-Estas variantes comparten el formato `mcpServers` de una entrada local. Los nombres exactos de las claves los define cada versión del cliente; lo que RDD necesita es el comando y `--workspace`:
+Estas variantes comparten el formato `mcpServers` de una entrada local. Lo que RDD necesita es el comando y `--workspace`:
 
 ```json
 {
@@ -114,7 +114,95 @@ Estas variantes comparten el formato `mcpServers` de una entrada local. Los nomb
 }
 ```
 
+Dónde va el archivo (según la [documentación oficial de GitHub](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)):
+
+- Usuario: `~/.copilot/mcp-config.json`, con la clave `mcpServers`.
+- Repositorio: `.mcp.json` (gana si existen los dos) o `.github/mcp.json`. Aceptan el envoltorio `mcpServers` o un formato sin envoltorio. El CLI no lee `.vscode/mcp.json`. Un servidor del proyecto se carga solo después de confiar en la carpeta, y gana sobre el de usuario.
+
+Puntos **sin verificar** (la documentación no los fija):
+
+- El valor de `type` para un servidor local: el ejemplo de configuración usa `"local"`, pero otras partes de la misma página nombran `stdio`. Si el cliente rechaza `"local"`, pruebe `"stdio"`.
+- Los nombres con que el modelo ve las herramientas. Compruébelo con `copilot mcp get rdd --json`.
+- Si `${VAR}` se expande en el archivo de usuario.
+
+**Empaquetado como plugin.** Un plugin de Copilot CLI puede traer el servidor: en el formato legado, el campo `mcpServers` de `plugin.json` apunta a un `.mcp.json` o trae las definiciones en línea; en Agent Plugins 1.0 va en un `mcp.json` en la raíz del plugin (transportes `stdio`, `streamable-http`, `sse`). La documentación no define un prefijo de espacio de nombres: la identidad es el nombre del servidor, y una definición de plugin sustituye a una de usuario con el mismo nombre. Registrar `rdd` por este camino es opcional; el MCP sigue siendo el producto.
+
 Si el cliente permite un directorio de trabajo para la entrada `stdio` (por ejemplo `workingDirectory` en el SDK de Copilot), puede usarse en lugar de `--workspace`: el servidor toma el directorio del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)).
+
+## Claude Desktop
+
+Registro global en `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`; Windows: `%APPDATA%\Claude\claude_desktop_config.json`). Claude Desktop no tiene un directorio de proyecto, así que el workspace va fijo con `--workspace`:
+
+```json
+{
+  "mcpServers": {
+    "rdd": {
+      "command": "npx",
+      "args": ["-y", "@jagoqui/rdd", "--workspace", "/ruta/al/repositorio"]
+    }
+  }
+}
+```
+
+Reinicia la aplicación tras editar el archivo. Para otro repositorio, registra otra entrada con otro nombre (`rdd-otro`) o cambia la ruta.
+
+## agy y agy CLI (Antigravity)
+
+`agy`, el IDE Antigravity y la app comparten el mismo formato. Fuente: <https://www.antigravity.google/docs/cli/mcp>.
+
+| Ámbito | Archivo |
+|---|---|
+| Global (todos los proyectos) | `~/.gemini/config/mcp_config.json` |
+| Por espacio de trabajo | `<workspace>/.agents/mcp_config.json` |
+
+La raíz es `mcpServers`; una entrada local lleva `command`, `args`, `env` y `cwd` opcionales, y **no lleva `type`** (el transporte se deduce de `command` o `serverUrl`):
+
+```json
+{
+  "mcpServers": {
+    "rdd": {
+      "command": "rdd-mcp",
+      "args": ["--workspace", "/ruta/al/repositorio"]
+    }
+  }
+}
+```
+
+Por línea de comandos, que escribe en el archivo global: `agy mcp add rdd -- rdd-mcp --workspace "$PWD"`.
+
+- **Activar y desactivar:** `agy mcp enable rdd` y `agy mcp disable rdd` (la entrada se conserva), o `/mcp` dentro de `agy`; en el archivo, `"disabled": true`.
+- **Variables del revisor:** el campo `env` está documentado para servidores `stdio` (`agy mcp add -e CLAVE=valor`). Una publicación comunitaria sin verificar dice que puede no aplicarse; si el revisor no encuentra `RDD_REVIEWER_API_KEY`, ponla en el entorno desde el que lanzas `agy` o usa el llavero del sistema ([abajo](#dónde-se-guarda-la-credencial-entorno-o-llavero-del-sistema)).
+- **No verificado:** la página no dice dónde lee `agy` las instrucciones globales ni si el MCP de workspace exige confiar en la carpeta en el CLI y el IDE (en la app, sí). Mientras tanto, usa el prompt MCP `rdd-orchestrator` o el archivo de instrucciones que tu versión de `agy` lea.
+
+## Una sola instrucción para cualquier host
+
+El cliente solo necesita registrar el servidor y una instrucción persistente. Esta frase sirve en cualquier host (`CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, instrucciones globales de `agy` o del cliente):
+
+```markdown
+Antes de dar por terminado un cambio que modifica código, lee `rdd://contract/orchestrator` del servidor MCP `rdd`, llama a `review_assess` y sigue solo el `next_transition` que devuelva.
+```
+
+El contrato completo (skills, subagentes, reglas del ciclo) viaja por el recurso y por el prompt `rdd-orchestrator`: no hay que copiarlo al cliente, y se actualiza con el servidor ([digest](#el-digest-del-contrato)).
+
+## Activar, desactivar y quitar
+
+| Qué quieres | Cómo |
+|---|---|
+| Desactivar RDD sin quitar nada | Pide al agente `review` con `mode disable --scope clone` (solo este clon) o `mode disable --scope global`; el alcance es obligatorio. `mode enable` con el mismo alcance lo reactiva y `review_mode_status` lo consulta |
+| Suspender el servidor en el cliente | Claude Code: `/mcp`; `agy`: `agy mcp disable rdd`; VS Code: el control de servidores MCP; o `"disabled": true` donde el host lo admita |
+| Quitar RDD | Borra la entrada `rdd` del archivo de configuración del host y la frase de instrucción |
+
+## Plugin de Claude Code (solo para pruebas)
+
+El producto es el servidor MCP. `plugin/claude` es un plugin mínimo para probarlo sin tocar la configuración del proyecto: declara el servidor y nada más (sin hooks, skills ni subagentes).
+
+```bash
+claude --plugin-dir ./plugin/claude
+```
+
+El servidor toma el directorio de trabajo del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)). Se espera que en Claude Code sea el proyecto abierto, pero **no está verificado**: el plugin no se ha cargado en una sesión real. Si no lo es, registra el servidor con `--workspace`.
+
+El paquete se publica en GitHub Packages mientras el repositorio es privado, así que `npx -y @jagoqui/rdd` (también en la receta de Claude Desktop) solo funciona con el registro del alcance y un token `read:packages` en `NODE_AUTH_TOKEN`; ver el [README](../README.md#run-without-installing). Sin eso, instala el binario `rdd-mcp` y usa `command: "rdd-mcp"`.
 
 ## El backend del revisor y su entorno
 

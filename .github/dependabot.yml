@@ -14,6 +14,11 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # fast-check 5 drops the default export; every property test imports it that way.
+      - dependency-name: fast-check
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: github-actions
     directory: /
     schedule:

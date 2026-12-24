@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 
 import { callTool } from '#mcp-server/application/call-tool/call-tool.use-case.ts';
 import type { ReviewCommandRunner } from '#mcp-server/application/ports/review-command-runner.port.ts';

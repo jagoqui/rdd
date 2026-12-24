@@ -1,4 +1,4 @@
-import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import type { Client } from '@modelcontextprotocol/client';
 import { blockerResult, refuterResult, validatorResult } from '#__test__/compose-capture.replies.ts';
 import { newRepository, write } from '#__test__/compose-review.harness.ts';
 import {

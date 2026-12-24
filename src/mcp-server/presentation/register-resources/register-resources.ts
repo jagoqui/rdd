@@ -1,5 +1,4 @@
-import { type McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
+import { type McpServer, ProtocolError, ProtocolErrorCode, ResourceTemplate } from '@modelcontextprotocol/server';
 import type { ResourceOutcome, ResourcePorts } from '#mcp-server/application/read-resource/read-resource.model.ts';
 import { readResource } from '#mcp-server/application/read-resource/read-resource.use-case.ts';
 import {
@@ -13,7 +12,7 @@ import { schemaResourceUri } from '#mcp-server/domain/resource-uri/resource-uri.
 const read = async (ports: ResourcePorts, uri: URL) => {
   const outcome: ResourceOutcome = await readResource(ports, uri.href);
   if (outcome.kind === 'unknown') {
-    throw new McpError(ErrorCode.InvalidParams, 'Resource not found');
+    throw new ProtocolError(ProtocolErrorCode.InvalidParams, 'Resource not found');
   }
   return { contents: [{ uri: outcome.uri, mimeType: outcome.mimeType, text: outcome.text }] };
 };

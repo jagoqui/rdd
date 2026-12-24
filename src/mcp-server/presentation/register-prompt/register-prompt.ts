@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 
 import { ORCHESTRATOR_PROMPT } from '#mcp-server/domain/resource-uri/resource-uri.constants.ts';
 

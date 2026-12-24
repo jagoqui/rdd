@@ -1,4 +1,4 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer } from '@modelcontextprotocol/server';
 
 import { SERVER_INSTRUCTIONS } from '#mcp-server/domain/server-instructions/server-instructions.constants.ts';
 import type { McpServerDeps } from '#mcp-server/presentation/create-mcp-server/create-mcp-server.model.ts';

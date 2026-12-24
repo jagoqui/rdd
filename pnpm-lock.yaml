@@ -194,8 +194,8 @@ importers:
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
       isomorphic-git:
-        specifier: 1.45.7
-        version: 1.45.7
+        specifier: 1.45.16
+        version: 1.45.16
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -2039,8 +2039,8 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  isomorphic-git@1.45.7:
-    resolution: {integrity: sha512-T8wSZn4UlwWpzpJ5u+MPBoIII954toldZnaFhh/qiUWdaEFCgt5KrgV7orqQ9pKDX6jGcvghS/a+8Ig921DAtw==}
+  isomorphic-git@1.45.16:
+    resolution: {integrity: sha512-+GyfWVBmUmaO0Bf8xneG1NL7G1y7rFw2wmNjTZogHBMJwafZjyo0W7WiGx1JCHZG0yzEi51mYxItp9au9Q4Iew==}
     engines: {node: '>=14.17'}
     hasBin: true
 
@@ -4662,7 +4662,7 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isomorphic-git@1.45.7:
+  isomorphic-git@1.45.16:
     dependencies:
       async-lock: 1.5.0
       clean-git-ref: 2.0.1

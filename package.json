@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "isomorphic-git": "1.45.7",
+    "isomorphic-git": "1.45.16",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -27,6 +27,7 @@ const tableOf = () => {
     validate: spy('validate'),
     invalidate: spy('invalidate'),
     abandon: spy('abandon'),
+    'inspect-authority': spy('inspect-authority'),
     schema: spy('schema'),
   };
   return { calls, handlers };

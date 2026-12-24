@@ -37,6 +37,7 @@ const approved = toStatusExecuteWire(
   }),
   { lineage: 'review-0123456789abcdef', revision: REVISION },
 );
+const stopWire = toStatusStopWire('lineage_unknown', {});
 const check = (value: unknown): boolean => validate(value);
 
 describe('rdd.review-status/v1 contract: accepted answers', () => {
@@ -105,6 +106,21 @@ describe('rdd.review-status/v1 contract: rejected answers', () => {
     ['an unknown action', { ...fresh, action: 'resolve' }],
     ['a collect without its inputs', { ...fresh, action: 'collect' }],
     ['a malformed target identity', { ...fresh, target: { kind: 'current-changes', identity: 'sha1:x' } }],
+    ['a stop with a partial forecast', { ...stopWire, forecast: { ...stopWire.forecast, horizon: 'partial' } }],
+    ['an execute with a terminal forecast', { ...fresh, forecast: { ...fresh.forecast, horizon: 'terminal' } }],
+    [
+      'a forecast with two steps',
+      { ...fresh, forecast: { ...fresh.forecast, steps: [...fresh.forecast.steps, ...fresh.forecast.steps] } },
+    ],
+    [
+      'a forecast step that is not the first',
+      { ...fresh, forecast: { horizon: 'partial', steps: [{ ...fresh.forecast.steps[0], step: 2 }] } },
+    ],
+    [
+      'a forecast step with an empty description',
+      { ...fresh, forecast: { horizon: 'partial', steps: [{ ...fresh.forecast.steps[0], description: '' }] } },
+    ],
+    ['a refusal carrying a forecast', { ...toStatusRefusedWire('no_pending_changes'), forecast: fresh.forecast }],
     [
       'an operation outside START and acknowledgement',
       { ...fresh, next_transition: { ...fresh.next_transition, operation: 'review.abandon' } },

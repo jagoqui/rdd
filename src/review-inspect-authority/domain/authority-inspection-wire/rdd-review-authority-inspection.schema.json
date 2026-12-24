@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-authority-inspection/v1.json",
+  "title": "RDD authority inspection v1",
+  "description": "The read-only report inspect-authority prints: every authority entry the store holds and every recovery edge between lineages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "operation",
+    "repository_root",
+    "complete",
+    "valid",
+    "totals",
+    "edges",
+    "entry_diagnostics",
+    "sanctioned_exits"
+  ],
+  "properties": {
+    "schema": { "const": "rdd.review-authority-inspection/v1" },
+    "operation": { "const": "review/inspect-authority" },
+    "repository_root": { "type": "string", "minLength": 1 },
+    "complete": { "type": "boolean" },
+    "valid": { "type": "boolean" },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compact_entries", "loaded_entries", "edges", "valid_edges", "invalid_edges", "entry_diagnostics"],
+      "properties": {
+        "compact_entries": { "type": "integer", "minimum": 0 },
+        "loaded_entries": { "type": "integer", "minimum": 0 },
+        "edges": { "type": "integer", "minimum": 0 },
+        "valid_edges": { "type": "integer", "minimum": 0 },
+        "invalid_edges": { "type": "integer", "minimum": 0 },
+        "entry_diagnostics": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "edges": { "type": "array", "maxItems": 0 },
+    "entry_diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lineage_id", "problem"],
+        "properties": {
+          "lineage_id": { "type": "string", "minLength": 1 },
+          "problem": {
+            "enum": [
+              "missing_compact_state",
+              "unreadable_compact_state",
+              "malformed_compact_state",
+              "unexpected_authority_root_entry"
+            ]
+          }
+        }
+      }
+    },
+    "sanctioned_exits": { "type": "array", "maxItems": 0 }
+  }
+}

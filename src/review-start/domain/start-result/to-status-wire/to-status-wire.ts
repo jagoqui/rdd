@@ -10,6 +10,7 @@ import type {
   StopContext,
   StopReasonCode,
 } from '#review-start/domain/start-result/start-result.model.ts';
+import { toForecast } from '#review-start/domain/start-result/to-forecast/to-forecast.ts';
 import { toLineageField } from '#review-start/domain/start-result/to-lineage-field/to-lineage-field.ts';
 import { toStopDetail } from '#review-start/domain/start-result/to-stop-detail/to-stop-detail.ts';
 import { toTargetWire } from '#review-start/domain/start-result/to-target-wire/to-target-wire.ts';
@@ -24,6 +25,7 @@ export const toStatusExecuteWire = (
   reason_code: transition.reason_code,
   target: toTargetWire(target),
   ...(bound === undefined ? {} : { lineage_id: bound.lineage, revision: bound.revision }),
+  forecast: toForecast('execute', transition.reason_code),
   next_transition: transition,
 });
 
@@ -34,6 +36,7 @@ export const toStatusStopWire = (code: StopReasonCode, context: StopContext): St
   ...(context.target === undefined ? {} : { target: toTargetWire(context.target) }),
   ...toLineageField(context.lineage),
   ...(context.revision === undefined ? {} : { revision: context.revision }),
+  forecast: toForecast('stop', code),
   stop: toStopDetail(code, context),
 });
 

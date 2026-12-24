@@ -18,6 +18,7 @@ const handlersWith = (overrides: Partial<VerbHandlers>): VerbHandlers => ({
   validate: ok,
   invalidate: ok,
   abandon: ok,
+  'inspect-authority': ok,
   schema: ok,
   ...overrides,
 });

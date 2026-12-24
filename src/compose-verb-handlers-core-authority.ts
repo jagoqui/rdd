@@ -1,5 +1,6 @@
 import { createAbandonPorts } from '#compose-abandon.ts';
 import { createAcknowledgePorts } from '#compose-acknowledge.ts';
+import { createInspectAuthorityPorts } from '#compose-inspect-authority.ts';
 import { createInvalidatePorts } from '#compose-invalidate.ts';
 import { createValidatePorts } from '#compose-validate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
@@ -7,6 +8,7 @@ import { completed, failed, refused } from '#compose-verb-handlers-core-result.t
 import { abandonLineage } from '#review-abandon/application/abandon-lineage/abandon-lineage.use-case.ts';
 import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge-approved/acknowledge-approved.use-case.ts';
 import type { VerbHandler } from '#review-command/application/ports/verb-handlers.port.ts';
+import { inspectAuthority } from '#review-inspect-authority/application/inspect-authority/inspect-authority.use-case.ts';
 import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
 import { validateGate } from '#review-validate/application/validate-gate/validate-gate.use-case.ts';
 
@@ -60,3 +62,9 @@ export const createAbandonHandler =
     });
     return outcome.kind === 'abandoned' ? completed(outcome.wire) : refused('review.abandon', outcome, lineage);
   };
+
+// Read-only and lock-free: it reports damaged entries as findings, so it is neither mode-gated nor a refusal source.
+export const createInspectAuthorityHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async () =>
+    completed(await inspectAuthority(await createInspectAuthorityPorts(options)));

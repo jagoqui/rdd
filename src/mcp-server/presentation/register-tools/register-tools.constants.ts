@@ -12,6 +12,10 @@ export const CAPABILITIES_INPUT = z.strictObject({
   contract: z.string().optional().describe('Contract id to negotiate, for example rdd.review-integration/v2'),
 });
 
+export const STATUS_INPUT = z.strictObject({
+  lineage: z.string().optional().describe('Lineage id to read; the current one when omitted'),
+});
+
 export const ASSESS_INPUT = z.strictObject({
   base_ref: z.string().optional().describe('Review the commits after this ref'),
   committed_only: z.boolean().optional().describe('Assess only committed changes'),

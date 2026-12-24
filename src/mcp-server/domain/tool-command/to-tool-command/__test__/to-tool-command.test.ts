@@ -11,6 +11,14 @@ describe('toToolCommand', () => {
     expect(toToolCommand({ tool: 'review_mode_status' })).toEqual(['mode', 'status']);
   });
 
+  it('maps the status tool to the status verb, with the lineage when given', () => {
+    expect(toToolCommand({ tool: 'review_status', input: {} })).toEqual(['status']);
+    expect(toToolCommand({ tool: 'review_status', input: { lineage: 'review-a' } })).toEqual([
+      'status',
+      '--lineage=review-a',
+    ]);
+  });
+
   it('maps the capabilities tool with and without a contract', () => {
     expect(toToolCommand({ tool: 'review_capabilities', input: {} })).toEqual(['capabilities']);
     expect(toToolCommand({ tool: 'review_capabilities', input: { contract: 'rdd.review-integration/v2' } })).toEqual([

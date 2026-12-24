@@ -56,12 +56,20 @@ Límite conocido: `link` necesita un sistema de archivos con enlaces duros (NTFS
 
 | Elemento | Nombre |
 |---|---|
-| Herramientas | `review`, `review_mode_status`, `review_capabilities`, `review_assess` |
+| Herramientas | `review`, `review_mode_status`, `review_status`, `review_capabilities`, `review_assess` |
 | Recursos | `rdd://contract/orchestrator`, `rdd://contract/verification-gate`, `rdd://schemas/{name}`, `rdd://assets/digest` |
 | Prompt | `rdd-orchestrator` (el mismo texto que el recurso del contrato) |
 | `instructions` | Pide llamar `review_assess` antes de dar por terminado un cambio que muta código |
 
 El nombre de un esquema va codificado como un solo segmento de URI: `rdd://schemas/rdd.review-status%2Fv1`. La lista de recursos trae las URI ya codificadas.
+
+## Vista de estado (MCP App, opcional)
+
+`review_status` ejecuta el verbo `status` (con `lineage` opcional) y no cambia nada. Devuelve el mismo JSON que `review` con `status`, así que cualquier cliente MCP lo lee como texto.
+
+Si el host anuncia la extensión `io.modelcontextprotocol/ui` con el tipo `text/html;profile=mcp-app`, el servidor, al terminar la inicialización, ofrece el recurso `ui://rdd/status-view.html` y enlaza solo `review_status` a él. La vista es de solo lectura: muestra la fase, el motivo, la descripción, los slots pendientes (lente y orden) y el tipo de objetivo. No muestra linaje, revisión, identidad del objetivo ni comandos, no llama de vuelta al servidor y no acepta ni infiere consentimiento.
+
+Un host sin soporte no ve ningún cambio: ni recurso ni `_meta.ui`, solo el texto. Por HTTP (sin estado) el servidor nunca conoce las capacidades del cliente, así que la vista se ofrece solo por stdio. Según su matriz de hosts, ni Claude Code CLI ni Copilot CLI muestran MCP Apps; VS Code y Claude Desktop lo hacen solo si su versión anuncia la extensión.
 
 ## Claude Code
 

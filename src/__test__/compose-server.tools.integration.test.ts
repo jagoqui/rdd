@@ -5,7 +5,7 @@ import { PUBLISHED_SCHEMAS } from '#compose-verb-handlers-core-schemas.constants
 const SCHEMA = 'rdd.review-status/v1';
 
 describe('the review tools over an in-memory transport', () => {
-  it('introduces itself, sends the instructions and offers exactly the four tools', async () => {
+  it('introduces itself, sends the instructions and offers exactly the five tools', async () => {
     const client = await connect(newRepository());
 
     const { tools } = await client.listTools();
@@ -18,6 +18,7 @@ describe('the review tools over an in-memory transport', () => {
       'review_assess',
       'review_capabilities',
       'review_mode_status',
+      'review_status',
     ]);
   });
 

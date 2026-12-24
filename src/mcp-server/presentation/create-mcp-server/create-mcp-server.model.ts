@@ -7,4 +7,6 @@ export interface McpServerDeps {
   readonly run: ReviewCommandRunner;
   readonly schemaNames: ReadonlyArray<string>;
   readonly contract: PublishedContract;
+  // The single-file HTML of the optional status view; absent means the server never offers one.
+  readonly statusViewHtml?: string;
 }

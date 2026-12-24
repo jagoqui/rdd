@@ -23,7 +23,7 @@ describe('createMcpServer', () => {
     expect(client.getInstructions()).toContain('review_assess');
   });
 
-  it('lists exactly the four tools and none takes a cwd', async () => {
+  it('lists exactly the five tools and none takes a cwd', async () => {
     const { client } = await connect();
 
     const { tools } = await client.listTools();
@@ -33,6 +33,7 @@ describe('createMcpServer', () => {
       'review_assess',
       'review_capabilities',
       'review_mode_status',
+      'review_status',
     ]);
     expect(JSON.stringify(tools)).not.toContain('cwd');
   });
@@ -48,6 +49,7 @@ describe('createMcpServer', () => {
       review_mode_status: true,
       review_capabilities: true,
       review_assess: true,
+      review_status: true,
     });
   });
 
@@ -60,6 +62,7 @@ describe('createMcpServer', () => {
       ['capabilities', '--contract=rdd.review-integration/v2'],
     ],
     ['review_assess', { base_ref: 'main', committed_only: true }, ['assess', '--base-ref=main', '--committed-only']],
+    ['review_status', { lineage: 'review-a' }, ['status', '--lineage=review-a']],
   ])('maps the %s tool to its command', async (name, args, command) => {
     const { client, run } = await connect();
 
@@ -78,7 +81,7 @@ describe('createMcpServer', () => {
     expect(result).toMatchObject({ isError: true, structuredContent: { code: 'flag_forbidden' } });
   });
 
-  it.each(['review', 'review_mode_status', 'review_capabilities', 'review_assess'])(
+  it.each(['review', 'review_mode_status', 'review_capabilities', 'review_assess', 'review_status'])(
     'refuses a cwd argument on %s without running anything',
     async (name) => {
       const { client, run } = await connect();

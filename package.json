@@ -44,7 +44,7 @@
     "prepare": "node scripts/install-git-hooks.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "isomorphic-git": "1.45.16",
     "zod": "4.6.7"
   },

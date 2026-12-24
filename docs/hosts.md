@@ -99,7 +99,7 @@ Registro por espacio de trabajo en `.vscode/mcp.json`:
 
 ## Copilot (CLI y SDK)
 
-Estas variantes comparten el formato `mcpServers` de una entrada local. Los nombres exactos de las claves los define cada versión del cliente; lo que RDD necesita es el comando y `--workspace`:
+Estas variantes comparten el formato `mcpServers` de una entrada local. Lo que RDD necesita es el comando y `--workspace`:
 
 ```json
 {
@@ -113,6 +113,19 @@ Estas variantes comparten el formato `mcpServers` de una entrada local. Los nomb
   }
 }
 ```
+
+Dónde va el archivo (según la [documentación oficial de GitHub](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)):
+
+- Usuario: `~/.copilot/mcp-config.json`, con la clave `mcpServers`.
+- Repositorio: `.mcp.json` (gana si existen los dos) o `.github/mcp.json`. Aceptan el envoltorio `mcpServers` o un formato sin envoltorio. El CLI no lee `.vscode/mcp.json`. Un servidor del proyecto se carga solo después de confiar en la carpeta, y gana sobre el de usuario.
+
+Puntos **sin verificar** (la documentación no los fija):
+
+- El valor de `type` para un servidor local: el ejemplo de configuración usa `"local"`, pero otras partes de la misma página nombran `stdio`. Si el cliente rechaza `"local"`, pruebe `"stdio"`.
+- Los nombres con que el modelo ve las herramientas. Compruébelo con `copilot mcp get rdd --json`.
+- Si `${VAR}` se expande en el archivo de usuario.
+
+**Empaquetado como plugin.** Un plugin de Copilot CLI puede traer el servidor: en el formato legado, el campo `mcpServers` de `plugin.json` apunta a un `.mcp.json` o trae las definiciones en línea; en Agent Plugins 1.0 va en un `mcp.json` en la raíz del plugin (transportes `stdio`, `streamable-http`, `sse`). La documentación no define un prefijo de espacio de nombres: la identidad es el nombre del servidor, y una definición de plugin sustituye a una de usuario con el mismo nombre. Registrar `rdd` por este camino es opcional; el MCP sigue siendo el producto.
 
 Si el cliente permite un directorio de trabajo para la entrada `stdio` (por ejemplo `workingDirectory` en el SDK de Copilot), puede usarse en lugar de `--workspace`: el servidor toma el directorio del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)).
 

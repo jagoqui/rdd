@@ -15,6 +15,7 @@ import {
   createModeHandler,
   createSchemaHandler,
 } from '#compose-verb-handlers-core-read.ts';
+import { createRecoverHandler } from '#compose-verb-handlers-core-recover.ts';
 import { createStartHandler, createStatusHandler } from '#compose-verb-handlers-core-review.ts';
 
 // Composition root of the core verbs: each handler maps parsed flags to a use case input and its outcome to a verb result.
@@ -32,5 +33,6 @@ export const createCoreVerbHandlers = (options: CoreVerbHandlersOptions): CoreVe
   reclaim: createReclaimHandler(options),
   'reopen-results': createReopenResultsHandler(options),
   repair: createRepairHandler(options),
+  recover: createRecoverHandler(options),
   schema: createSchemaHandler(),
 });

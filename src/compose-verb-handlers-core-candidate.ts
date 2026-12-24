@@ -13,6 +13,11 @@ export const hasInvalidOverlay = (flags: CommandFlags): boolean =>
   flags['workspace-overlay'] === 'true' &&
   (flags['base-ref'] === undefined || flags['committed-only'] === 'true' || flags['projection'] === 'staged');
 
+// A base ref reads committed trees and the overlay reads the worktree, so the index projection has nothing to apply to:
+// refusing it beats quietly answering a workspace range under a START that echoes `--projection=staged`.
+export const hasStagedBaseRange = (flags: CommandFlags): boolean =>
+  flags['projection'] === 'staged' && flags['base-ref'] !== undefined;
+
 export const rangeRequestOf = (flags: CommandFlags): RangeRequest => {
   const { agent, projection: requested } = flags;
   const projection = PROJECTIONS.find((known) => known === requested);

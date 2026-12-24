@@ -23,5 +23,6 @@ export type CoreVerbHandlers = Pick<
   | 'reclaim'
   | 'reopen-results'
   | 'repair'
+  | 'recover'
   | 'schema'
 >;

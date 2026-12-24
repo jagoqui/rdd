@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdd.local/schema/rdd-review-recovered/v1.json",
+  "title": "RDD recover response v1",
+  "description": "The answer recover prints: a read-only plan to sign (preflight), or the successor lineage created from the predecessor (execute).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation", "mode"],
+  "properties": {
+    "schema": { "const": "rdd.review-recovered/v1" },
+    "operation": { "const": "review/recover" },
+    "mode": { "enum": ["preflight", "execute"] },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "predecessor_lineage",
+        "predecessor_revision",
+        "successor_lineage",
+        "disposition",
+        "repository",
+        "target_identity",
+        "authorization_template"
+      ],
+      "properties": {
+        "predecessor_lineage": { "type": "string", "minLength": 1 },
+        "predecessor_revision": { "$ref": "#/$defs/identity" },
+        "successor_lineage": { "type": "string", "minLength": 1 },
+        "disposition": { "$ref": "#/$defs/disposition" },
+        "repository": { "type": "string", "minLength": 1 },
+        "target_identity": { "type": "string", "minLength": 1 },
+        "authorization_template": { "type": "string", "minLength": 1 }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "lineage_id",
+        "state",
+        "store_revision",
+        "predecessor_lineage",
+        "predecessor_revision",
+        "disposition",
+        "projection",
+        "target_identity",
+        "authorization_sha256",
+        "recovered_at",
+        "replayed"
+      ],
+      "properties": {
+        "status": { "const": "recovered" },
+        "lineage_id": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "minLength": 1 },
+        "store_revision": { "$ref": "#/$defs/identity" },
+        "predecessor_lineage": { "type": "string", "minLength": 1 },
+        "predecessor_revision": { "$ref": "#/$defs/identity" },
+        "disposition": { "$ref": "#/$defs/disposition" },
+        "projection": { "enum": ["workspace", "staged"] },
+        "target_identity": { "type": "string", "minLength": 1 },
+        "authorization_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "recovered_at": { "type": "string", "minLength": 1 },
+        "replayed": { "type": "boolean" }
+      }
+    }
+  },
+  "$defs": {
+    "identity": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "disposition": { "enum": ["scope_changed", "invalidated", "escalated"] }
+  }
+}

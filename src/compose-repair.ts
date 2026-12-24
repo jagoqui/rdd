@@ -23,11 +23,7 @@ export const createRepairPorts = async (requested: ReviewPortsOptions): Promise<
     lock: createLock(requested, join(reviewTransactionsDir, 'v2', 'LOCK')),
     inventory: {
       read: async () => {
-        const entries = await scanAuthorityRoot(
-          requested.fs,
-          reviewTransactionsDir,
-          (bytes) => decodeRecord(bytes) !== undefined,
-        );
+        const entries = await scanAuthorityRoot(requested.fs, reviewTransactionsDir, (bytes) => decodeRecord(bytes));
         if (entries.some(({ state }) => state !== 'loaded')) {
           return { kind: 'incomplete' };
         }

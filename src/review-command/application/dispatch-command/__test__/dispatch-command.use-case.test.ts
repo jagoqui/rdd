@@ -27,6 +27,7 @@ const setup = () => {
     'inspect-authority': recording('inspect-authority'),
     reclaim: recording('reclaim'),
     'reopen-results': recording('reopen-results'),
+    repair: recording('repair'),
     schema: recording('schema'),
   };
   return { handlers, calls };

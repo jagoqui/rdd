@@ -55,11 +55,11 @@
     },
     "operations": {
       "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
+      "minItems": 5,
+      "maxItems": 5,
       "uniqueItems": true,
       "items": {
-        "enum": ["review.capabilities", "review.start", "review.status", "review.validate"]
+        "enum": ["review.capabilities", "review.repair", "review.start", "review.status", "review.validate"]
       }
     },
     "gates": {

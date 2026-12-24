@@ -39,11 +39,6 @@
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
-      "reason": "review.repair is not advertised, the server answers verb_unsupported (PRD Annex C C2)",
-      "differences": ["operations[] -review.repair"]
-    },
-    {
-      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
       "reason": "this server identifies itself as rdd-mcp on the stable channel, not the Go reference package",
       "differences": [
         "package.name +rdd-mcp",

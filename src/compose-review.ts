@@ -37,6 +37,7 @@ const createStartAssessor = (assessment: Awaited<ReturnType<typeof createAssessm
     const resolution = await assessment.candidates.resolve({
       ...(input.baseRef === undefined ? {} : { baseRef: input.baseRef }),
       committedOnly: input.committedOnly ?? false,
+      ...(input.projection === undefined ? {} : { projection: input.projection }),
     });
     if (resolution.kind === 'refused') {
       return { kind: 'refused', reason: resolution.reason };

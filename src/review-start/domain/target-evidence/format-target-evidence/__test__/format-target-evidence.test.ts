@@ -17,3 +17,29 @@ describe('formatTargetEvidence', () => {
     ).toBe(`v1:base-diff:${base}:${candidate}:${digest}`);
   });
 });
+
+describe('formatTargetEvidence projection', () => {
+  it('keeps the v1 shape for a workspace target, so existing tokens stay valid', () => {
+    expect(
+      formatTargetEvidence({
+        kind: 'current-changes',
+        projection: 'workspace',
+        baseTree: base,
+        candidateTree: candidate,
+        pathsDigest: digest,
+      }),
+    ).toBe(`v1:current-changes:${base}:${candidate}:${digest}`);
+  });
+
+  it('renders a staged target as v2 with the projection after the kind, so it never equals a workspace token', () => {
+    expect(
+      formatTargetEvidence({
+        kind: 'current-changes',
+        projection: 'staged',
+        baseTree: base,
+        candidateTree: candidate,
+        pathsDigest: digest,
+      }),
+    ).toBe(`v2:current-changes:staged:${base}:${candidate}:${digest}`);
+  });
+});

@@ -17,6 +17,7 @@ export interface AssessPorts {
 export interface AssessRequest {
   readonly baseRef?: string;
   readonly committedOnly?: boolean;
+  readonly projection?: 'workspace' | 'staged';
   readonly escalateItem?: number | string;
   readonly escalateReason?: string;
   readonly agent?: string;

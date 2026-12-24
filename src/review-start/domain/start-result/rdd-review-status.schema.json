@@ -208,6 +208,9 @@
         "base_ref": {
           "type": "string",
           "minLength": 1
+        },
+        "projection": {
+          "const": "staged"
         }
       }
     },

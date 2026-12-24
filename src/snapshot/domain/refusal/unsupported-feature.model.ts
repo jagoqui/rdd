@@ -8,7 +8,8 @@ export type UnsupportedFeature =
   | 'ident'
   | 'working-tree-encoding'
   | 'object-format'
-  | 'non-utf8-path';
+  | 'non-utf8-path'
+  | 'unmerged-index';
 
 export interface RefusalDetails {
   readonly paths?: ReadonlyArray<string>;

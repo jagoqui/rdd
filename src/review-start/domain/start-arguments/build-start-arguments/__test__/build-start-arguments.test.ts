@@ -86,3 +86,18 @@ describe('buildStartArguments committed-only', () => {
     });
   });
 });
+
+describe('buildStartArguments projection', () => {
+  it('renders the staged projection after the committed-only flag, so the consent-bound START freezes the index', () => {
+    const args = buildStartArguments({ targetEvidence: evidence, projection: 'staged', committedOnly: true });
+
+    expect(args.map(({ name }) => name)).toEqual(['contract', 'target-evidence', 'committed-only', 'projection']);
+    expect(args.at(-1)).toEqual({ name: 'projection', value: 'staged' });
+  });
+
+  it('renders nothing for the workspace projection', () => {
+    expect(buildStartArguments({ targetEvidence: evidence, projection: 'workspace' })).toEqual(
+      buildStartArguments({ targetEvidence: evidence }),
+    );
+  });
+});

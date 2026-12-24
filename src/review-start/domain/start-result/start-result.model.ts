@@ -66,6 +66,7 @@ export interface TargetWire {
   readonly kind: TargetKind;
   readonly identity: string;
   readonly base_ref?: string;
+  readonly projection?: 'staged';
 }
 
 export interface StartTargetWire extends TargetWire {

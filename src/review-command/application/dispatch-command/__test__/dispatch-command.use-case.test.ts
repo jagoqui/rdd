@@ -28,6 +28,7 @@ const setup = () => {
     reclaim: recording('reclaim'),
     'reopen-results': recording('reopen-results'),
     repair: recording('repair'),
+    recover: recording('recover'),
     schema: recording('schema'),
   };
   return { handlers, calls };

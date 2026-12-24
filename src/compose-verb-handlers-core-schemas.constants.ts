@@ -48,6 +48,9 @@ import invalidatedSchema from '#review-invalidate/domain/invalidated-wire/rdd-re
 import reclaimedSchema from '#review-reclaim/domain/reclaimed-wire/rdd-review-reclaimed.schema.json' with {
   type: 'json',
 };
+import recoveredSchema from '#review-recover/domain/recovered-wire/rdd-review-recovered.schema.json' with {
+  type: 'json',
+};
 import reopenedSchema from '#review-reopen-results/domain/reopened-wire/rdd-review-result-reopened.schema.json' with {
   type: 'json',
 };
@@ -76,6 +79,7 @@ export const PUBLISHED_SCHEMAS: ReadonlyMap<string, object> = new Map<string, ob
   ['rdd.review-abandoned/v1', abandonedSchema],
   ['rdd.review-reclaimed/v1', reclaimedSchema],
   ['rdd.review-result-reopened/v1', reopenedSchema],
+  ['rdd.review-recovered/v1', recoveredSchema],
   ['rdd.review-repaired/v1', repairedSchema],
   ['rdd.review-authority-inspection/v1', authorityInspectionSchema],
   ['rdd.review-gate-result/v1', gateResultSchema],

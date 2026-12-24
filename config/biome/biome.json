@@ -189,8 +189,10 @@
         "src/review-repair/infrastructure/fs-repair-quarantine/**",
         "src/review-reopen-results/domain/reopened-wire/**",
         "src/review-repair/domain/repaired-wire/**",
+        "src/review-recover/domain/recovered-wire/**",
         "src/review-state/domain/review-state/parse-result-reopens/**",
         "src/review-inspect-authority/domain/authority-inspection-wire/**",
+        "src/review-inspect-authority/domain/inspect-edges/**",
         "src/review-inspect-authority/application/inspect-authority/**",
         "src/review-command/domain/failure-envelope/**",
         "src/review-capture/domain/capture-wire/**",
@@ -216,8 +218,10 @@
         "src/review-reclaim/application/**/__test__/*.test.ts",
         "src/review-reopen-results/**/__test__/*.test.ts",
         "src/review-repair/**/__test__/*.test.ts",
+        "src/review-recover/**/__test__/*.test.ts",
         "src/__test__/compose-reopen-results*",
         "src/__test__/compose-repair*",
+        "src/__test__/compose-recover*",
         "src/__test__/compose-inspect-authority*"
       ],
       "linter": {

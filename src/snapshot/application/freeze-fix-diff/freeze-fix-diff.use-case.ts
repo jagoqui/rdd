@@ -19,14 +19,17 @@ export const freezeFixDiff = async (ports: FreezePorts, request: FreezeFixDiffRe
   await diffTrees({ objects, built: new Map() }, baseTree, corrected.candidateTree, '', diff);
   const paths = diff.changed.sort(compareBytes);
   const digest = pathsDigest(paths);
+  const staged = corrected.projection === 'staged';
   return {
     kind: FIX_DIFF_KIND,
+    ...(staged ? { projection: 'staged' as const } : {}),
     baseTree,
     candidateTree: corrected.candidateTree,
     paths,
     pathsDigest: digest,
     identity: snapshotIdentity({
       kind: FIX_DIFF_KIND,
+      ...(staged ? { projection: 'staged' as const } : {}),
       baseTree,
       candidateTree: corrected.candidateTree,
       pathsDigest: digest,

@@ -1,6 +1,7 @@
 import type {
   CAPTURE_ROLES,
   CONSENT_CHANNELS,
+  RECOVERY_DISPOSITIONS,
   REVIEW_LENSES,
   REVIEW_RECORD_SCHEMA,
   REVIEW_STATE_SCHEMA,
@@ -15,6 +16,7 @@ export type ReviewTier = (typeof REVIEW_TIERS)[number];
 export type ReviewLens = (typeof REVIEW_LENSES)[number];
 export type ConsentChannel = (typeof CONSENT_CHANNELS)[number];
 export type CaptureRole = (typeof CAPTURE_ROLES)[number];
+export type RecoveryDisposition = (typeof RECOVERY_DISPOSITIONS)[number];
 
 export interface ReviewTarget {
   readonly kind: TargetKind;
@@ -91,6 +93,18 @@ export interface ResultReopen {
   readonly reopenedAt: string;
 }
 
+// Provenance of a successor lineage created by `recover`. Only the hash of the maintainer authorization is kept, never
+// its text. It is part of the immutable binding: the same successor id with other provenance is a different authority.
+export interface RecoveryProvenance {
+  readonly predecessorLineage: string;
+  readonly predecessorRevision: string;
+  readonly disposition: RecoveryDisposition;
+  readonly reason: string;
+  readonly actor: string;
+  readonly authorizationSha256: string;
+  readonly recoveredAt: string;
+}
+
 export interface ReviewCapture {
   readonly phaseEpoch: number;
   readonly admittedRoles: ReadonlyArray<AdmittedRole>;
@@ -113,6 +127,7 @@ export interface ReviewState {
   readonly reviewer?: ReviewerBackendState;
   readonly capture?: ReviewCapture;
   readonly resultReopens?: ReadonlyArray<ResultReopen>;
+  readonly recovery?: RecoveryProvenance;
   readonly correctionBudget: number;
   readonly changedLines: number;
   readonly agent?: string;

@@ -123,7 +123,11 @@ describe('parseCommand token and verb rejections', () => {
   });
 
   it('separates a verb that is not supported yet from one that does not exist', () => {
-    expect(parseCommand(['recover'])).toEqual({ kind: 'rejected', code: 'verb_unsupported', detail: 'recover' });
+    expect(parseCommand(['store-reset'])).toEqual({
+      kind: 'rejected',
+      code: 'verb_unsupported',
+      detail: 'store-reset',
+    });
     expect(parseCommand(['review.store-reset'])).toEqual({
       kind: 'rejected',
       code: 'verb_unsupported',

@@ -152,3 +152,45 @@ describe('acknowledgeApproved with a correction', () => {
     expect(events).toEqual(['discard']);
   });
 });
+
+describe('acknowledgeApproved reads the corrected candidate the way the lineage was frozen', () => {
+  const withTarget = (target: Partial<ApprovedAuthority['state']['target']>) => ({
+    ...corrected,
+    state: { ...corrected.state, target: { ...corrected.state.target, ...target } },
+  });
+  const asked = async (target: Partial<ApprovedAuthority['state']['target']>) => {
+    const reads: Array<unknown> = [];
+    const { ports } = setup('runs-callback', withTarget(target));
+    await acknowledgeApproved(
+      {
+        ...ports,
+        corrected: {
+          currentIdentity: async (input) => {
+            reads.push(input);
+            return undefined;
+          },
+        },
+      },
+      request,
+    );
+    return reads;
+  };
+
+  it('names the staged projection for a staged lineage and no overlay base', async () => {
+    expect(await asked({ projection: 'staged' })).toEqual([
+      { worktree: '/repo', baseTree: state.target.candidateTree, snapshot: SNAPSHOT, projection: 'staged' },
+    ]);
+  });
+
+  it('names the original base tree for an overlay lineage', async () => {
+    expect(await asked({ kind: 'base-workspace-overlay', baseTree: 'base-tree' })).toEqual([
+      { worktree: '/repo', baseTree: state.target.candidateTree, snapshot: SNAPSHOT, overlayBase: 'base-tree' },
+    ]);
+  });
+
+  it('reads an overlay lineage without a recorded base as a plain worktree one', async () => {
+    expect(await asked({ kind: 'base-workspace-overlay' })).toEqual([
+      { worktree: '/repo', baseTree: state.target.candidateTree, snapshot: SNAPSHOT },
+    ]);
+  });
+});

@@ -6,26 +6,36 @@ import type { RepositoryFs } from '#shared/application/ports/repository-fs.port.
 const RECORD_FILE = 'review-state.json';
 const LOCK_FILE = 'LOCK';
 
-type IsIntact = (bytes: Uint8Array) => boolean;
+type Decode<Record> = (bytes: Uint8Array) => Record | undefined;
 
-const stateOf = async (fs: RepositoryFs, directory: string, isIntact: IsIntact): Promise<ScannedState> => {
+interface Classified<Record> {
+  readonly state: ScannedState;
+  readonly record?: Record;
+}
+
+const stateOf = async <Record>(
+  fs: RepositoryFs,
+  directory: string,
+  decode: Decode<Record>,
+): Promise<Classified<Record>> => {
   try {
     const bytes = await fs.readFileIfExists(join(directory, RECORD_FILE));
     if (bytes === undefined) {
-      return 'missing';
+      return { state: 'missing' };
     }
-    return isIntact(bytes) ? 'loaded' : 'malformed';
+    const record = decode(bytes);
+    return record === undefined ? { state: 'malformed' } : { state: 'loaded', record };
   } catch {
-    return 'unreadable';
+    return { state: 'unreadable' };
   }
 };
 
-const classify = async (
+const classify = async <Record>(
   fs: RepositoryFs,
   versionDir: string,
   name: string,
-  isIntact: IsIntact,
-): Promise<ScannedEntry | undefined> => {
+  decode: Decode<Record>,
+): Promise<ScannedEntry<Record> | undefined> => {
   const stat = await fs.lstat(join(versionDir, name));
   if (stat === undefined) {
     return undefined;
@@ -33,21 +43,21 @@ const classify = async (
   if (stat.kind !== 'directory') {
     return name === LOCK_FILE ? undefined : { name, state: 'foreign' };
   }
-  return { name, state: await stateOf(fs, join(versionDir, name), isIntact) };
+  return { name, ...(await stateOf(fs, join(versionDir, name), decode)) };
 };
 
 // Walks the v2 authority root without a lock and without a write: each entry is read once and classified, never repaired.
-// `isIntact` is the record decoder, injected by the composition root because a capability never imports another's domain.
-export const scanAuthorityRoot = async (
+// `decode` is the record decoder, injected by the composition root because a capability never imports another's domain.
+export const scanAuthorityRoot = async <Record>(
   fs: RepositoryFs,
   reviewTransactionsDir: string,
-  isIntact: IsIntact,
-): Promise<ReadonlyArray<ScannedEntry>> => {
+  decode: Decode<Record>,
+): Promise<ReadonlyArray<ScannedEntry<Record>>> => {
   const versionDir = join(reviewTransactionsDir, 'v2');
   if ((await fs.lstat(versionDir)) === undefined) {
     return [];
   }
   const names = await fs.readdir(versionDir);
-  const entries = await Promise.all(names.map((name) => classify(fs, versionDir, name, isIntact)));
+  const entries = await Promise.all(names.map((name) => classify(fs, versionDir, name, decode)));
   return entries.filter((entry) => entry !== undefined);
 };

@@ -15,6 +15,7 @@ const record = (state: ReviewState, revision = 'sha256:rev'): ReviewRecord => ({
 });
 const storeOf = () => ({
   createOrReplayStart: vi.fn(),
+  createSuccessor: vi.fn(),
   read: vi.fn(),
   findActive: vi.fn(),
   replace: vi.fn(),

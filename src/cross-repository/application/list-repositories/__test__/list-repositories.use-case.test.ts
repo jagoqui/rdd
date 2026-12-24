@@ -10,15 +10,21 @@ const kinds: Record<string, FileKind> = {
   '/work/beta/.git': 'directory',
 };
 
+// The fixture is spelled with `/`; the use case joins with the platform separator, so lookups ignore the separator.
+const posix = (path: string): string => path.replaceAll('\\', '/');
+
 const ports: AllowedRootsPorts = {
   realpath: async (path) => {
-    if (kinds[path] === undefined) {
+    if (kinds[posix(path)] === undefined) {
       throw new Error('ENOENT');
     }
     return path;
   },
   readdir: async (path) => (path === '/work' ? ['beta', 'alpha'] : []),
-  lstat: async (path) => (kinds[path] === undefined ? undefined : { kind: kinds[path] }),
+  lstat: async (path) => {
+    const kind = kinds[posix(path)];
+    return kind === undefined ? undefined : { kind };
+  },
 };
 
 describe('listRepositories', () => {

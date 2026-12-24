@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 import { listAllowedRepositories } from '#cross-repository/application/list-allowed-repositories/list-allowed-repositories.use-case.ts';
 import type { AllowedRootsPorts } from '#cross-repository/application/ports/allowed-roots-ports.port.ts';
 import type { FileKind } from '#shared/domain/file-stat/file-stat.model.ts';
@@ -8,16 +10,22 @@ interface Tree {
   readonly links?: Readonly<Record<string, string>>;
 }
 
+// The fixture is spelled with `/`; the use case joins with the platform separator, so lookups ignore the separator.
+const posix = (path: string): string => path.replaceAll('\\', '/');
+
 const portsOver = (tree: Tree): AllowedRootsPorts => ({
   realpath: async (path) => {
-    const resolved = tree.links?.[path] ?? path;
-    if (tree.kinds[resolved] === undefined) {
+    const resolved = tree.links?.[posix(path)] ?? path;
+    if (tree.kinds[posix(resolved)] === undefined) {
       throw new Error('ENOENT');
     }
     return resolved;
   },
-  readdir: async (path) => [...(tree.children?.[path] ?? [])],
-  lstat: async (path) => (tree.kinds[path] === undefined ? undefined : { kind: tree.kinds[path] }),
+  readdir: async (path) => [...(tree.children?.[posix(path)] ?? [])],
+  lstat: async (path) => {
+    const kind = tree.kinds[posix(path)];
+    return kind === undefined ? undefined : { kind };
+  },
 });
 
 const tree: Tree = {
@@ -45,8 +53,8 @@ describe('listAllowedRepositories', () => {
     expect(await listAllowedRepositories(['/work'], portsOver(tree))).toEqual({
       kind: 'listed',
       repositories: [
-        { name: 'alpha', root: '/work/alpha' },
-        { name: 'beta', root: '/work/beta' },
+        { name: 'alpha', root: join('/work', 'alpha') },
+        { name: 'beta', root: join('/work', 'beta') },
       ],
     });
   });
@@ -84,7 +92,7 @@ describe('listAllowedRepositories', () => {
     expect(await listAllowedRepositories(['/work', '/other'], portsOver(twin))).toEqual({
       kind: 'refused',
       reason: 'repository_name_collision',
-      detail: "repositories '/work/alpha' and '/other/alpha' share the name 'alpha'",
+      detail: `repositories '${join('/work', 'alpha')}' and '${join('/other', 'alpha')}' share the name 'alpha'`,
     });
   });
 

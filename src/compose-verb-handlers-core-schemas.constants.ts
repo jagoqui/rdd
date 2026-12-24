@@ -4,6 +4,9 @@ import assessmentSchema from '#assessment/domain/assessment-wire/rdd-review-asse
 import consentSchema from '#consent/domain/consent-envelope/rdd-review-integration-consent-v3.schema.json' with {
   type: 'json',
 };
+import repositoriesSchema from '#cross-repository/domain/repositories-wire/rdd-review-repositories.schema.json' with {
+  type: 'json',
+};
 import modeStatusSchema from '#mode/domain/mode-status/rdd-mode-status.schema.json' with { type: 'json' };
 import abandonedSchema from '#review-abandon/domain/abandoned-wire/rdd-review-abandoned.schema.json' with {
   type: 'json',
@@ -82,6 +85,7 @@ export const PUBLISHED_SCHEMAS: ReadonlyMap<string, object> = new Map<string, ob
   ['rdd.review-recovered/v1', recoveredSchema],
   ['rdd.review-repaired/v1', repairedSchema],
   ['rdd.review-authority-inspection/v1', authorityInspectionSchema],
+  ['rdd.review-repositories/v1', repositoriesSchema],
   ['rdd.review-gate-result/v1', gateResultSchema],
   ['rdd.review-integration.failure/v2', failureSchema],
   ['rdd.review-integration.capabilities/v2.6', capabilitiesSchema],

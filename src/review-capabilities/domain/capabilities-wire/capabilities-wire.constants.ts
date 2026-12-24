@@ -19,6 +19,7 @@ export const ADVERTISED_SCHEMAS = [
   'rdd.review-integration.consent/v3',
   'rdd.review-integration.failure/v2',
   'rdd.review-integration.start/v4',
+  'rdd.review-intended-untracked-selection/v1',
   'https://rdd.local/schema/review/refuter/v1',
   'https://rdd.local/schema/review/reviewer/v1',
   'https://rdd.local/schema/review/validator/v1',

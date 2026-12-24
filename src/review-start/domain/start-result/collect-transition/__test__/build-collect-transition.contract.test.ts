@@ -7,6 +7,8 @@ import {
   toStatusRefusedWire,
   toStatusStopWire,
 } from '#review-start/domain/start-result/to-status-wire/to-status-wire.ts';
+import { toUntrackedCollectWire } from '#review-start/domain/start-result/to-status-wire/to-untracked-collect-wire.ts';
+import { toTargetWire } from '#review-start/domain/start-result/to-target-wire/to-target-wire.ts';
 
 const validate = new Ajv2020({ strict: true, allErrors: true }).compile(schema);
 const REVISION = `sha256:${'e'.repeat(64)}`;
@@ -30,15 +32,24 @@ const collect = buildCollectTransition('reviewer_results_required', { target, li
 ]);
 const [firstInput] = collect.inputs;
 const check = (value: unknown): boolean => validate(value);
+const UNBOUND_REASON = 'intended_untracked_selection_required';
+const inventory = ['notes.txt', 'src/new.ts'];
+const digest = `sha256:${'f'.repeat(64)}`;
+const untrackedWire = toUntrackedCollectWire({ inventory, digest }, [
+  { name: 'contract', value: 'rdd.review-integration/v2' },
+]);
 
 describe('rdd.review-status/v1 contract: collect answers', () => {
-  it.each(COLLECT_REASON_CODES)('accepts the collect reason %s', (reasonCode) => {
-    const wire = buildCollectTransition(reasonCode, { target, lineage: LINEAGE, revision: REVISION }, [
-      { role: 'validator', operation: 'review.capture-validation', arguments: bindingArguments },
-    ]);
+  it.each(COLLECT_REASON_CODES.filter((code) => code !== UNBOUND_REASON))(
+    'accepts the collect reason %s',
+    (reasonCode) => {
+      const wire = buildCollectTransition(reasonCode, { target, lineage: LINEAGE, revision: REVISION }, [
+        { role: 'validator', operation: 'review.capture-validation', arguments: bindingArguments },
+      ]);
 
-    expect(check(wire), JSON.stringify(validate.errors)).toBe(true);
-  });
+      expect(check(wire), JSON.stringify(validate.errors)).toBe(true);
+    },
+  );
 
   it('accepts several lens inputs and a correction plan input', () => {
     const wire = buildCollectTransition('correction_plan_required', { target, lineage: LINEAGE, revision: REVISION }, [
@@ -53,6 +64,33 @@ describe('rdd.review-status/v1 contract: collect answers', () => {
     const token = '--lineage=review-0123456789abcdef';
 
     expect(check({ ...collect, inputs: [{ ...firstInput, arguments: [{ token }] }] })).toBe(true);
+  });
+});
+
+describe('rdd.review-status/v1 contract: the untracked selection collect', () => {
+  it('is accepted and carries the inventory, its digest and the answering command', () => {
+    expect(check(untrackedWire), JSON.stringify(validate.errors)).toBe(true);
+    expect(untrackedWire.inputs[0]).toMatchObject({
+      role: 'untracked_selection',
+      operation: 'review.status',
+      expected_untracked_inventory: digest,
+      eligible_paths: inventory,
+    });
+    expect(untrackedWire.inputs[0].command).toContain(`--expected-untracked-inventory=${digest}`);
+  });
+
+  it.each([
+    ['a target', { target: toTargetWire(target) }],
+    ['a lineage', { lineage_id: LINEAGE }],
+    ['a revision', { revision: REVISION }],
+    ['two inputs', { inputs: [untrackedWire.inputs[0], untrackedWire.inputs[0]] }],
+    ['a malformed digest', { inputs: [{ ...untrackedWire.inputs[0], expected_untracked_inventory: 'abc' }] }],
+  ])('rejects %s', (_name, extra) => {
+    expect(check({ ...untrackedWire, ...extra })).toBe(false);
+  });
+
+  it('is not accepted for any other reason code', () => {
+    expect(check({ ...untrackedWire, reason_code: 'reviewer_results_required' })).toBe(false);
   });
 });
 

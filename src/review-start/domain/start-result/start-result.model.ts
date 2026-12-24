@@ -56,6 +56,12 @@ export interface CollectInputWire {
   readonly arguments: ReadonlyArray<TransitionArgument>;
 }
 
+export interface UntrackedSelectionInputWire extends CollectInputWire {
+  readonly role: 'untracked_selection';
+  readonly expected_untracked_inventory: string;
+  readonly eligible_paths: ReadonlyArray<string>;
+}
+
 export interface AcknowledgementWire {
   readonly operation: string;
   readonly command: string;
@@ -144,7 +150,18 @@ export interface StatusCollectWire {
   readonly inputs: ReadonlyArray<CollectInputWire>;
 }
 
-export type StatusWire = StatusExecuteWire | StatusCollectWire | StatusStopWire | StatusRefusedWire;
+// The untracked-selection collect precedes any candidate, so it has no target, lineage or revision: the caller answers
+// by running the same STATUS again with the scope and the paths it chose.
+export interface StatusUntrackedCollectWire {
+  readonly schema: typeof STATUS_SCHEMA_ID;
+  readonly action: 'collect';
+  readonly reason_code: 'intended_untracked_selection_required';
+  readonly forecast: ForecastWire;
+  readonly inputs: readonly [UntrackedSelectionInputWire];
+}
+
+export type StatusWire =
+  StatusExecuteWire | StatusCollectWire | StatusUntrackedCollectWire | StatusStopWire | StatusRefusedWire;
 
 interface StartEnvelopeWire {
   readonly schema: typeof START_SCHEMA_ID;

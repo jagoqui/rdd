@@ -36,3 +36,9 @@ export interface CapturePortsOptions extends ReviewPortsOptions {
   // RF-O: where role runs are reported; absent means nothing is reported.
   readonly telemetry?: TelemetrySink;
 }
+
+// Where the user's own git configuration and global excludes file are looked up.
+export interface GlobalExcludesEnvironment {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  readonly homeDir: string;
+}

@@ -44,6 +44,12 @@ export const REFUSAL_DESCRIPTIONS: Readonly<Record<RefusalReasonCode, string>> =
   escalation_reason_invalid: 'The escalation reason must be one non-empty line of at most 500 bytes.',
   base_ref_unresolvable: 'The base ref does not resolve to a commit.',
   worktree_dirty_without_committed_only: 'The worktree has uncommitted changes; pass the committed-only flag.',
+  untracked_inventory_undeclared:
+    'The worktree holds untracked files; declare them with the untracked scope, the expected inventory and the intended paths.',
+  stale_untracked_inventory: 'The untracked files changed since the inventory was read; read it again.',
+  intended_untracked_ineligible: 'An intended untracked path is not in the current untracked inventory.',
+  untracked_scope_undiscoverable:
+    'The untracked files cannot be listed: a directory holds another repository or a path is not canonical.',
   no_pending_changes: 'There are no pending changes to review.',
   lens_selection_unpaired: 'Pass the lenses and the lenses reason together, or neither.',
   lens_focus_conflict: 'The focus cannot be combined with an explicit lens selection.',
@@ -67,6 +73,8 @@ export const COLLECT_DESCRIPTIONS: Readonly<Record<CollectReasonCode, string>> =
   provider_refuter_required: 'A refuter result is required for the severe findings of this revision.',
   correction_plan_required: 'A correction plan is required to resolve the review findings.',
   targeted_validation_required: 'A targeted validation run is required for the correction plan.',
+  intended_untracked_selection_required:
+    'The worktree holds untracked files: choose which of them belong to the candidate, or exclude them all.',
   targeted_validation_inconclusive_recapture_required:
     'The targeted validation produced no verdict and consumed no correction attempt; restore validator access to the frozen candidate and capture it again.',
 };

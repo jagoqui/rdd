@@ -20,6 +20,7 @@ const assessInput = (request: CandidateRequest): StartAssessmentInput => ({
   ...(request.committedOnly === undefined ? {} : { committedOnly: request.committedOnly }),
   ...(request.workspaceOverlay === undefined ? {} : { workspaceOverlay: request.workspaceOverlay }),
   ...(request.projection === undefined ? {} : { projection: request.projection }),
+  ...(request.untracked === undefined ? {} : { untracked: request.untracked }),
   ...(request.escalateItem === undefined ? {} : { escalateItem: request.escalateItem }),
   ...(request.escalateReason === undefined ? {} : { escalateReason: request.escalateReason }),
   ...(request.agent === undefined ? {} : { agent: request.agent }),
@@ -67,7 +68,11 @@ export const prepareCandidate = async (
 ): Promise<PreparedCandidate> => {
   const outcome = await ports.assessor.assess(assessInput(request));
   if (outcome.kind === 'refused') {
-    return { kind: 'refused', reason: outcome.reason };
+    return {
+      kind: 'refused',
+      reason: outcome.reason,
+      ...(outcome.untracked === undefined ? {} : { untracked: outcome.untracked }),
+    };
   }
   const { assessment } = outcome;
   const evidenceFault =

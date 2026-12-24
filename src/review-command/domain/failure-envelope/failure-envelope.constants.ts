@@ -3,6 +3,7 @@ import type {
   FailureContinuation,
   FailureEntry,
 } from '#review-command/domain/failure-envelope/failure-envelope.model.ts';
+import { REJECTED, STOPPED } from '#review-command/domain/failure-envelope/failure-templates.constants.ts';
 
 export const FAILURE_SCHEMA_ID = 'rdd.review-integration.failure/v2';
 
@@ -13,17 +14,6 @@ export const SAFE_DETAIL = /^[A-Za-z0-9._-]{1,64}$/u;
 export const CANONICAL_LINEAGE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 export const MAX_LINEAGE_LENGTH = 128;
-
-const REJECTED = {
-  phase: 'preflight',
-  mutation_outcome: 'not_started',
-  authority_applicability: 'not_evaluated',
-  retry_safe: false,
-  replayability: 'not_replayable',
-  next_action: 'correct_request',
-} as const;
-
-const STOPPED = { ...REJECTED, next_action: 'stop' } as const;
 
 const NEEDS_MAINTAINER = {
   phase: 'reconciliation',
@@ -98,6 +88,10 @@ export const FAILURE_CATALOG = {
     ...REJECTED,
     message: 'The worktree has uncommitted changes; pass the committed-only flag',
   },
+  untracked_inventory_undeclared: { ...REJECTED, message: 'The worktree has untracked files that were not declared' },
+  stale_untracked_inventory: { ...REJECTED, message: 'The untracked files changed since the inventory was read' },
+  intended_untracked_ineligible: { ...REJECTED, message: 'An intended path is not in the untracked inventory' },
+  untracked_scope_undiscoverable: { ...REJECTED, message: 'The untracked files of the worktree cannot be listed' },
   no_pending_changes: { ...STOPPED, message: 'There are no pending changes to review' },
   lens_selection_unpaired: { ...REJECTED, message: 'The lenses and their reason must be given together' },
   lens_focus_conflict: { ...REJECTED, message: 'The focus cannot be combined with an explicit lens selection' },
@@ -180,6 +174,10 @@ export const REFUSAL_REASONS = [
   'escalation_reason_invalid',
   'base_ref_unresolvable',
   'worktree_dirty_without_committed_only',
+  'untracked_inventory_undeclared',
+  'stale_untracked_inventory',
+  'intended_untracked_ineligible',
+  'untracked_scope_undiscoverable',
   'no_pending_changes',
   'lens_selection_unpaired',
   'lens_focus_conflict',

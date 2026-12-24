@@ -6,6 +6,8 @@ export interface FreezeRequest {
   readonly globalConfigPaths?: ReadonlyArray<string>;
   readonly concurrency?: number;
   readonly projection?: Projection;
+  // Untracked files the caller declared as part of the candidate; never read for the staged projection.
+  readonly intendedUntracked?: ReadonlyArray<string>;
 }
 
 export interface FreezeStats {

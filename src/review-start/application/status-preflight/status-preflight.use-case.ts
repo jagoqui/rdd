@@ -1,7 +1,10 @@
 import type { ReviewStartPorts } from '#review-start/application/ports/review-start-ports.port.ts';
 import { prepareCandidate } from '#review-start/application/prepare-candidate/prepare-candidate.ts';
 import type { StatusPreflightRequest } from '#review-start/application/status-preflight/status-preflight.model.ts';
-import { buildStartArguments } from '#review-start/domain/start-arguments/build-start-arguments/build-start-arguments.ts';
+import {
+  buildStartArguments,
+  buildStatusArguments,
+} from '#review-start/domain/start-arguments/build-start-arguments/build-start-arguments.ts';
 import { freshStartTransition } from '#review-start/domain/start-result/execute-transition/build-execute-transitions.ts';
 import type { StatusWire } from '#review-start/domain/start-result/start-result.model.ts';
 import {
@@ -9,6 +12,7 @@ import {
   toStatusRefusedWire,
   toStatusStopWire,
 } from '#review-start/domain/start-result/to-status-wire/to-status-wire.ts';
+import { toUntrackedCollectWire } from '#review-start/domain/start-result/to-status-wire/to-untracked-collect-wire.ts';
 import { formatTargetEvidence } from '#review-start/domain/target-evidence/format-target-evidence/format-target-evidence.ts';
 
 export const statusPreflight = async (
@@ -21,7 +25,9 @@ export const statusPreflight = async (
   }
   const prepared = await prepareCandidate(ports, request);
   if (prepared.kind === 'refused') {
-    return toStatusRefusedWire(prepared.reason);
+    return prepared.untracked === undefined
+      ? toStatusRefusedWire(prepared.reason)
+      : toUntrackedCollectWire(prepared.untracked, buildStatusArguments(request));
   }
   if (prepared.kind === 'consumed') {
     return toStatusStopWire('target_already_acknowledged', { target: prepared.target });

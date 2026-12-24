@@ -6,6 +6,7 @@ import type { TreeObjectReader } from '#assessment/application/ports/tree-object
 import type { Assessment } from '#assessment/domain/assessment/assessment.model.ts';
 import type { AssessmentWire } from '#assessment/domain/assessment-wire/assessment-wire.model.ts';
 import type { EscalationFault } from '#assessment/domain/escalation/escalation.model.ts';
+import type { UntrackedDeclaration } from '#shared/domain/untracked-declaration/untracked-declaration.model.ts';
 
 export interface AssessPorts {
   readonly candidates: CandidateSource;
@@ -18,6 +19,7 @@ export interface AssessRequest {
   readonly baseRef?: string;
   readonly committedOnly?: boolean;
   readonly projection?: 'workspace' | 'staged';
+  readonly untracked?: UntrackedDeclaration;
   readonly escalateItem?: number | string;
   readonly escalateReason?: string;
   readonly agent?: string;

@@ -1,5 +1,50 @@
 # Changelog
 
+## [1.4.0](https://github.com/jagoqui/rdd/compare/v1.3.0...v1.4.0) (2026-12-24)
+
+
+### Features
+
+* **contract:** add a contract version registry and announce supported_contracts ([209961e](https://github.com/jagoqui/rdd/commit/209961e6e2ac561923392aba215602e2f2d930ec))
+* **contract:** host docs, test plugin and contract registry ([47179d0](https://github.com/jagoqui/rdd/commit/47179d096447ac960b45aa2aaedb58e4cd69b562))
+* **cross-repository:** allow-root and repository by name ([35ab70d](https://github.com/jagoqui/rdd/commit/35ab70d8f2a3d1e8d7d73c127f08ebe42d609247))
+* **review-state:** add createSuccessor to create a recovery successor under the store lock ([39bd7e9](https://github.com/jagoqui/rdd/commit/39bd7e9355c583fb6251c3bbb58f46510bf88f77))
+* **review-state:** add optional recovery provenance to the lineage state ([e2cca65](https://github.com/jagoqui/rdd/commit/e2cca6513d65f51ff6ab42ce049a381629ddc941))
+* **review:** add reclaim to quarantine a lineage directory that never held authority ([562da5a](https://github.com/jagoqui/rdd/commit/562da5ad7dc8ea2a8da0cfab312edd06848c55fa))
+* **review:** add recover to open a successor lineage from a closed one under authorization ([c7d7ee6](https://github.com/jagoqui/rdd/commit/c7d7ee6dba61d68f4f6674eadc31c847172bdcd2))
+* **review:** add reopen-results to quarantine admitted lens results and reopen a lineage ([f48f882](https://github.com/jagoqui/rdd/commit/f48f882e17621ff7d90ce6709306454ebdd93a85))
+* **review:** add repair to quarantine an escalated lineage whose validator rejected the correction ([6357412](https://github.com/jagoqui/rdd/commit/635741287068b37640d1308c7ad12804e5237622))
+* **review:** add the base ref workspace overlay ([559b1d7](https://github.com/jagoqui/rdd/commit/559b1d7b65a90994d1bc88bff9eac1065212aea9))
+* **review:** add the forecast to the status answers ([4c7c7f8](https://github.com/jagoqui/rdd/commit/4c7c7f8613c93fd30ec43ff79f6ea097719c3dcc))
+* **review:** add the read-only inspect-authority verb ([0df7490](https://github.com/jagoqui/rdd/commit/0df7490ccb38b6eb7f558cfae1572535b23e7c72))
+* **review:** add the read-only list-repositories verb ([5c15fb4](https://github.com/jagoqui/rdd/commit/5c15fb4301e07c0a6b7c310f87cbf12d7437d98b))
+* **review:** add the staged projection and the projection foundation ([02e92ea](https://github.com/jagoqui/rdd/commit/02e92ea24b55c559ed98fec3cca20179d5515080))
+* **review:** answer an undeclared untracked inventory with a collect ([fa6cf31](https://github.com/jagoqui/rdd/commit/fa6cf31d0ccfaea7f47047e093b377a270d5f3d2))
+* **review:** base-ref overlay ([5e1e87c](https://github.com/jagoqui/rdd/commit/5e1e87cc15f0ea73f133bdc6d5ee0ad2900c87d8))
+* **review:** declare and freeze the untracked files of a worktree ([7c3cc7f](https://github.com/jagoqui/rdd/commit/7c3cc7fb47633d5682a6f61c2f664f9a21629bbe))
+* **review:** inspect authority and forecast ([b044b64](https://github.com/jagoqui/rdd/commit/b044b6403437a8b477b50cca3d4ae77a4f67a08f))
+* **review:** make correction and acknowledge follow the staged projection and overlay kind ([688bd84](https://github.com/jagoqui/rdd/commit/688bd84c68197e953c6eb448a87e9248ca892141))
+* **review:** reclaim verb ([6c6499f](https://github.com/jagoqui/rdd/commit/6c6499f3b8dd57b0f7536980c5d75db97a0964a9))
+* **review:** recover verb ([78ca67a](https://github.com/jagoqui/rdd/commit/78ca67aeb21c184942b7985777315e953889b785))
+* **review:** reopen-results verb ([10a81b0](https://github.com/jagoqui/rdd/commit/10a81b0c731a75e64009fbfbcaffc93a4f9afe33))
+* **review:** repair verb ([e061f3b](https://github.com/jagoqui/rdd/commit/e061f3b45a916432034c8584f8b6ba272b9d413a))
+* **review:** report recovery edges, forks, cycles and sanctioned exits in inspect-authority ([48a1382](https://github.com/jagoqui/rdd/commit/48a138245e1e776e3df066e45b1f4545be0f9101))
+* **review:** review an allowed repository selected by name ([06a8b07](https://github.com/jagoqui/rdd/commit/06a8b07407f2c39a632146cf55a4ce075bdc198b))
+* **review:** staged projection ([8072459](https://github.com/jagoqui/rdd/commit/80724598d0c937622c18de7f62f0b017a0f8bd28))
+* **review:** untracked discovery and declaration ([7dbfd57](https://github.com/jagoqui/rdd/commit/7dbfd5742695288cff1307d23ffa53bdda89314d))
+* **server:** add repeatable --allow-root and the named allowed-repository list ([974055e](https://github.com/jagoqui/rdd/commit/974055ebc495fca1ef230f92ec60cfde1d49ba9c))
+* **snapshot:** discover untracked files over the injected file system ([87e6c36](https://github.com/jagoqui/rdd/commit/87e6c3628a5cb58bfda3b94f269c21a02e28dbb2))
+
+
+### Bug Fixes
+
+* **review:** answer a concurrent exact recover repeat as a replay and document recover in the PRD ([c3c6605](https://github.com/jagoqui/rdd/commit/c3c6605c9527f9793994378a9810cf1a3eaa65a1))
+* **review:** bind a reopen-results replay to its target and authorization ([03c98f1](https://github.com/jagoqui/rdd/commit/03c98f1c056e19e7ac66b750bff28e6ba1a362ec))
+* **review:** keep the enable continuation of a selected repository on that repository ([f4c393a](https://github.com/jagoqui/rdd/commit/f4c393aedc2663241afecb93f6d4c71966b154f6))
+* **review:** never follow a symlink standing in for a lineage directory in reclaim ([025f2d1](https://github.com/jagoqui/rdd/commit/025f2d11c5de262bbac7e170e3357c772c49f15b))
+* **snapshot:** match linked worktrees by canonical path ([39a5fba](https://github.com/jagoqui/rdd/commit/39a5fbab976eac236348ac3fc2870f44fc75a196))
+* **snapshot:** survive unreadable entries and refuse non-canonical untracked names ([05401f6](https://github.com/jagoqui/rdd/commit/05401f69ac85a9c1045011f7bded467af41f363f))
+
 ## [1.3.0](https://github.com/jagoqui/rdd/compare/v1.2.1...v1.3.0) (2026-12-18)
 
 

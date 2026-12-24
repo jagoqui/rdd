@@ -112,6 +112,7 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     }),
     schemaNames: [...PUBLISHED_SCHEMAS.keys()],
     contract,
+    ...(facts.statusViewHtml === undefined ? {} : { statusViewHtml: facts.statusViewHtml }),
   });
   return server;
 };

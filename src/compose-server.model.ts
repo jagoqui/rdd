@@ -38,4 +38,6 @@ export interface ServerFacts {
   readonly packageName: string;
   readonly packageVersion: string;
   readonly entryFile: string | undefined;
+  // The single-file HTML of the optional status view (F4); absent means the server never offers one.
+  readonly statusViewHtml?: string;
 }

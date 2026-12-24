@@ -6,6 +6,10 @@ export interface CapabilitiesToolInput {
   readonly contract?: string | undefined;
 }
 
+export interface StatusToolInput {
+  readonly lineage?: string | undefined;
+}
+
 export interface AssessToolInput {
   readonly base_ref?: string | undefined;
   readonly committed_only?: boolean | undefined;
@@ -19,5 +23,6 @@ export interface AssessToolInput {
 export type ToolCall =
   | { readonly tool: 'review'; readonly input: ReviewToolInput }
   | { readonly tool: 'review_mode_status' }
+  | { readonly tool: 'review_status'; readonly input: StatusToolInput }
   | { readonly tool: 'review_capabilities'; readonly input: CapabilitiesToolInput }
   | { readonly tool: 'review_assess'; readonly input: AssessToolInput };

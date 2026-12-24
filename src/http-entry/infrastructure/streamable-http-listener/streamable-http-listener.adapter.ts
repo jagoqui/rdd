@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
 import { LOOPBACK_HOSTNAMES } from '#http-entry/domain/guard-http-request/guard-http-request.constants.ts';
 import type { HttpGuardPolicy } from '#http-entry/domain/guard-http-request/guard-http-request.model.ts';
 import { guardHttpRequest } from '#http-entry/domain/guard-http-request/guard-http-request.ts';
@@ -78,7 +78,7 @@ const serveRequest = async (
     return;
   }
   const server = options.createServer();
-  const transport = new StreamableHTTPServerTransport({}); // no session id generator: stateless;
+  const transport = new NodeStreamableHTTPServerTransport({ sessionIdGenerator: undefined }); // no session id generator: stateless;
   response.on('close', () => {
     void transport.close();
     void server.close();

@@ -1,4 +1,4 @@
-import type { ClientCapabilities } from '@modelcontextprotocol/sdk/types.js';
+import type { ClientCapabilities } from '@modelcontextprotocol/server';
 import type { UrlElicitingServer } from '#mcp-server/application/ports/url-eliciting-server.port.ts';
 import { createUrlConnectionElicitor } from '#mcp-server/infrastructure/url-connection-elicitor/url-connection-elicitor.adapter.ts';
 

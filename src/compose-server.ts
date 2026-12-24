@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { composeRemote } from '#compose-remote.ts';
 import { withRepositorySelector } from '#compose-repository-selector.ts';
 import type { ServerFacts } from '#compose-server.model.ts';

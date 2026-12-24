@@ -1,4 +1,4 @@
-import type { ClientCapabilities } from '@modelcontextprotocol/sdk/types.js';
+import type { ClientCapabilities } from '@modelcontextprotocol/server';
 import type { ElicitingServer } from '#mcp-server/application/ports/eliciting-server.port.ts';
 import type { ConsentForm } from '#mcp-server/domain/consent-form/consent-form.model.ts';
 import { createFormConsentElicitor } from '#mcp-server/infrastructure/form-consent-elicitor/form-consent-elicitor.adapter.ts';

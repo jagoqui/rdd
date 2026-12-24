@@ -13,15 +13,19 @@ const MUTATING_VERBS: ReadonlyArray<VerbName> = [
   'abandon',
   'reclaim',
   'reopen-results',
+  'repair',
 ];
 
 // `mode` mutates only when it enables or disables; `status` and an absent action only read.
 const MODE_CHANGES: ReadonlyArray<string | undefined> = ['enable', 'disable'];
 
-// `reopen-results --prepare` only previews the authorization text, so it reads.
-export const isMutatingVerb = (verb: VerbName, { action, prepare }: CommandFlags): boolean => {
+// `reopen-results --prepare` and `repair --preflight` only preview what a maintainer would sign, so they read.
+export const isMutatingVerb = (verb: VerbName, { action, prepare, preflight }: CommandFlags): boolean => {
   if (verb === 'mode') {
     return MODE_CHANGES.includes(action);
   }
-  return verb === 'reopen-results' ? prepare !== 'true' : MUTATING_VERBS.includes(verb);
+  if (verb === 'reopen-results') {
+    return prepare !== 'true';
+  }
+  return verb === 'repair' ? preflight !== 'true' : MUTATING_VERBS.includes(verb);
 };

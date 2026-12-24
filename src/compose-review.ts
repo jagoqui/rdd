@@ -39,9 +39,14 @@ const createStartAssessor = (assessment: Awaited<ReturnType<typeof createAssessm
       committedOnly: input.committedOnly ?? false,
       ...(input.workspaceOverlay === true ? { workspaceOverlay: true } : {}),
       ...(input.projection === undefined ? {} : { projection: input.projection }),
+      ...(input.untracked === undefined ? {} : { untracked: input.untracked }),
     });
     if (resolution.kind === 'refused') {
-      return { kind: 'refused', reason: resolution.reason };
+      return {
+        kind: 'refused',
+        reason: resolution.reason,
+        ...(resolution.untracked === undefined ? {} : { untracked: resolution.untracked }),
+      };
     }
     const outcome = await assessCandidate({ ...assessment, candidates: { resolve: async () => resolution } }, input);
     if (outcome.outcome === 'refused') {
@@ -137,7 +142,9 @@ export const createReviewPorts = async (requested: ReviewPortsOptions): Promise<
   const stateStore = createStateStore(options, join(layout.commonDir, DEFAULT_NAMESPACE, 'review-transactions'));
   return {
     worktree: layout.worktree,
-    assessor: createStartAssessor(await createAssessmentPorts(options.fs, options.worktree)),
+    assessor: createStartAssessor(
+      await createAssessmentPorts(options.fs, options.worktree, { env: options.env, homeDir: options.homeDir }),
+    ),
     records: createStartRecordStore(stateStore),
     mode: createStartModeGate({ ...options, worktree: layout.worktree }),
     backend: createStartBackendGate({ ...options, worktree: layout.worktree }),

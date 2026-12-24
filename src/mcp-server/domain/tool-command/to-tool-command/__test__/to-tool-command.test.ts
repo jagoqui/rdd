@@ -43,6 +43,25 @@ describe('toToolCommand', () => {
     ]);
   });
 
+  it('passes the untracked declaration, one flag for each intended path', () => {
+    expect(
+      toToolCommand({
+        tool: 'review_assess',
+        input: {
+          untracked_scope: 'select',
+          expected_untracked_inventory: 'sha256:abc',
+          intended_untracked: ['a b', 'c'],
+        },
+      }),
+    ).toEqual([
+      'assess',
+      '--untracked-scope=select',
+      '--expected-untracked-inventory=sha256:abc',
+      '--intended-untracked=a b',
+      '--intended-untracked=c',
+    ]);
+  });
+
   it('omits committed-only when it is false', () => {
     expect(toToolCommand({ tool: 'review_assess', input: { committed_only: false } })).toEqual(['assess']);
   });

@@ -77,6 +77,11 @@
         "properties": {
           "action": {
             "const": "collect"
+          },
+          "reason_code": {
+            "not": {
+              "const": "intended_untracked_selection_required"
+            }
           }
         },
         "required": ["action"]
@@ -102,6 +107,36 @@
           "forecast": {}
         },
         "required": ["target", "lineage_id", "revision", "inputs"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "collect"
+          },
+          "reason_code": {
+            "const": "intended_untracked_selection_required"
+          }
+        },
+        "required": ["action", "reason_code"]
+      },
+      "then": {
+        "properties": {
+          "description": false,
+          "stop": false,
+          "next_transition": false,
+          "target": false,
+          "lineage_id": false,
+          "revision": false,
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "forecast": {}
+        },
+        "required": ["inputs"]
       }
     },
     {
@@ -164,6 +199,10 @@
               "escalation_reason_invalid",
               "base_ref_unresolvable",
               "worktree_dirty_without_committed_only",
+              "untracked_inventory_undeclared",
+              "stale_untracked_inventory",
+              "intended_untracked_ineligible",
+              "untracked_scope_undiscoverable",
               "no_pending_changes",
               "lens_selection_unpaired",
               "lens_focus_conflict",
@@ -338,7 +377,7 @@
       "required": ["role", "operation", "command", "arguments"],
       "properties": {
         "role": {
-          "enum": ["lens", "refuter", "validator", "correction_plan"]
+          "enum": ["lens", "refuter", "validator", "correction_plan", "untracked_selection"]
         },
         "lens": {
           "enum": ["risk", "resilience", "readability", "reliability"]
@@ -362,6 +401,17 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/collect_argument"
+          }
+        },
+        "expected_untracked_inventory": {
+          "$ref": "#/$defs/sha256"
+        },
+        "eligible_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

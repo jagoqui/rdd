@@ -104,6 +104,11 @@
     },
     {
       "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
+      "reason": "the server serves the intended untracked selection schema that the older minors do not list",
+      "differences": ["schemas[] +rdd.review-intended-untracked-selection/v1"]
+    },
+    {
+      "fixtures": ["capabilities", "capabilities-v2.1", "capabilities-v2.2", "capabilities-v2.3"],
       "reason": "the reference lists schema ids this server neither emits nor serves (PRD Annex C C6)",
       "differences": [
         "schemas[] -rdd.review-admitted-result/v2",

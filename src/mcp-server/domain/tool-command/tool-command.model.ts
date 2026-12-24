@@ -9,6 +9,9 @@ export interface CapabilitiesToolInput {
 export interface AssessToolInput {
   readonly base_ref?: string | undefined;
   readonly committed_only?: boolean | undefined;
+  readonly untracked_scope?: 'exclude' | 'select' | undefined;
+  readonly expected_untracked_inventory?: string | undefined;
+  readonly intended_untracked?: ReadonlyArray<string> | undefined;
   readonly escalate_item?: number | undefined;
   readonly escalate_reason?: string | undefined;
 }

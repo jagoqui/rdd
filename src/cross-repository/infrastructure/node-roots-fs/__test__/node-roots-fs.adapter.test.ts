@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -62,5 +63,17 @@ describe('createNodeRootsFs over a real directory tree', () => {
       kind: 'listed',
       repositories: [{ name: 'linked', root: join(root, 'linked') }],
     });
+  });
+
+  it.skipIf(process.platform === 'win32')('classifies a socket as neither a file nor a directory', async () => {
+    const path = join(scratch, 'sock');
+    const server = createServer();
+    await new Promise<void>((done) => server.listen(path, done));
+    try {
+      expect(await createNodeRootsFs().lstat(path)).toEqual({ kind: 'other' });
+      expect(await createNodeRootsFs().lstat(join(scratch, 'absent'))).toBeUndefined();
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
   });
 });

@@ -174,3 +174,17 @@ describe('discoverUntracked against git ls-files --others, special entries', () 
     expect(await discover(dir)).toEqual(['.gitignore']);
   });
 });
+
+describe('discoverUntracked on a repository reached through a symlink', () => {
+  it('excludes a registered linked worktree when the repository is reached through a symlinked path', async () => {
+    // macOS reaches its temporary directory through the `/var` symlink; git records the real path in `gitdir`.
+    const real = newRepo();
+    write(real, 'a.txt', 'x\n');
+    sandbox.commitAll(real);
+    sandbox.git(real, ['worktree', 'add', '-q', '-b', 'side', join(real, 'wt')]);
+    const reached = join(sandbox.makeTempDir(), 'via-link');
+    symlinkSync(real, reached, 'dir');
+
+    expect(await discover(reached)).toEqual(oracle(real).filter((path) => !path.startsWith('wt/')));
+  });
+});

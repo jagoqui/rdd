@@ -115,3 +115,27 @@ describe('discoverUntracked canonical paths', () => {
     ).rejects.toMatchObject({ reason: 'path_not_canonical' });
   });
 });
+
+describe('discoverUntracked linked worktrees on a file system that cannot canonicalize', () => {
+  const linkedWorktree = () =>
+    createRepositoryFsMock({
+      files: { [join('/w', '.git', 'worktrees', 'wt', 'gitdir')]: '/w/wt/.git\n' },
+      directories: { '/w': ['wt'], [join('/w', '.git', 'worktrees')]: ['wt'] },
+      stats: {
+        [join('/w', '.git', 'worktrees')]: createFileStat({ kind: 'directory' }),
+        [join('/w', 'wt')]: createFileStat({ kind: 'directory' }),
+        [join('/w', 'wt', '.git')]: file,
+      },
+    });
+  const request = { worktree: '/w', commonDir: '/w/.git', trackedPaths: new Set<string>() };
+
+  it('compares the registered path as given when the file system has no realpath', async () => {
+    await expect(discoverUntracked({ fs: linkedWorktree(), ...request })).resolves.toEqual([]);
+  });
+
+  it('compares the registered path as given when realpath does not know it', async () => {
+    const fs = { ...linkedWorktree(), realpath: vi.fn(async () => undefined) };
+
+    await expect(discoverUntracked({ fs, ...request })).resolves.toEqual([]);
+  });
+});

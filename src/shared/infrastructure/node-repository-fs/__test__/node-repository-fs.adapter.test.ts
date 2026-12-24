@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -116,5 +117,16 @@ describe('createNodeRepositoryFs stat on Windows', () => {
 
     await expect(createNodeRepositoryFs('win32').readlink(join(root, 'backslash-link'))).resolves.toBe('dir/file.txt');
     await expect(createNodeRepositoryFs('linux').readlink(join(root, 'backslash-link'))).resolves.toBe('dir\\file.txt');
+  });
+});
+
+describe('createNodeRepositoryFs realpath', () => {
+  it('resolves a path through a symlink to its real spelling and answers undefined for a missing path', async () => {
+    symlinkSync(join(root, 'dir'), join(root, 'dir-link'), 'dir');
+
+    await expect(fs.realpath?.(join(root, 'dir-link', 'file.txt'))).resolves.toBe(
+      realpathSync(join(root, 'dir', 'file.txt')),
+    );
+    await expect(fs.realpath?.(join(root, 'missing'))).resolves.toBeUndefined();
   });
 });

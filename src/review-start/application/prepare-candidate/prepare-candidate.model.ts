@@ -5,6 +5,7 @@ import type { RefusalReasonCode } from '#review-start/domain/start-result/start-
 export interface CandidateRequest {
   readonly baseRef?: string;
   readonly committedOnly?: boolean;
+  readonly projection?: 'workspace' | 'staged';
   readonly escalateItem?: number | string;
   readonly escalateReason?: string;
   readonly agent?: string;

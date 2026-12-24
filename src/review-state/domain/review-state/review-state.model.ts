@@ -18,6 +18,8 @@ export type CaptureRole = (typeof CAPTURE_ROLES)[number];
 
 export interface ReviewTarget {
   readonly kind: TargetKind;
+  // Only `staged` is ever stored: an absent projection is the workspace, so older records keep their bytes.
+  readonly projection?: 'staged';
   readonly baseRef?: string;
   readonly baseTree: string;
   readonly candidateTree: string;

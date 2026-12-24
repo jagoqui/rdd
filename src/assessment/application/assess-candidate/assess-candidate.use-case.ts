@@ -19,6 +19,7 @@ export const assessCandidate = async (ports: AssessPorts, request: AssessRequest
   const resolution = await ports.candidates.resolve({
     ...(request.baseRef === undefined ? {} : { baseRef: request.baseRef }),
     committedOnly: request.committedOnly ?? false,
+    ...(request.projection === undefined ? {} : { projection: request.projection }),
   });
   if (resolution.kind === 'refused') {
     return { outcome: 'refused', reason: resolution.reason };

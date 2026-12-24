@@ -1,5 +1,5 @@
 import { createReviewPorts } from '#compose-review.ts';
-import { rangeRequestOf, selectionRequestOf } from '#compose-verb-handlers-core-candidate.ts';
+import { hasInvalidProjection, rangeRequestOf, selectionRequestOf } from '#compose-verb-handlers-core-candidate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, contractRefusal, failed, requestInvalid } from '#compose-verb-handlers-core-result.ts';
 import type { VerbHandler, VerbResult } from '#review-command/application/ports/verb-handlers.port.ts';
@@ -28,6 +28,9 @@ export const createStatusHandler =
     if (refusal !== undefined) {
       return refusal;
     }
+    if (hasInvalidProjection(flags)) {
+      return requestInvalid('review.status', 'projection');
+    }
     const ports = await createReviewPorts(options);
     const { lineage, revision, target: named } = flags;
     if (lineage === undefined) {
@@ -51,6 +54,9 @@ export const createStartHandler =
     const refusal = contractRefusal('review.start', flags);
     if (refusal !== undefined) {
       return refusal;
+    }
+    if (hasInvalidProjection(flags)) {
+      return requestInvalid('review.start', 'projection');
     }
     const { consent } = flags;
     const answer = CONSENT_ANSWERS.find((known) => known === consent);

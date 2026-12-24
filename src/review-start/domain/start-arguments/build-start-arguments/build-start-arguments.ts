@@ -10,6 +10,7 @@ export const buildStartArguments = (input: StartArgumentsInput): ReadonlyArray<S
   { name: 'target-evidence', value: input.targetEvidence },
   ...entry('base-ref', input.baseRef),
   ...entry('committed-only', input.committedOnly === true ? 'true' : undefined),
+  ...entry('projection', input.projection === 'staged' ? 'staged' : undefined),
   ...entry('focus', input.focus),
   ...entry('lenses', input.lenses === undefined || input.lenses.length === 0 ? undefined : input.lenses.join(',')),
   ...entry('lenses-reason', input.lensesReason),

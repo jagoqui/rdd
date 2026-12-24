@@ -2,6 +2,7 @@ import { createAbandonPorts } from '#compose-abandon.ts';
 import { createAcknowledgePorts } from '#compose-acknowledge.ts';
 import { createInspectAuthorityPorts } from '#compose-inspect-authority.ts';
 import { createInvalidatePorts } from '#compose-invalidate.ts';
+import { createReclaimPorts } from '#compose-reclaim.ts';
 import { createValidatePorts } from '#compose-validate.ts';
 import type { CoreVerbHandlersOptions } from '#compose-verb-handlers-core-options.model.ts';
 import { completed, failed, refused } from '#compose-verb-handlers-core-result.ts';
@@ -10,6 +11,7 @@ import { acknowledgeApproved } from '#review-acknowledge/application/acknowledge
 import type { VerbHandler } from '#review-command/application/ports/verb-handlers.port.ts';
 import { inspectAuthority } from '#review-inspect-authority/application/inspect-authority/inspect-authority.use-case.ts';
 import { invalidatePristine } from '#review-invalidate/application/invalidate-pristine/invalidate-pristine.use-case.ts';
+import { reclaimIncompleteStore } from '#review-reclaim/application/reclaim-store/reclaim-store.use-case.ts';
 import { validateGate } from '#review-validate/application/validate-gate/validate-gate.use-case.ts';
 
 export const createAcknowledgeHandler =
@@ -68,3 +70,12 @@ export const createInspectAuthorityHandler =
   (options: CoreVerbHandlersOptions): VerbHandler =>
   async () =>
     completed(await inspectAuthority(await createInspectAuthorityPorts(options)));
+
+// Maintenance, like abandon: sanctioned separately from the mode switch, so it is not mode-gated.
+export const createReclaimHandler =
+  (options: CoreVerbHandlersOptions): VerbHandler =>
+  async ({ flags }) => {
+    const { lineage, reason, actor } = flags;
+    const outcome = await reclaimIncompleteStore(await createReclaimPorts(options), { lineage, reason, actor });
+    return outcome.kind === 'reclaimed' ? completed(outcome.wire) : refused('review.reclaim', outcome, lineage);
+  };

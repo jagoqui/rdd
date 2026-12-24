@@ -184,6 +184,8 @@
         "src/review-acknowledge/domain/acknowledged-wire/**",
         "src/review-invalidate/domain/invalidated-wire/**",
         "src/review-abandon/domain/abandoned-wire/**",
+        "src/review-reclaim/domain/reclaimed-wire/**",
+        "src/review-reclaim/infrastructure/fs-residue-store/**",
         "src/review-inspect-authority/domain/authority-inspection-wire/**",
         "src/review-inspect-authority/application/inspect-authority/**",
         "src/review-command/domain/failure-envelope/**",
@@ -206,6 +208,8 @@
         "src/__test__/compose-acknowledge*",
         "src/__test__/compose-invalidate*",
         "src/__test__/compose-abandon*",
+        "src/__test__/compose-reclaim*",
+        "src/review-reclaim/application/**/__test__/*.test.ts",
         "src/__test__/compose-inspect-authority*"
       ],
       "linter": {

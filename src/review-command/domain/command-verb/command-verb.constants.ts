@@ -64,6 +64,7 @@ export const VERB_SPECS = {
     boolean: [],
   },
   'inspect-authority': { value: [], boolean: [] },
+  reclaim: { value: ['lineage', 'reason', 'actor'], boolean: [] },
   schema: { value: ['name'], boolean: [] },
 } as const satisfies Record<string, VerbSpec>;
 
@@ -75,7 +76,6 @@ export const UNSUPPORTED_VERBS: ReadonlyArray<string> = [
   'recover',
   'repair',
   'reopen-results',
-  'reclaim',
   'store-reset',
   'stop-hook',
   'opencode-transport',

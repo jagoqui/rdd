@@ -9,6 +9,7 @@ import type { RefusalReasonCode } from '#review-start/domain/start-result/start-
 export interface StartAssessmentInput {
   readonly baseRef?: string;
   readonly committedOnly?: boolean;
+  readonly workspaceOverlay?: boolean;
   readonly projection?: 'workspace' | 'staged';
   readonly escalateItem?: number | string;
   readonly escalateReason?: string;

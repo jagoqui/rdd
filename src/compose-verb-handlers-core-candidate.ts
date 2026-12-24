@@ -7,12 +7,18 @@ const PROJECTIONS = ['workspace', 'staged'] as const;
 export const hasInvalidProjection = ({ projection }: CommandFlags): boolean =>
   projection !== undefined && !PROJECTIONS.some((known) => known === projection);
 
+// The overlay is a base ref plus the live worktree: it needs the base, and excludes the committed-only and staged reads.
+export const hasInvalidOverlay = (flags: CommandFlags): boolean =>
+  flags['workspace-overlay'] === 'true' &&
+  (flags['base-ref'] === undefined || flags['committed-only'] === 'true' || flags['projection'] === 'staged');
+
 export const rangeRequestOf = (flags: CommandFlags): RangeRequest => {
   const { agent, projection: requested } = flags;
   const projection = PROJECTIONS.find((known) => known === requested);
   return {
     ...(projection === undefined ? {} : { projection }),
     committedOnly: flags['committed-only'] === 'true',
+    ...(flags['workspace-overlay'] === 'true' ? { workspaceOverlay: true } : {}),
     ...(flags['base-ref'] === undefined ? {} : { baseRef: flags['base-ref'] }),
     ...(flags['escalate-item'] === undefined ? {} : { escalateItem: flags['escalate-item'] }),
     ...(flags['escalate-reason'] === undefined ? {} : { escalateReason: flags['escalate-reason'] }),

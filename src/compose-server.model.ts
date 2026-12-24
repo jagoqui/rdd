@@ -23,6 +23,8 @@ export interface RemoteSession {
 
 export interface ServerFacts {
   readonly workspace: string;
+  // Directories whose repositories a review may target besides the workspace (`--allow-root`); absent means none.
+  readonly allowRoots?: ReadonlyArray<string>;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly homeDir: string;
   readonly platform: NodeJS.Platform;

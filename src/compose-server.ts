@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { composeRemote } from '#compose-remote.ts';
+import { withRepositorySelector } from '#compose-repository-selector.ts';
 import type { ServerFacts } from '#compose-server.model.ts';
 import { guardContractDigest } from '#compose-server-contract-digest.ts';
 import { createServerIdentity } from '#compose-server-identity.ts';
@@ -63,16 +64,26 @@ export const createReviewServer = (facts: ServerFacts): McpServer => {
     env: facts.env,
     homeDir: facts.homeDir,
     worktree: resolve(facts.workspace),
+    // A gateway session allows no repository, and does not list the local roots either (D1).
+    ...(facts.allowRoots === undefined || remote !== undefined ? {} : { allowRoots: facts.allowRoots }),
     clock,
     telemetry: sink,
     fetch: facts.fetch,
     identity: createServerIdentity(facts),
     credentials,
   };
-  const handlers = guardWorkspace(createVerbHandlers(options), facts.connector);
+  // `--repository <name>` runs a verb against an allowed repository; a gateway session has none to allow (D1).
+  const selection = { worktree: options.worktree, allowRoots: options.allowRoots ?? [] };
+  const handlers = guardWorkspace(
+    withRepositorySelector((worktree) => createVerbHandlers({ ...options, worktree }), selection),
+    facts.connector,
+  );
   // A second table that records the elicitation channel: only the answer of a form the human filled in reaches it.
   const elicitedHandlers = guardWorkspace(
-    createVerbHandlers({ ...options, consentChannel: 'elicitation' }),
+    withRepositorySelector(
+      (worktree) => createVerbHandlers({ ...options, worktree, consentChannel: 'elicitation' }),
+      selection,
+    ),
     facts.connector,
   );
   const contract = buildPublishedContract(loadPublishedAssets());

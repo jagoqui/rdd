@@ -7,6 +7,7 @@ stateless Streamable HTTP (POST /mcp) when --port is given.
 
 Options:
   --workspace <dir>       Repository the server reviews (default: the current directory)
+  --allow-root <dir>      A directory whose repositories a review may target besides the workspace; repeatable
   --port <n>              Serve Streamable HTTP on this port (0 picks a free one) instead of stdio
   --host <address>        Interface for --port (default: 127.0.0.1; any other needs RDD_HTTP_TOKEN)
   --allowed-host <names>  Extra hostnames the Host and Origin check accepts, comma separated, no port

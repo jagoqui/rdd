@@ -17,8 +17,9 @@ Status: phase F1 (local P0 core) is feature-complete. `rdd-mcp` is an MCP server
 ## Run without installing
 
 The package is `@jagoqui/rdd` and ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd-mcp`
-binary. While the repository is private it is published to GitHub Packages (PRD RF-T3); the scope maps to that
-registry in `.npmrc`, and installing needs a token with `read:packages` in `NODE_AUTH_TOKEN`. A release is
+binary. It is published to GitHub Packages (PRD RF-T3), not to npmjs.com. The repository is public, but GitHub Packages
+still requires authentication to install: the scope maps to that registry in `.npmrc`, and installing needs a token
+with `read:packages` in `NODE_AUTH_TOKEN`. A release is
 published by the `publish` job of `.github/workflows/release-please.yml` when the release pull request is merged.
 Moving to an Azure Artifacts feed later only changes the scope mapping and the registry URL. With access, it runs
 with:

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ALLOWED_PATH = /^package\/(?:package\.json|README\.md|CHANGELOG\.md|dist\/.+)$/u;
+const ALLOWED_PATH = /^package\/(?:package\.json|README\.md|CHANGELOG\.md|LICENSE|dist\/.+)$/u;
 const SECRET_PATTERNS = [
   /gh[pousr]_[A-Za-z0-9]{36,}/u,
   /github_pat_[A-Za-z0-9_]{20,}/u,

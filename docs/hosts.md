@@ -213,7 +213,7 @@ claude --plugin-dir ./plugin/claude
 
 El servidor toma el directorio de trabajo del proceso ([§12.3](PRD.md#123-acceso-al-workspace-sin-depender-del-cliente)). Se espera que en Claude Code sea el proyecto abierto, pero **no está verificado**: el plugin no se ha cargado en una sesión real. Si no lo es, registra el servidor con `--workspace`.
 
-El paquete se publica en GitHub Packages mientras el repositorio es privado, así que `npx -y @jagoqui/rdd` (también en la receta de Claude Desktop) solo funciona con el registro del alcance y un token `read:packages` en `NODE_AUTH_TOKEN`; ver el [README](../README.md#run-without-installing). Sin eso, instala el binario `rdd-mcp` y usa `command: "rdd-mcp"`.
+El paquete se publica en GitHub Packages y no en npmjs.com. Aunque el repositorio es público, GitHub Packages exige autenticación para instalar, así que `npx -y @jagoqui/rdd` (también en la receta de Claude Desktop) solo funciona con el registro del alcance y un token `read:packages` en `NODE_AUTH_TOKEN`; ver el [README](../README.md#run-without-installing). Sin eso, instala el binario `rdd-mcp` y usa `command: "rdd-mcp"`.
 
 ## El backend del revisor y su entorno
 

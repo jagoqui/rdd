@@ -2,7 +2,7 @@
   "name": "@jagoqui/rdd",
   "version": "1.5.0",
   "description": "Receipt-driven review MCP server",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "rdd-mcp": "./dist/rdd-mcp.js"

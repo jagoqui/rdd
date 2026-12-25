@@ -7,36 +7,14 @@ content-addressed identity, and runs the review lifecycle over that identity. Th
 Status: phase F1 (local P0 core) is feature-complete. `rdd-mcp` is an MCP server over `stdio` that publishes the
 `review` tool family (STATUS, START, consent, capture, correction, validator, burn, `assess`, `validate`,
 `invalidate`, `abandon`), the orchestrator contract and the schemas as resources. See
-[docs/hosts.md](docs/hosts.md) to register it in Claude Code, VS Code or Copilot. Remote access (F2) is built: Streamable HTTP, a remote workspace connector and a container image; see [Run in a container](#run-in-a-container) and [Connect to a gateway](#connect-to-a-gateway-optional).
+[docs/hosts.md](docs/hosts.md) to register it in Claude Code, VS Code or Copilot. Remote access (F2) is built: Streamable HTTP, a remote workspace connector and a container image; see [Run in a container](#run-in-a-container-recommended) and [Connect to a gateway](#connect-to-a-gateway-optional).
 
 ## Requirements
 
 - Node.js 24 or newer.
 - pnpm through corepack (`corepack enable`). The exact version is pinned in `packageManager`.
 
-## Run without installing
-
-The package is `@jagoqui/rdd` and ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd-mcp`
-binary. It is published to GitHub Packages (PRD RF-T3), not to npmjs.com. The repository is public, but GitHub Packages
-still requires authentication to install: the scope maps to that registry in `.npmrc`, and installing needs a token
-with `read:packages` in `NODE_AUTH_TOKEN`. A release is
-published by the `publish` job of `.github/workflows/release-please.yml` when the release pull request is merged.
-Moving to an Azure Artifacts feed later only changes the scope mapping and the registry URL. With access, it runs
-with:
-
-```sh
-npx @jagoqui/rdd --help
-pnpm dlx @jagoqui/rdd --workspace <repository>
-```
-
-Without registry access, try the packed tarball:
-
-```sh
-pnpm build && pnpm pack
-pnpm dlx ./jagoqui-rdd-0.0.0.tgz --help
-```
-
-## Run in a container
+## Run in a container (recommended)
 
 `Containerfile` builds the server from source, so it needs no registry access. It works with Podman and Docker:
 
@@ -61,6 +39,28 @@ that user:
 
 The reviewer settings (see below) go in with `-e NAME` flags. The image has no gateway, registry or network
 dependency of its own.
+
+## Run with npx (needs a token)
+
+This is the secondary route: the registry asks every user for a token. The package is `@jagoqui/rdd` and ships a single bundled entry, `dist/rdd-mcp.js`, exposed as the `rdd-mcp`
+binary. It is published to GitHub Packages (PRD RF-T3), not to npmjs.com. The repository is public, but GitHub Packages
+still requires authentication to install: the scope maps to that registry in `.npmrc`, and installing needs a token
+with `read:packages` in `NODE_AUTH_TOKEN`. A release is
+published by the `publish` job of `.github/workflows/release-please.yml` when the release pull request is merged.
+Moving to an Azure Artifacts feed later only changes the scope mapping and the registry URL. With access, it runs
+with:
+
+```sh
+npx @jagoqui/rdd --help
+pnpm dlx @jagoqui/rdd --workspace <repository>
+```
+
+Without registry access, try the packed tarball:
+
+```sh
+pnpm build && pnpm pack
+pnpm dlx ./jagoqui-rdd-0.0.0.tgz --help
+```
 
 Streamable HTTP is the same image with other arguments (`--host`, `--port`, and `RDD_HTTP_TOKEN`, which a
 non-loopback host requires). Run it with `--init` so that `SIGTERM` stops it at once. The `Host` and `Origin` guard
@@ -125,6 +125,8 @@ By default the server reviews the worktree it runs in. It needs no gateway, and 
 or HTTP. A gateway that keeps the repository on another machine can plug in a connector: a module that gives the
 server a mirror of the repository, a write-back channel for the review state and a probe that says whether the
 workspace is reachable. RDD defines the shape of that session, not the protocol behind it, and imports no gateway code.
+
+The connector seam is the supported extension point. A spike against a real gateway and the wiring of its `RemoteSession` are deferred until after v1, so v1 never depends on a gateway.
 
 Set `RDD_REMOTE_CONNECTOR` to the **absolute path** (or `file:` URL) of an ES module that exports
 `createRemoteConnection({ workspace, env })`. It returns `{ remote, connector }` with the same shapes as the ports in
